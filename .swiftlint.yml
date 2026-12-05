@@ -1,0 +1,10 @@
+included:
+  - App
+  - Sources
+  - Tests
+  - UITests
+  - Widget
+excluded:
+  - DerivedData
+  - .build
+# Existing code is reported as warnings. Promote rules gradually as violations are fixed.

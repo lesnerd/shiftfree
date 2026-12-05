@@ -43,3 +43,9 @@ This is a tested first implementation, not full feature parity with every compet
 Pay estimates use elapsed time (including DST), treat breaks as removed from the end, use configurable weekend days (default Saturday/Sunday), apply additive premiums, and never compound daily and weekly overtime. Weekly overtime consumes regular hours only; daily overtime is excluded from the weekly regular allowance. Editing a job recalculates past estimates. These conventions are explicit product rules, not universal payroll law. Data limits (1000 jobs, 100,000 shifts, 30 MB backup, 1900–2200 shift dates) protect local processing; they are not monetization tiers.
 
 See `docs/RESEARCH.md`, `docs/ARCHITECTURE.md`, `docs/RELEASE.md`, and `docs/VALIDATION.md` for evidence, implementation details and remaining release work.
+
+## Continuous integration
+
+GitHub Actions runs SwiftLint, localization consistency, core and iOS unit tests, UI smoke tests, and unsigned simulator Debug and iOS device Release builds on pushes and pull requests to `main`. Test result bundles are retained as workflow artifacts. For branch protection, require **Unit Tests**, **UI Tests**, both **Build iOS** matrix checks, and **SwiftLint** in repository settings. CI reports lint warnings; it does not currently enforce a zero-warning policy.
+
+Unlike Easy IP TV, ShiftFree does not yet have an App Store deployment workflow: its app and widget need their own registered identifiers, signing profiles, App Store Connect credentials and release configuration first. CI builds are unsigned and do not publish an app.

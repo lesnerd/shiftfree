@@ -5,7 +5,7 @@ The **Deploy to TestFlight** GitHub Actions workflow is manually started from Ac
 ## Apple setup
 
 1. Register the app bundle ID `app.shiftfree` and widget ID `app.shiftfree.widget` under your Apple Developer team. Enable App Groups on both and register `group.app.shiftfree.shared`. The source, both entitlements and the Xcode project currently use these exact identifiers. If they are unavailable, update all of those locations and the generator together before deployment.
-2. Create the `app.shiftfree` app record in App Store Connect. Obtain an Apple Distribution certificate **with its private key**, exported as a password-protected `.p12`. Create an App Store Connect team API key with sufficient permissions for app upload and automatic provisioning, and note its key ID and issuer ID. Ensure the team has accepted its agreements.
+2. Create the `app.shiftfree` app record in App Store Connect. Obtain Apple Development and Apple Distribution certificates **with their private keys**, each exported as a password-protected `.p12`. Automatic signing uses the development identity while archiving and the distribution identity while exporting. Create an App Store Connect team API key with sufficient permissions for app upload and automatic provisioning, and note its key ID and issuer ID. Ensure the team has accepted its agreements.
 3. Configure the following repository secrets in GitHub Settings → Secrets and variables → Actions → Secrets. Copy values securely through GitHub; do not commit them or send private keys in chat.
 
 | Secret | Value |
@@ -13,8 +13,10 @@ The **Deploy to TestFlight** GitHub Actions workflow is manually started from Ac
 | `APP_STORE_CONNECT_API_KEY_ID` | API key ID |
 | `APP_STORE_CONNECT_API_ISSUER_ID` | API issuer ID |
 | `APP_STORE_CONNECT_API_KEY_BASE64` | Base64 of the `.p8` key file |
-| `CERTIFICATE_BASE64` | Base64 of the distribution `.p12` including its private key |
-| `CERTIFICATE_PASSWORD` | Password for the `.p12` |
+| `CERTIFICATE_BASE64` | Base64 of the Apple Distribution `.p12` including its private key |
+| `CERTIFICATE_PASSWORD` | Password for the distribution `.p12` |
+| `DEVELOPMENT_CERTIFICATE_BASE64` | Base64 of the Apple Development `.p12` including its private key |
+| `DEVELOPMENT_CERTIFICATE_PASSWORD` | Password for the development `.p12` |
 
 Generate a single-line base64 string locally with `base64 -i /path/to/file | tr -d '\n'` and paste it directly into the corresponding secret field. Treat the encoded output as sensitive.
 

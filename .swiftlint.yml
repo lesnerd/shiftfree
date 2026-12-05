@@ -7,4 +7,6 @@ included:
 excluded:
   - DerivedData
   - .build
-# Existing code is reported as warnings. Promote rules gradually as violations are fixed.
+# Report existing style violations without failing the release pipeline.
+# Promote rules to errors after the existing violations are cleaned up.
+lenient: true

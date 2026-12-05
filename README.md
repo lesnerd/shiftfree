@@ -49,3 +49,5 @@ See `docs/RESEARCH.md`, `docs/ARCHITECTURE.md`, `docs/RELEASE.md`, and `docs/VAL
 GitHub Actions runs SwiftLint, localization consistency, core and iOS unit tests, UI smoke tests, and unsigned simulator Debug and iOS device Release builds on pushes and pull requests to `main`. Test result bundles are retained as workflow artifacts. For branch protection, require **Unit Tests**, **UI Tests**, both **Build iOS** matrix checks, and **SwiftLint** in repository settings. CI reports lint warnings; it does not currently enforce a zero-warning policy.
 
 Unlike Easy IP TV, ShiftFree does not yet have an App Store deployment workflow: its app and widget need their own registered identifiers, signing profiles, App Store Connect credentials and release configuration first. CI builds are unsigned and do not publish an app.
+
+A manually triggered TestFlight upload workflow is provided; setup and required Apple/AdMob credentials are documented in `docs/DEPLOYMENT.md`. It does not submit the app for public review.

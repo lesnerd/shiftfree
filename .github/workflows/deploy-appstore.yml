@@ -110,8 +110,22 @@ jobs:
           security import "$RUNNER_TEMP/development-certificate.p12" -k "$KEYCHAIN_PATH" -P "$DEVELOPMENT_CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
           security list-keychains -d user -s "$KEYCHAIN_PATH"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep 'Apple Development' | grep -Fq "($TEAM_ID)"
-          security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep 'Apple Distribution' | grep -Fq "($TEAM_ID)"
+          # Apple places the Team ID in the certificate's OU field. The ID in
+          # an Apple Development certificate's display name can be different.
+          check_certificate_team() {
+            local certificate_path="$1" password_variable="$2" certificate_type="$3"
+            local subject
+            subject="$(openssl pkcs12 -in "$certificate_path" -clcerts -nokeys \
+              -passin "env:$password_variable" | openssl x509 -noout -subject -nameopt RFC2253)"
+            if ! printf '%s\n' "$subject" | grep -Eq "(^|,)OU=$TEAM_ID(,|$)"; then
+              echo "::error::$certificate_type certificate is not for Apple team $TEAM_ID"
+              exit 1
+            fi
+          }
+          check_certificate_team "$RUNNER_TEMP/development-certificate.p12" DEVELOPMENT_CERTIFICATE_PASSWORD 'Apple Development'
+          check_certificate_team "$RUNNER_TEMP/certificate.p12" CERTIFICATE_PASSWORD 'Apple Distribution'
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep -q 'Apple Development'
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep -q 'Apple Distribution'
           rm "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/development-certificate.p12"
       - name: Archive app and widget
         run: |

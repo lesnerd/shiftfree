@@ -19,7 +19,7 @@ The **Deploy to TestFlight** GitHub Actions workflow is manually started from Ac
 | `DEVELOPMENT_CERTIFICATE_PASSWORD` | Password for the development `.p12` |
 
 Generate a single-line base64 string locally with `base64 -i /path/to/file | tr -d '\n'` and paste it directly into the corresponding secret field. Treat the encoded output as sensitive.
-Both certificates must show the configured `APPLE_TEAM_ID` in Keychain Access. A certificate for a different Apple team cannot sign this app.
+Both certificates must contain the configured `APPLE_TEAM_ID` in the certificate subject's Organizational Unit (`OU`) field. The identifier in an Apple Development certificate's displayed name may differ from the team ID. A certificate for a different Apple team cannot sign this app.
 
 ## AdMob setup
 
@@ -40,4 +40,4 @@ Open Actions → **Deploy to TestFlight** → **Run workflow** on `main`. The wo
 
 The GitHub Actions run number becomes `CFBundleVersion` for both targets; `CFBundleShortVersionString` remains `1.0`. App Store Connect requires a build number greater than any existing build for that marketing version. If prior uploads use higher numbers or a run is retried, update the workflow's build numbering before uploading again. Archive/export logs are in the workflow run; test result bundles are uploaded even on test failure. An upload is not proof that Apple finished processing the build.
 
-This configuration is prepared but has not been exercised with real credentials. Verify the workflow on a real release candidate, inspect the uploaded build in App Store Connect, validate widgets and consent on devices, and complete the release checks in RELEASE.md before distribution.
+Signing and upload have not completed successfully. Verify the workflow on a real release candidate, inspect the uploaded build in App Store Connect, validate widgets and consent on devices, and complete the release checks in RELEASE.md before distribution.

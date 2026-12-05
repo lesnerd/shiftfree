@@ -51,3 +51,7 @@ additional = {
 for key, values in additional.items():
     keys.append(key)
     for lang, value in zip(translations, values): translations[lang] += '|' + value
+
+additional['Privacy policy'] = ['Política de privacidad','Politique de confidentialité','Datenschutzerklärung','Informativa sulla privacy','Política de privacidade','Политика конфиденциальности','Політика конфіденційності','سياسة الخصوصية','מדיניות פרטיות','गोपनीयता नीति','隐私政策','隱私權政策','プライバシーポリシー','개인정보 처리방침','Gizlilik politikası','Kebijakan privasi']
+keys.append('Privacy policy')
+for lang, value in zip(translations, additional['Privacy policy']): translations[lang] += '|' + value

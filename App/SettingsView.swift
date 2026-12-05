@@ -23,7 +23,7 @@ struct SettingsView: View {
                 Section("Privacy") {
                     Text("No account. Data stays on-device unless exported. Roster photos are processed locally and not saved.")
                     Text("Google ads may process device and interaction data.").font(.caption)
-                    Link("Privacy", destination: URL(string: "https://policies.google.com/privacy")!)
+                    Link("Privacy policy", destination: URL(string: "https://github.com/lesnerd/shiftfree/blob/main/PRIVACY.md")!)
                     Button("Ad privacy choices") { Task { await ads.privacyOptions() } }
                     Button("Report an ad") { ads.reportAd() }
                     Text("All features are free. Ads never unlock features. Test ads only in this development build.").font(.caption)

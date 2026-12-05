@@ -155,7 +155,14 @@ jobs:
         run: |
           set -euo pipefail
           API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/private_keys" xcrun altool --upload-app --type ios \
-            --file "$RUNNER_TEMP/export/ShiftFree.ipa" --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID"
+            --file "$RUNNER_TEMP/export/ShiftFree.ipa" --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/altool-upload.log"
+          # altool can report UPLOAD FAILED while exiting 0.
+          if grep -q 'UPLOAD FAILED' "$RUNNER_TEMP/altool-upload.log" || \
+             ! grep -q 'UPLOAD SUCCEEDED' "$RUNNER_TEMP/altool-upload.log"; then
+            echo '::error::App Store Connect did not confirm a successful upload'
+            exit 1
+          fi
       - name: Remove signing material
         if: always()
         run: |

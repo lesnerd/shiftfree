@@ -17,7 +17,7 @@ concurrency:
 jobs:
   unit-tests:
     name: Unit Tests
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
@@ -48,7 +48,7 @@ jobs:
 
   ui-tests:
     name: UI Tests
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode

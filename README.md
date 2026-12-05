@@ -50,4 +50,6 @@ See `docs/RESEARCH.md`, `docs/ARCHITECTURE.md`, `docs/RELEASE.md`, and `docs/VAL
 
 GitHub Actions runs SwiftLint, localization consistency, core and iOS unit tests, UI smoke tests, and unsigned simulator Debug and iOS device Release builds on pushes and pull requests to `main`. Test result bundles are retained as workflow artifacts. For branch protection, require **Unit Tests**, **UI Tests**, both **Build iOS** matrix checks, and **SwiftLint** in repository settings. CI reports lint warnings; it does not currently enforce a zero-warning policy.
 
+The simulator test jobs use GitHub's macOS 26 image, which currently includes an iPhone 17 simulator for Xcode 26. The build-only jobs remain on macOS 15.
+
 A manually triggered TestFlight upload workflow is provided; setup and required Apple/AdMob credentials are documented in `docs/DEPLOYMENT.md`. A previous upload reached App Store Connect. It does not submit the app for public review.

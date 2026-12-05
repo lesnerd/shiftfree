@@ -19,6 +19,7 @@ The **Deploy to TestFlight** GitHub Actions workflow is manually started from Ac
 | `DEVELOPMENT_CERTIFICATE_PASSWORD` | Password for the development `.p12` |
 
 Generate a single-line base64 string locally with `base64 -i /path/to/file | tr -d '\n'` and paste it directly into the corresponding secret field. Treat the encoded output as sensitive.
+Both certificates must show the configured `APPLE_TEAM_ID` in Keychain Access. A certificate for a different Apple team cannot sign this app.
 
 ## AdMob setup
 

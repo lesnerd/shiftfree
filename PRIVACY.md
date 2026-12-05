@@ -24,4 +24,4 @@ You can edit or delete shifts in the app. Deleting the app removes its local dat
 
 ## Changes and contact
 
-We may update this policy as ShiftFree changes. The effective date above will change when we do. For questions or privacy requests, use the [ShiftFree support and issue page](https://github.com/lesnerd/shiftfree/issues).
+We may update this policy as ShiftFree changes. The effective date above will change when we do. For questions or privacy requests, use the developer contact details on ShiftFree's App Store listing.

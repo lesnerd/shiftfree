@@ -1,0 +1,13 @@
+# Implementation notes
+
+`Sources/ShiftFreeCore` is a Foundation-only Swift package. The app and widget also compile these exact files directly, avoiding package-network requirements for core tests. `Archive` validates references, IDs, dates, pay rules, limits and overlapping shifts. `PayEngine` separates daily and weekly regular-hour balances in the job's Gregorian work calendar and time zone, splits at midnight, and clips report contributions only after considering history. Decimal amounts are retained until display; no rounded net-pay promise is made. Breaks are modeled at shift end because exact break intervals are not stored.
+
+`Store` owns the main-actor archive, validates before writing atomically, then publishes state. A previous-file copy provides one recovery point. Failed writes leave the in-memory archive unchanged. Failed loads enter read-only mode; raw backup export and explicit validated restore are available. Reminder refreshes are serialized and a pending refresh reruns with current data. Widgets receive job names and upcoming times, not salary rules or notes. Automatic cloud conflict resolution is intentionally absent; restore is an explicit full replacement.
+
+`RosterParser` only proposes rows containing ISO dates and 24-hour start/end times. Equal/earlier end times mean next day. Vision recognizes text, not table semantics. Ambiguous numeric dates and unrelated rows are not guessed. Every import row starts unselected. Job changes and source edits invalidate candidates; rotation edits invalidate previews. Same-job overlap validation prevents duplicate imports.
+
+UI uses native controls, Dynamic Type, semantic layout direction, system pickers and VoiceOver labels. Calendar dots count shifts touching a local day; underlying UTC dates remain intact when travel changes the display time zone. Currency conversion is deliberately absent. Reports retain separate totals per job.
+
+The project generator is deterministic and uses no third-party build-generation tooling. Dependencies are only Google's GMA and UMP packages in the app target; the widget contains no ad SDK. Logic and UI test targets are part of the shared scheme. The UI-test argument suppresses network ads for deterministic testing; it does not bypass consent in normal launches.
+
+Large archives have not been performance-qualified on older devices. The pay calculation currently walks paid time in at-most-one-minute chunks. A future indexed interval engine and background report computation should precede claims of high-volume use. PDFs contain per-job totals, not a printable month-grid schedule. PDF/CSV exports and backup share files are temporary files subject to OS cleanup.

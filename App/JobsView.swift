@@ -1,0 +1,94 @@
+import SwiftUI
+struct JobsView: View {
+    @EnvironmentObject var store: Store
+    @State private var editing: Job?
+    var body: some View {
+        NavigationStack {
+            List {
+                if store.archive.jobs.isEmpty { ContentUnavailableView("Add your first job", systemImage: "briefcase", description: Text("Keep each job’s currency and pay rules separate.")) }
+                ForEach(store.archive.jobs) { job in
+                    Button { editing = job } label: {
+                        VStack(alignment: .leading) { Text(job.name).font(.headline); Text(job.rules.hourlyRate, format: .currency(code: job.currency)).foregroundStyle(.secondary) }
+                    }.foregroundStyle(.primary)
+                }
+            }.navigationTitle("Jobs").toolbar { Button { editing = Job(name: "", currency: Locale.current.currency?.identifier ?? "USD") } label: { Label("Add job", systemImage: "plus") } }
+                .sheet(item: $editing) { JobEditor(job: $0) }
+        }
+    }
+}
+struct JobEditor: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) var dismiss
+    @State var job: Job
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Job") {
+                    TextField("Name", text: $job.name)
+                    Picker("Currency", selection: $job.currency) { ForEach(Locale.commonISOCurrencyCodes.sorted(), id: \.self) { Text($0).tag($0) } }
+                    Picker("Time zone", selection: $job.timeZone) { ForEach(TimeZone.knownTimeZoneIdentifiers, id: \.self) { Text($0).tag($0) } }
+                    decimal("Hourly rate", value: $job.rules.hourlyRate)
+                }
+                Section("Overtime") {
+                    number("Daily threshold (hours)", value: $job.rules.dailyThreshold)
+                    number("Weekly threshold (hours)", value: $job.rules.weeklyThreshold)
+                    decimal("Overtime multiplier", value: $job.rules.overtimeMultiplier)
+                    Picker("Week starts", selection: $job.rules.weekStartsOn) { ForEach(1...7, id: \.self) { Text(Calendar.current.weekdaySymbols[$0 - 1]).tag($0) } }
+                }
+                Section("Weekend days") {
+                    ForEach(1...7, id: \.self) { day in
+                        Toggle(Calendar.current.weekdaySymbols[day - 1], isOn: Binding(get: { job.rules.weekendDays.contains(day) }, set: { selected in
+                            if selected { job.rules.weekendDays = Array(Set(job.rules.weekendDays + [day])).sorted() } else { job.rules.weekendDays.removeAll { $0 == day } }
+                        }))
+                    }
+                }
+                Section("Hourly premiums") {
+                    decimal("Weekend premium", value: $job.rules.weekendPremium)
+                    decimal("Night premium", value: $job.rules.nightPremium)
+                    Stepper(value: $job.rules.nightStart, in: 0...23) { LabeledContent("Night starts (hour)", value: job.rules.nightStart.formatted()) }
+                    Stepper(value: $job.rules.nightEnd, in: 0...23) { LabeledContent("Night ends (hour)", value: job.rules.nightEnd.formatted()) }
+                }
+                Section { Text("Gross estimates, before tax. Daily and weekly overtime never stack. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.").font(.caption) }
+            }.navigationTitle("Job")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) { Button("Save") { if store.save(job: job) { dismiss() } }.disabled(job.name.trimmingCharacters(in: .whitespaces).isEmpty || !job.rules.isValid) }
+                }
+        }
+    }
+    func decimal(_ title: LocalizedStringKey, value: Binding<Decimal>) -> some View { HStack { Text(title); Spacer(); TextField(title, value: value, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing) } }
+    func number(_ title: LocalizedStringKey, value: Binding<Double>) -> some View { HStack { Text(title); Spacer(); TextField(title, value: value, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing) } }
+}
+struct RotationView: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) var dismiss
+    @State private var jobID: UUID?
+    @State private var start = Date()
+    @State private var end = Date().addingTimeInterval(8 * 3600)
+    @State private var pattern = "11110000"
+    @State private var days = 28
+    @State private var preview: [Shift] = []
+    var body: some View {
+        NavigationStack {
+            Form {
+                Picker("Job", selection: $jobID) { ForEach(store.archive.jobs) { Text($0.name).tag(Optional($0.id)) } }
+                DatePicker("Starts", selection: $start)
+                DatePicker("Ends", selection: $end)
+                TextField("Pattern", text: $pattern).keyboardType(.numberPad)
+                Text("1 = work, 0 = off. Example: 11110000.").font(.caption)
+                Stepper(value: $days, in: 1...366) { LabeledContent("Days", value: days.formatted()) }
+                Button("Preview rotation") {
+                    guard let job = store.archive.jobs.first(where: { $0.id == jobID }), !pattern.isEmpty, pattern.allSatisfy({ $0 == "1" || $0 == "0" }) else { store.error = String(localized: "Use only 1 and 0 for the pattern."); return }
+                    preview = Rotation.generate(template: Shift(jobID: job.id, start: start, end: end), pattern: pattern.map { $0 == "1" }, days: days, timeZone: TimeZone(identifier: job.timeZone)!)
+                }
+                Section("Review") { ForEach(preview) { ShiftRow(shift: $0) } }
+            }.navigationTitle("Rotation")
+                .onAppear { jobID = store.archive.jobs.first?.id }
+                .onChange(of: pattern) { _, _ in preview = [] }.onChange(of: start) { _, _ in preview = [] }.onChange(of: end) { _, _ in preview = [] }.onChange(of: days) { _, _ in preview = [] }.onChange(of: jobID) { _, _ in preview = [] }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) { Button("Add shifts") { if store.save(shifts: preview) { dismiss() } }.disabled(preview.isEmpty) }
+                }
+        }
+    }
+}

@@ -1,0 +1,52 @@
+import SwiftUI
+import UniformTypeIdentifiers
+struct SettingsView: View {
+    @EnvironmentObject var store: Store
+    @EnvironmentObject var ads: Ads
+    @State private var share: SharedFile?
+    @State private var importing = false
+    @State private var pending: Archive?
+    @State private var restore = false
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Your data") {
+                    Button("Export calendar (.ics)") { export("ShiftFree.ics", data: Data(Exchange.calendar(archive: store.archive).utf8)) }
+                    Button("Export backup") { do { export("ShiftFree-backup.json", data: try store.backupData()) } catch { store.error = error.localizedDescription } }
+                    Button("Restore backup") { importing = true }
+                    Text("Back up to Files or iCloud Drive; restore on another device. No automatic sync. Backups include private pay and schedule data.").font(.caption)
+                }
+                Section("Language") {
+                    Button("Language and notifications") { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
+                    Text("Uses your iPhone language, region, number format and calendar preferences.").font(.caption)
+                }
+                Section("Privacy") {
+                    Text("No account. Data stays on-device unless exported. Roster photos are processed locally and not saved.")
+                    Text("Google ads may process device and interaction data.").font(.caption)
+                    Link("Privacy", destination: URL(string: "https://policies.google.com/privacy")!)
+                    Button("Ad privacy choices") { Task { await ads.privacyOptions() } }
+                    Button("Report an ad") { ads.reportAd() }
+                    Text("All features are free. Ads never unlock features. Test ads only in this development build.").font(.caption)
+                }
+                Section("About estimates") {
+                    Text("Gross estimates, before tax. Daily and weekly overtime never stack. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.")
+                    Text("Reminders depend on iOS permissions and Focus. Up to 60 upcoming reminders are refreshed when the app opens or data changes.").font(.caption)
+                }
+            }.navigationTitle("Settings")
+                .sheet(item: $share) { ShareSheet(url: $0.url) }
+                .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+                    do {
+                        let url = try result.get(); let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
+                        let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+                        guard size <= 30_000_000 else { throw DataError.invalid }
+                        pending = try Archive.decode(Data(contentsOf: url)); restore = true
+                    } catch { store.error = error.localizedDescription }
+                }
+                .confirmationDialog("Replace current data with this backup?", isPresented: $restore, titleVisibility: .visible) {
+                    Button("Replace data", role: .destructive) { if let pending { _ = store.commit(pending, recovering: true) }; pending = nil }
+                    Button("Cancel", role: .cancel) { pending = nil }
+                } message: { Text("Export a backup first. The previous local file is retained for recovery.") }
+        }
+    }
+    func export(_ name: String, data: Data) { do { share = SharedFile(url: try store.exported(name, data: data)) } catch { store.error = error.localizedDescription } }
+}

@@ -1,0 +1,61 @@
+import Foundation
+public struct PayLine: Identifiable, Sendable {
+    public var id: UUID
+    public var regularHours: Double = 0
+    public var overtimeHours: Double = 0
+    public var gross: Decimal = 0
+}
+public enum PayEngine {
+    /// All history is passed in so a report beginning mid-week does not reset overtime.
+    /// Unpaid breaks are deducted from the end; premiums are additive and not multiplied.
+    /// Daily overtime does not also consume the weekly regular-hours allowance.
+    public static func calculate(job: Job, shifts: [Shift], interval: DateInterval? = nil) -> [PayLine] {
+        guard job.rules.isValid else { return [] }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: job.timeZone) ?? .gmt
+        cal.firstWeekday = job.rules.weekStartsOn; cal.minimumDaysInFirstWeek = 1
+        var daily: [Date: Double] = [:], weekly: [Date: Double] = [:]
+        let rules = job.rules
+        return shifts.filter { $0.jobID == job.id && $0.isValid }.sorted { $0.start < $1.start }.map { shift in
+            var line = PayLine(id: shift.id)
+            var cursor = shift.start
+            let paidEnd = shift.end.addingTimeInterval(-Double(shift.unpaidBreakMinutes) * 60)
+            while cursor < paidEnd {
+                let day = cal.startOfDay(for: cursor)
+                let week = cal.dateInterval(of: .weekOfYear, for: cursor)!.start
+                let nextMinute = cursor.addingTimeInterval(60)
+                let midnight = cal.date(byAdding: .day, value: 1, to: day)!
+                let hourEnd = cal.dateInterval(of: .hour, for: cursor)!.end
+                var end = min(nextMinute, paidEnd, midnight, hourEnd)
+                if let interval {
+                    if cursor < interval.start { end = min(end, interval.start) }
+                    if cursor < interval.end { end = min(end, interval.end) }
+                }
+                let hours = end.timeIntervalSince(cursor) / 3600
+                let regular = min(hours, max(0, rules.dailyThreshold - daily[day, default: 0]), max(0, rules.weeklyThreshold - weekly[week, default: 0]))
+                let overtime = hours - regular
+                daily[day, default: 0] += hours
+                weekly[week, default: 0] += regular
+                if interval == nil || (cursor >= interval!.start && cursor < interval!.end) {
+                    let hour = cal.component(.hour, from: cursor)
+                    let night = rules.nightStart > rules.nightEnd ? hour >= rules.nightStart || hour < rules.nightEnd : hour >= rules.nightStart && hour < rules.nightEnd
+                    let weekday = cal.component(.weekday, from: cursor)
+                    let premium = (rules.weekendDays.contains(weekday) ? rules.weekendPremium : 0) + (night ? rules.nightPremium : 0)
+                    line.regularHours += regular; line.overtimeHours += overtime
+                    line.gross += Decimal(regular) * rules.hourlyRate + Decimal(overtime) * rules.hourlyRate * rules.overtimeMultiplier + Decimal(hours) * premium
+                }
+                cursor = end
+            }
+            return line
+        }
+    }
+}
+public struct AdPolicy: Codable, Sendable {
+    public var firstUse: Date
+    public var impressions: [Date] = []
+    public init(firstUse: Date = Date()) { self.firstUse = firstUse }
+    public func eligible(now: Date, consent: Bool, completedReport: Bool) -> Bool {
+        consent && completedReport && now.timeIntervalSince(firstUse) >= 86400 && impressions.filter { now.timeIntervalSince($0) < 86400 }.count < 2 && (impressions.max().map { now.timeIntervalSince($0) >= 1800 } ?? true)
+    }
+    public mutating func record(now: Date) { impressions = impressions.filter { now.timeIntervalSince($0) < 86400 }; impressions.append(now) }
+}

@@ -17,6 +17,7 @@ struct RootView: View {
         TabView {
             ScheduleView().tabItem { Label("Schedule", systemImage: "calendar") }
             JobsView().tabItem { Label("Jobs", systemImage: "briefcase") }
+            LeaveView().tabItem { Label("Leave", systemImage: "sun.max") }
             ReportsView().tabItem { Label("Reports", systemImage: "chart.bar.xaxis") }
             SettingsView().tabItem { Label("Settings", systemImage: "gearshape") }
         }.tint(.teal)
@@ -53,7 +54,7 @@ struct ScheduleView: View {
         NavigationStack {
             List {
                 Section {
-                    CalendarGrid(selected: $day, shifts: store.archive.shifts)
+                    CalendarGrid(selected: $day, shifts: store.archive.shifts, leave: store.archive.leave, jobs: store.archive.jobs)
                     Toggle("All shifts", isOn: $all)
                 }
                 Section("Shifts") {

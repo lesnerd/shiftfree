@@ -55,3 +55,60 @@ for key, values in additional.items():
 additional['Privacy policy'] = ['Política de privacidad','Politique de confidentialité','Datenschutzerklärung','Informativa sulla privacy','Política de privacidade','Политика конфиденциальности','Політика конфіденційності','سياسة الخصوصية','מדיניות פרטיות','गोपनीयता नीति','隐私政策','隱私權政策','プライバシーポリシー','개인정보 처리방침','Gizlilik politikası','Kebijakan privasi']
 keys.append('Privacy policy')
 for lang, value in zip(translations, additional['Privacy policy']): translations[lang] += '|' + value
+
+# Core labels for leave and payday. Longer help text retains an English fallback pending review.
+feature_keys = ['Leave','Leave allowance','Vacation days per year','Payday','Track payday','Frequency','Weekly','Every two weeks','Monthly','First payday','Vacation days used','Vacation days remaining','Next payday','Add a job first','Year','Vacation','Sick leave','Unpaid leave','Other leave','Add leave','Leave type','Days to count']
+feature_translations = {
+'es': 'Permisos|Días libres|Días de vacaciones al año|Día de pago|Seguir día de pago|Frecuencia|Semanal|Cada dos semanas|Mensual|Primer día de pago|Días de vacaciones usados|Días de vacaciones restantes|Próximo día de pago|Añade primero un trabajo|Año|Vacaciones|Baja por enfermedad|Permiso no remunerado|Otro permiso|Añadir permiso|Tipo de permiso|Días a contar',
+'fr': 'Congés|Allocation de congés|Jours de vacances par an|Jour de paie|Suivre la paie|Fréquence|Hebdomadaire|Toutes les deux semaines|Mensuel|Premier jour de paie|Jours de vacances utilisés|Jours de vacances restants|Prochain jour de paie|Ajoutez d’abord un emploi|Année|Vacances|Congé maladie|Congé sans solde|Autre congé|Ajouter un congé|Type de congé|Jours à compter',
+'de': 'Urlaub|Urlaubsanspruch|Urlaubstage pro Jahr|Zahltag|Zahltag verfolgen|Häufigkeit|Wöchentlich|Alle zwei Wochen|Monatlich|Erster Zahltag|Genutzte Urlaubstage|Verbleibende Urlaubstage|Nächster Zahltag|Zuerst einen Job hinzufügen|Jahr|Urlaub|Krankheit|Unbezahlter Urlaub|Sonstige Abwesenheit|Abwesenheit hinzufügen|Art der Abwesenheit|Anzurechnende Tage',
+'it': 'Assenze|Ferie disponibili|Giorni di ferie all’anno|Giorno di paga|Tieni traccia della paga|Frequenza|Settimanale|Ogni due settimane|Mensile|Primo giorno di paga|Giorni di ferie usati|Giorni di ferie rimanenti|Prossimo giorno di paga|Aggiungi prima un lavoro|Anno|Ferie|Malattia|Permesso non retribuito|Altro permesso|Aggiungi assenza|Tipo di assenza|Giorni da conteggiare',
+'pt-BR': 'Ausências|Saldo de férias|Dias de férias por ano|Dia de pagamento|Acompanhar pagamento|Frequência|Semanal|A cada duas semanas|Mensal|Primeiro dia de pagamento|Dias de férias usados|Dias de férias restantes|Próximo pagamento|Adicione um emprego primeiro|Ano|Férias|Licença médica|Licença não remunerada|Outra licença|Adicionar ausência|Tipo de ausência|Dias a contar',
+'ru': 'Отпуск|Доступный отпуск|Дней отпуска в год|День выплаты|Отслеживать выплату|Периодичность|Еженедельно|Каждые две недели|Ежемесячно|Первая выплата|Использовано дней отпуска|Осталось дней отпуска|Следующая выплата|Сначала добавьте работу|Год|Отпуск|Больничный|Неоплачиваемый отпуск|Другое отсутствие|Добавить отсутствие|Тип отсутствия|Учитываемые дни',
+'uk': 'Відпустка|Доступна відпустка|Днів відпустки на рік|День виплати|Відстежувати виплату|Частота|Щотижня|Кожні два тижні|Щомісяця|Перша виплата|Використано днів відпустки|Залишилося днів відпустки|Наступна виплата|Спочатку додайте роботу|Рік|Відпустка|Лікарняний|Неоплачувана відпустка|Інша відсутність|Додати відсутність|Тип відсутності|Дні для обліку',
+'ar': 'الإجازات|رصيد الإجازات|أيام الإجازة السنوية|يوم الدفع|تتبع يوم الدفع|التكرار|أسبوعيًا|كل أسبوعين|شهريًا|أول يوم دفع|أيام الإجازة المستخدمة|أيام الإجازة المتبقية|يوم الدفع التالي|أضف وظيفة أولًا|السنة|إجازة|إجازة مرضية|إجازة غير مدفوعة|إجازة أخرى|إضافة إجازة|نوع الإجازة|الأيام المحتسبة',
+'he': 'חופשות|מכסת חופשה|ימי חופשה בשנה|יום תשלום|מעקב אחר יום תשלום|תדירות|שבועי|כל שבועיים|חודשי|יום תשלום ראשון|ימי חופשה שנוצלו|ימי חופשה שנותרו|יום התשלום הבא|תחילה יש להוסיף עבודה|שנה|חופשה|מחלה|חופשה ללא תשלום|היעדרות אחרת|הוספת חופשה|סוג חופשה|ימים לחישוב',
+'hi': 'छुट्टी|छुट्टी भत्ता|सालाना छुट्टी के दिन|वेतन दिवस|वेतन दिवस देखें|अंतराल|साप्ताहिक|हर दो सप्ताह|मासिक|पहला वेतन दिवस|उपयोग किए छुट्टी के दिन|बचे छुट्टी के दिन|अगला वेतन दिवस|पहले नौकरी जोड़ें|वर्ष|छुट्टी|बीमारी की छुट्टी|बिना वेतन छुट्टी|अन्य छुट्टी|छुट्टी जोड़ें|छुट्टी का प्रकार|गिने जाने वाले दिन',
+'zh-Hans': '休假|休假额度|每年休假天数|发薪日|跟踪发薪日|频率|每周|每两周|每月|首次发薪日|已用休假天数|剩余休假天数|下次发薪日|请先添加工作|年份|休假|病假|无薪假|其他休假|添加休假|休假类型|计入天数',
+'zh-Hant': '休假|休假額度|每年休假天數|發薪日|追蹤發薪日|頻率|每週|每兩週|每月|首次發薪日|已用休假天數|剩餘休假天數|下次發薪日|請先新增工作|年份|休假|病假|無薪假|其他休假|新增休假|休假類型|計入天數',
+'ja': '休暇|休暇日数|年間休暇日数|給料日|給料日を記録|頻度|毎週|2週間ごと|毎月|最初の給料日|使用した休暇日数|残りの休暇日数|次の給料日|先に仕事を追加|年|休暇|病気休暇|無給休暇|その他の休暇|休暇を追加|休暇の種類|計上する日数',
+'ko': '휴가|휴가 한도|연간 휴가 일수|급여일|급여일 추적|주기|매주|2주마다|매월|첫 급여일|사용한 휴가 일수|남은 휴가 일수|다음 급여일|먼저 직장을 추가하세요|연도|휴가|병가|무급 휴가|기타 휴가|휴가 추가|휴가 유형|계산할 일수',
+'tr': 'İzin|İzin hakkı|Yıllık izin günü|Maaş günü|Maaş gününü izle|Sıklık|Haftalık|İki haftada bir|Aylık|İlk maaş günü|Kullanılan izin günü|Kalan izin günü|Sonraki maaş günü|Önce iş ekleyin|Yıl|İzin|Hastalık izni|Ücretsiz izin|Diğer izin|İzin ekle|İzin türü|Sayılacak gün',
+'id': 'Cuti|Jatah cuti|Hari cuti per tahun|Hari gajian|Lacak hari gajian|Frekuensi|Mingguan|Setiap dua minggu|Bulanan|Hari gajian pertama|Hari cuti terpakai|Sisa hari cuti|Hari gajian berikutnya|Tambahkan pekerjaan dahulu|Tahun|Cuti|Cuti sakit|Cuti tanpa gaji|Cuti lainnya|Tambah cuti|Jenis cuti|Hari yang dihitung'
+}
+feature_help = [
+    'Enter your allowance in days. Recorded leave uses the number of days you enter for each absence.',
+    'Payday is a reminder of your expected payment date. It does not change pay estimates.',
+    "Leave is tracked in days you enter. Split an absence at New Year to keep each year's balance accurate. Pay estimates exclude leave pay.",
+    'Use dates in one calendar year and enter a positive number of days.'
+]
+keys.extend(feature_keys + feature_help)
+for lang in translations:
+    values = feature_translations[lang].split('|')
+    assert len(values) == len(feature_keys), (lang, len(values))
+    translations[lang] += '|' + '|'.join(values + feature_help)
+
+double_time_keys = ['Double time','Double-time threshold (hours)','Double-time multiplier','Double-time hours']
+double_time_translations = {
+'es':'Pago doble|Umbral de pago doble (horas)|Multiplicador de pago doble|Horas de pago doble',
+'fr':'Taux double|Seuil du taux double (heures)|Coefficient du taux double|Heures à taux double',
+'de':'Doppelter Lohn|Grenze für doppelten Lohn (Stunden)|Multiplikator für doppelten Lohn|Stunden mit doppeltem Lohn',
+'it':'Paga doppia|Soglia paga doppia (ore)|Moltiplicatore paga doppia|Ore a paga doppia',
+'pt-BR':'Pagamento em dobro|Limite para pagamento em dobro (horas)|Multiplicador de pagamento em dobro|Horas em dobro',
+'ru':'Двойная оплата|Порог двойной оплаты (часы)|Коэффициент двойной оплаты|Часы с двойной оплатой',
+'uk':'Подвійна оплата|Поріг подвійної оплати (години)|Коефіцієнт подвійної оплати|Години з подвійною оплатою',
+'ar':'أجر مضاعف|حد الأجر المضاعف (ساعات)|معامل الأجر المضاعف|ساعات الأجر المضاعف',
+'he':'שכר כפול|סף שכר כפול (שעות)|מכפיל שכר כפול|שעות בשכר כפול',
+'hi':'दोगुना वेतन|दोगुने वेतन की सीमा (घंटे)|दोगुने वेतन का गुणक|दोगुने वेतन वाले घंटे',
+'zh-Hans':'双倍工资|双倍工资门槛（小时）|双倍工资倍数|双倍工资工时',
+'zh-Hant':'雙倍工資|雙倍工資門檻（小時）|雙倍工資倍數|雙倍工資工時',
+'ja':'倍額賃金|倍額賃金のしきい値（時間）|倍額賃金の倍率|倍額賃金の時間',
+'ko':'두 배 급여|두 배 급여 기준 (시간)|두 배 급여 배수|두 배 급여 시간',
+'tr':'Çift ücret|Çift ücret eşiği (saat)|Çift ücret çarpanı|Çift ücret saatleri',
+'id':'Upah ganda|Batas upah ganda (jam)|Pengali upah ganda|Jam upah ganda'
+}
+keys.extend(double_time_keys)
+for lang in translations:
+    values = double_time_translations[lang].split('|')
+    assert len(values) == len(double_time_keys), (lang, len(values))
+    translations[lang] += '|' + '|'.join(values)

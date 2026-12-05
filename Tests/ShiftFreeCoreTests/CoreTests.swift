@@ -38,6 +38,25 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(lines.reduce(0) { $0 + $1.regularHours }, 40, accuracy: 0.00001)
         XCTAssertEqual(lines.reduce(0) { $0 + $1.overtimeHours }, 20, accuracy: 0.00001)
     }
+    func testDoubleTimeOverridesWeeklyOvertime() {
+        var j = job(); j.rules.dailyThreshold = 8; j.rules.weeklyThreshold = 4
+        j.rules.doubleTimeThreshold = 12; j.rules.doubleTimeMultiplier = 2
+        let line = PayEngine.calculate(job: j, shifts: [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T22:00:00Z")])[0]
+        XCTAssertEqual(line.regularHours, 4, accuracy: 0.00001)
+        XCTAssertEqual(line.overtimeHours, 8, accuracy: 0.00001)
+        XCTAssertEqual(line.doubleTimeHours, 2, accuracy: 0.00001)
+        XCTAssertEqual(NSDecimalNumber(decimal: line.gross).doubleValue, 400, accuracy: 0.00001)
+    }
+    func testDoubleTimeRuleMigrationAndInvalidTier() throws {
+        let original = try JSONEncoder().encode(PayRules())
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: original) as? [String: Any])
+        object.removeValue(forKey: "doubleTimeThreshold"); object.removeValue(forKey: "doubleTimeMultiplier")
+        var rules = try JSONDecoder().decode(PayRules.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertNil(rules.doubleTimeThreshold)
+        XCTAssertEqual(rules.doubleTimeMultiplier, 2)
+        rules.doubleTimeThreshold = 7
+        XCTAssertFalse(rules.isValid)
+    }
     func testMidweekReportKeepsHistory() {
         var j = job(); j.rules.weeklyThreshold = 8
         let shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z"), shift(j, "2026-12-02T08:00:00Z", "2026-12-02T16:00:00Z")]
@@ -73,6 +92,41 @@ final class CoreTests: XCTestCase {
         a.shifts.append(a.shifts[0]); XCTAssertThrowsError(try a.encoded())
         a.shifts = []; a.version = 9; XCTAssertThrowsError(try a.validated())
     }
+    func testOldBackupDefaultsLeaveAndPayday() throws {
+        let j = job(); var archive = Archive(); archive.jobs = [j]
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: archive.encoded()) as? [String: Any])
+        object.removeValue(forKey: "leave")
+        var jobs = try XCTUnwrap(object["jobs"] as? [[String: Any]])
+        jobs[0].removeValue(forKey: "annualLeaveDays")
+        jobs[0].removeValue(forKey: "payday")
+        object["jobs"] = jobs
+        let decoded = try Archive.decode(JSONSerialization.data(withJSONObject: object))
+        XCTAssertTrue(decoded.leave.isEmpty)
+        XCTAssertEqual(decoded.jobs[0].annualLeaveDays, 0)
+        XCTAssertNil(decoded.jobs[0].payday)
+    }
+    func testLeaveBalanceAndValidation() throws {
+        var j = job(); j.annualLeaveDays = 20
+        var archive = Archive(); archive.jobs = [j]
+        archive.leave = [LeaveEntry(jobID: j.id, start: LocalDay(year: 2026, month: 12, day: 24), end: LocalDay(year: 2026, month: 12, day: 25), days: 1.5)]
+        XCTAssertEqual(archive.leaveUsed(jobID: j.id, year: 2026), 1.5)
+        XCTAssertEqual(archive.leaveUsed(jobID: j.id, year: 2027), 0)
+        XCTAssertEqual(try Archive.decode(archive.encoded()), archive)
+        archive.leave[0].end = LocalDay(year: 2027, month: 1, day: 1)
+        XCTAssertThrowsError(try archive.validated())
+        archive.leave[0].end = LocalDay(year: 2026, month: 12, day: 25)
+        archive.leave[0].days = .infinity
+        XCTAssertThrowsError(try archive.validated())
+    }
+    func testPaydayCadencesAndMonthEnd() {
+        let weekly = PaydaySchedule(anchor: LocalDay(year: 2026, month: 12, day: 4), frequency: .weekly)
+        XCTAssertEqual(weekly.next(onOrAfter: LocalDay(year: 2026, month: 12, day: 5)), LocalDay(year: 2026, month: 12, day: 11))
+        let biweekly = PaydaySchedule(anchor: weekly.anchor, frequency: .biweekly)
+        XCTAssertEqual(biweekly.next(onOrAfter: LocalDay(year: 2026, month: 12, day: 11)), LocalDay(year: 2026, month: 12, day: 18))
+        let monthly = PaydaySchedule(anchor: LocalDay(year: 2026, month: 1, day: 31), frequency: .monthly)
+        XCTAssertEqual(monthly.next(onOrAfter: LocalDay(year: 2026, month: 2, day: 1)), LocalDay(year: 2026, month: 2, day: 28))
+        XCTAssertEqual(monthly.next(onOrAfter: LocalDay(year: 2028, month: 2, day: 1)), LocalDay(year: 2028, month: 2, day: 29))
+    }
     func testOverlappingShiftsRejected() {
         let j = job(); var a = Archive(); a.jobs = [j]
         a.shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z"), shift(j, "2026-12-01T15:00:00Z", "2026-12-01T17:00:00Z")]
@@ -91,6 +145,14 @@ final class CoreTests: XCTestCase {
         var j = job(); j.name = "A,B;C"; var a = Archive(); a.jobs = [j]; a.shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z")]; a.shifts[0].note = "Hello\nBEGIN:VEVENT"
         let ics = Exchange.calendar(archive: a)
         XCTAssertTrue(ics.contains("SUMMARY:A\\,B\\;C")); XCTAssertTrue(ics.contains("Hello\\nBEGIN:VEVENT")); XCTAssertTrue(ics.contains("UID:\(a.shifts[0].id.uuidString)@shiftfree"))
+    }
+    func testCalendarExportsLeaveAsInclusiveAllDayEvent() {
+        let j = job(); var archive = Archive(); archive.jobs = [j]
+        archive.leave = [LeaveEntry(jobID: j.id, start: LocalDay(year: 2026, month: 12, day: 24), end: LocalDay(year: 2026, month: 12, day: 25), days: 2)]
+        let ics = Exchange.calendar(archive: archive)
+        XCTAssertTrue(ics.contains("DTSTART;VALUE=DATE:20261224"))
+        XCTAssertTrue(ics.contains("DTEND;VALUE=DATE:20261226"))
+        XCTAssertTrue(ics.contains("UID:\(archive.leave[0].id.uuidString)@shiftfree"))
     }
     func testCSVNeutralizesFormulas() {
         var j = job(); j.name = "=HYPERLINK(\"evil\")"; var a = Archive(); a.jobs = [j]; a.shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z")]

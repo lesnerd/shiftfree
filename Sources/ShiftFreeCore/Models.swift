@@ -5,6 +5,8 @@ public struct PayRules: Codable, Equatable, Sendable {
     public var dailyThreshold: Double = 8
     public var weeklyThreshold: Double = 40
     public var overtimeMultiplier: Decimal = 1.5
+    public var doubleTimeThreshold: Double? = nil
+    public var doubleTimeMultiplier: Decimal = 2
     public var weekendPremium: Decimal = 0
     public var weekendDays: [Int] = [1, 7]
     public var nightPremium: Decimal = 0
@@ -12,13 +14,15 @@ public struct PayRules: Codable, Equatable, Sendable {
     public var nightEnd: Int = 6
     public var weekStartsOn: Int = 2 // Calendar weekday: Sunday = 1
     public init() {}
-    private enum CodingKeys: String, CodingKey { case hourlyRate, dailyThreshold, weeklyThreshold, overtimeMultiplier, weekendPremium, weekendDays, nightPremium, nightStart, nightEnd, weekStartsOn }
+    private enum CodingKeys: String, CodingKey { case hourlyRate, dailyThreshold, weeklyThreshold, overtimeMultiplier, doubleTimeThreshold, doubleTimeMultiplier, weekendPremium, weekendDays, nightPremium, nightStart, nightEnd, weekStartsOn }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         hourlyRate = try values.decode(Decimal.self, forKey: .hourlyRate)
         dailyThreshold = try values.decode(Double.self, forKey: .dailyThreshold)
         weeklyThreshold = try values.decode(Double.self, forKey: .weeklyThreshold)
         overtimeMultiplier = try values.decode(Decimal.self, forKey: .overtimeMultiplier)
+        doubleTimeThreshold = try values.decodeIfPresent(Double.self, forKey: .doubleTimeThreshold)
+        doubleTimeMultiplier = try values.decodeIfPresent(Decimal.self, forKey: .doubleTimeMultiplier) ?? 2
         weekendPremium = try values.decode(Decimal.self, forKey: .weekendPremium)
         weekendDays = try values.decodeIfPresent([Int].self, forKey: .weekendDays) ?? [1, 7]
         nightPremium = try values.decode(Decimal.self, forKey: .nightPremium)
@@ -27,7 +31,7 @@ public struct PayRules: Codable, Equatable, Sendable {
         weekStartsOn = try values.decode(Int.self, forKey: .weekStartsOn)
     }
     public var isValid: Bool {
-        weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn)
+        weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && (doubleTimeThreshold.map { $0.isFinite && $0 > dailyThreshold && $0 <= 168 && doubleTimeMultiplier >= overtimeMultiplier } ?? true) && doubleTimeMultiplier >= 1 && doubleTimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn)
     }
 }
 public struct Job: Identifiable, Codable, Equatable, Sendable {
@@ -36,8 +40,83 @@ public struct Job: Identifiable, Codable, Equatable, Sendable {
     public var currency: String
     public var timeZone: String
     public var rules = PayRules()
+    public var annualLeaveDays: Double = 0
+    public var payday: PaydaySchedule?
     public init(name: String, currency: String = "USD", timeZone: String = TimeZone.current.identifier) {
         self.name = name; self.currency = currency; self.timeZone = timeZone
+    }
+    private enum CodingKeys: String, CodingKey { case id, name, currency, timeZone, rules, annualLeaveDays, payday }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        currency = try values.decode(String.self, forKey: .currency)
+        timeZone = try values.decode(String.self, forKey: .timeZone)
+        rules = try values.decode(PayRules.self, forKey: .rules)
+        annualLeaveDays = try values.decodeIfPresent(Double.self, forKey: .annualLeaveDays) ?? 0
+        payday = try values.decodeIfPresent(PaydaySchedule.self, forKey: .payday)
+    }
+}
+public struct LocalDay: Codable, Hashable, Comparable, Sendable {
+    public let year: Int
+    public let month: Int
+    public let day: Int
+    public init(year: Int, month: Int, day: Int) { self.year = year; self.month = month; self.day = day }
+    public init(_ date: Date, calendar: Calendar = .current) {
+        var gregorian = Calendar(identifier: .gregorian); gregorian.timeZone = calendar.timeZone
+        self.init(year: gregorian.component(.year, from: date), month: gregorian.component(.month, from: date), day: gregorian.component(.day, from: date))
+    }
+    public var date: Date? {
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .gmt
+        guard (1900...2200).contains(year), let value = calendar.date(from: DateComponents(year: year, month: month, day: day)),
+              LocalDay(value, calendar: calendar) == self else { return nil }
+        return value
+    }
+    public static func < (lhs: Self, rhs: Self) -> Bool { (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day) }
+}
+public enum LeaveKind: String, CaseIterable, Codable, Sendable { case vacation, sick, unpaid, other }
+public struct LeaveEntry: Identifiable, Codable, Equatable, Sendable {
+    public var id = UUID()
+    public var jobID: UUID
+    public var start: LocalDay
+    public var end: LocalDay
+    public var days: Double
+    public var kind: LeaveKind
+    public var note: String
+    public init(jobID: UUID, start: LocalDay, end: LocalDay, days: Double, kind: LeaveKind = .vacation, note: String = "") {
+        self.jobID = jobID; self.start = start; self.end = end; self.days = days; self.kind = kind; self.note = note
+    }
+    public var isValid: Bool {
+        guard let first = start.date, let last = end.date, start.year == end.year, end >= start else { return false }
+        return last.timeIntervalSince(first) <= 365 * 86400 && days.isFinite && days > 0 && days <= 366 && note.count <= 2000
+    }
+}
+public struct PaydaySchedule: Codable, Equatable, Sendable {
+    public enum Frequency: String, CaseIterable, Codable, Sendable { case weekly, biweekly, monthly }
+    public var anchor: LocalDay
+    public var frequency: Frequency
+    public init(anchor: LocalDay, frequency: Frequency) { self.anchor = anchor; self.frequency = frequency }
+    public var isValid: Bool { anchor.date != nil }
+    public func next(onOrAfter target: LocalDay) -> LocalDay? {
+        guard let anchorDate = anchor.date, let targetDate = target.date else { return nil }
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .gmt
+        if targetDate <= anchorDate { return anchor }
+        switch frequency {
+        case .weekly, .biweekly:
+            let step = frequency == .weekly ? 7 : 14
+            let elapsed = calendar.dateComponents([.day], from: anchorDate, to: targetDate).day ?? 0
+            return calendar.date(byAdding: .day, value: ((elapsed + step - 1) / step) * step, to: anchorDate).map { LocalDay($0, calendar: calendar) }
+        case .monthly:
+            var month = (target.year - anchor.year) * 12 + target.month - anchor.month
+            month = max(month, 0)
+            func candidate(_ offset: Int) -> LocalDay? {
+                guard let first = calendar.date(from: DateComponents(year: anchor.year, month: anchor.month + offset, day: 1)),
+                      let range = calendar.range(of: .day, in: .month, for: first) else { return nil }
+                return LocalDay(year: calendar.component(.year, from: first), month: calendar.component(.month, from: first), day: min(anchor.day, range.count))
+            }
+            guard let current = candidate(month) else { return nil }
+            return current >= target ? current : candidate(month + 1)
+        }
     }
 }
 public struct Shift: Identifiable, Codable, Equatable, Sendable {
@@ -68,16 +147,31 @@ public struct Archive: Codable, Equatable, Sendable {
     public var version = 1
     public var jobs: [Job] = []
     public var shifts: [Shift] = []
+    public var leave: [LeaveEntry] = []
     public init() {}
+    private enum CodingKeys: String, CodingKey { case version, jobs, shifts, leave }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        version = try values.decode(Int.self, forKey: .version)
+        jobs = try values.decode([Job].self, forKey: .jobs)
+        shifts = try values.decode([Shift].self, forKey: .shifts)
+        leave = try values.decodeIfPresent([LeaveEntry].self, forKey: .leave) ?? []
+    }
+    public func leaveUsed(jobID: UUID, year: Int) -> Double {
+        leave.filter { $0.jobID == jobID && $0.start.year == year && $0.kind == .vacation }.reduce(0) { $0 + $1.days }
+    }
     public func validated() throws -> Archive {
         guard version == 1 else { throw DataError.unsupportedVersion }
-        guard jobs.count <= 1000, shifts.count <= 100_000,
-              Set(jobs.map(\.id)).count == jobs.count, Set(shifts.map(\.id)).count == shifts.count,
-              jobs.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 120 && $0.rules.isValid && TimeZone(identifier: $0.timeZone) != nil && Locale.commonISOCurrencyCodes.contains($0.currency) }),
-              shifts.allSatisfy({ shift in shift.isValid && jobs.contains(where: { job in job.id == shift.jobID }) }) else { throw DataError.invalid }
+        guard jobs.count <= 1000, shifts.count <= 100_000, leave.count <= 100_000,
+              Set(jobs.map(\.id)).count == jobs.count, Set(shifts.map(\.id)).count == shifts.count, Set(leave.map(\.id)).count == leave.count,
+              jobs.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 120 && $0.rules.isValid && $0.annualLeaveDays.isFinite && (0...366).contains($0.annualLeaveDays) && ($0.payday?.isValid ?? true) && TimeZone(identifier: $0.timeZone) != nil && Locale.commonISOCurrencyCodes.contains($0.currency) }),
+              shifts.allSatisfy({ shift in shift.isValid && jobs.contains(where: { job in job.id == shift.jobID }) }),
+              leave.allSatisfy({ entry in entry.isValid && jobs.contains(where: { $0.id == entry.jobID }) }) else { throw DataError.invalid }
         for job in jobs {
             let sorted = shifts.filter { $0.jobID == job.id }.sorted { $0.start < $1.start }
             for (a,b) in zip(sorted, sorted.dropFirst()) where a.end > b.start { throw DataError.overlapping }
+            let absences = leave.filter { $0.jobID == job.id }.sorted { $0.start < $1.start }
+            for (a,b) in zip(absences, absences.dropFirst()) where a.end >= b.start { throw DataError.invalid }
         }
         return self
     }

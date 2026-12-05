@@ -2,6 +2,8 @@ import SwiftUI
 struct CalendarGrid: View {
     @Binding var selected: Date
     let shifts: [Shift]
+    let leave: [LeaveEntry]
+    let jobs: [Job]
     @Environment(\.calendar) var calendar
     @Environment(\.locale) var locale
     var month: Date { calendar.dateInterval(of: .month, for: selected)!.start }
@@ -23,17 +25,49 @@ struct CalendarGrid: View {
                 ForEach(0..<7, id: \.self) { index in Text(calendar.veryShortStandaloneWeekdaySymbols[(calendar.firstWeekday - 1 + index) % 7]).font(.caption).foregroundStyle(.secondary) }
                 ForEach(days, id: \.self) { date in
                     let count = shifts.filter { calendar.isDate($0.start, inSameDayAs: date) || ($0.start < date && $0.end > date) }.count
+                    let localDay = LocalDay(date, calendar: calendar)
+                    let onLeave = leave.contains { $0.start <= localDay && localDay <= $0.end }
+                    let payday = jobs.contains { $0.payday?.next(onOrAfter: localDay) == localDay }
                     Button { selected = date } label: {
-                        VStack(spacing: 3) {
-                            Text(calendar.component(.day, from: date), format: .number).font(.body.monospacedDigit())
-                            Circle().fill(count > 0 ? Color.teal : Color.clear).frame(width: 5, height: 5)
-                        }.frame(maxWidth: .infinity, minHeight: 40)
-                            .background(calendar.isDate(date, inSameDayAs: selected) ? Color.teal.opacity(0.2) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(calendar.isDate(date, equalTo: month, toGranularity: .month) ? Color.primary : Color.secondary)
-                    }.buttonStyle(.plain).accessibilityLabel(date.formatted(date: .complete, time: .omitted)).accessibilityValue(count.formatted() + " " + String(localized: "Shifts"))
+                        CalendarDayCell(day: calendar.component(.day, from: date), hasShift: count > 0, hasLeave: onLeave, isPayday: payday, isSelected: calendar.isDate(date, inSameDayAs: selected), isInMonth: calendar.isDate(date, equalTo: month, toGranularity: .month))
+                    }.buttonStyle(.plain).accessibilityLabel(date.formatted(date: .complete, time: .omitted)).accessibilityValue(accessibilityValue(count: count, onLeave: onLeave, payday: payday))
                 }
             }
+            HStack(spacing: 14) {
+                legend("Shifts", color: .teal)
+                legend("Leave", color: .orange)
+                legend("Payday", color: .purple)
+            }.font(.caption).foregroundStyle(.secondary)
         }.padding(.vertical, 8)
     }
+    func legend(_ title: LocalizedStringKey, color: Color) -> some View {
+        HStack(spacing: 4) { Circle().fill(color).frame(width: 6, height: 6); Text(title) }
+    }
     func move(_ months: Int) { if let date = calendar.date(byAdding: .month, value: months, to: selected) { selected = date } }
+    func accessibilityValue(count: Int, onLeave: Bool, payday: Bool) -> String {
+        var parts = [count.formatted() + " " + String(localized: "Shifts")]
+        if onLeave { parts.append(String(localized: "Leave")) }
+        if payday { parts.append(String(localized: "Payday")) }
+        return parts.joined(separator: ", ")
+    }
+}
+private struct CalendarDayCell: View {
+    let day: Int
+    let hasShift: Bool
+    let hasLeave: Bool
+    let isPayday: Bool
+    let isSelected: Bool
+    let isInMonth: Bool
+    var body: some View {
+        VStack(spacing: 3) {
+            Text(day, format: .number).font(.body.monospacedDigit())
+            HStack(spacing: 2) {
+                Circle().fill(hasShift ? Color.teal : Color.clear).frame(width: 5, height: 5)
+                Circle().fill(hasLeave ? Color.orange : Color.clear).frame(width: 5, height: 5)
+                Circle().fill(isPayday ? Color.purple : Color.clear).frame(width: 5, height: 5)
+            }
+        }.frame(maxWidth: .infinity, minHeight: 40)
+            .background(isSelected ? Color.teal.opacity(0.2) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+            .foregroundStyle(isInMonth ? Color.primary : Color.secondary)
+    }
 }

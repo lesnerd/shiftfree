@@ -46,6 +46,12 @@ import UniformTypeIdentifiers
         }
         return commit(value)
     }
+    func save(leave entry: LeaveEntry) -> Bool {
+        var value = archive
+        if let index = value.leave.firstIndex(where: { $0.id == entry.id }) { value.leave[index] = entry } else { value.leave.append(entry) }
+        return commit(value)
+    }
+    func delete(_ entry: LeaveEntry) { var value = archive; value.leave.removeAll { $0.id == entry.id }; commit(value) }
     func delete(_ shift: Shift) { var value = archive; value.shifts.removeAll { $0.id == shift.id }; commit(value) }
     func publishWidget() {
         guard let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group) else { return }
@@ -54,6 +60,7 @@ import UniformTypeIdentifiers
         snapshot.jobs = archive.jobs.map { Job(name: $0.name, currency: $0.currency, timeZone: $0.timeZone) }
         for index in snapshot.jobs.indices { snapshot.jobs[index].id = archive.jobs[index].id }
         snapshot.shifts = archive.shifts.filter { $0.end > Date() }.map { Shift(jobID: $0.jobID, start: $0.start, end: $0.end) }
+        snapshot.leave = []
         do { try snapshot.encoded().write(to: groupURL.appendingPathComponent("widget.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]); WidgetCenter.shared.reloadAllTimelines() }
         catch { self.error = error.localizedDescription }
     }

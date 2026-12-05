@@ -6,12 +6,12 @@ public enum Exchange {
     }
     public static func csv(archive: Archive, interval: DateInterval) -> String {
         let iso = ISO8601DateFormatter()
-        var rows = ["Job,Start,End,Paid hours,Overtime hours,Gross estimate,Currency,Note"]
+        var rows = ["Job,Start,End,Paid hours,Overtime hours,Double-time hours,Gross estimate,Currency,Note"]
         for job in archive.jobs {
             let lines = Dictionary(uniqueKeysWithValues: PayEngine.calculate(job: job, shifts: archive.shifts, interval: interval).map { ($0.id, $0) })
             for shift in archive.shifts.filter({ $0.jobID == job.id && $0.end > interval.start && $0.start < interval.end }).sorted(by: { $0.start < $1.start }) {
                 guard let line = lines[shift.id] else { continue }
-                rows.append([job.name, iso.string(from: shift.start), iso.string(from: shift.end), String(line.regularHours + line.overtimeHours), String(line.overtimeHours), NSDecimalNumber(decimal: line.gross).stringValue, job.currency, shift.note].map(csvCell).joined(separator: ","))
+                rows.append([job.name, iso.string(from: shift.start), iso.string(from: shift.end), String(line.regularHours + line.overtimeHours + line.doubleTimeHours), String(line.overtimeHours), String(line.doubleTimeHours), NSDecimalNumber(decimal: line.gross).stringValue, job.currency, shift.note].map(csvCell).joined(separator: ","))
             }
         }
         return rows.joined(separator: "\r\n")
@@ -34,6 +34,15 @@ public enum Exchange {
         for shift in archive.shifts.sorted(by: { $0.start < $1.start }) {
             let title = archive.jobs.first { $0.id == shift.jobID }?.name ?? "ShiftFree"
             lines += ["BEGIN:VEVENT", "UID:\(shift.id.uuidString)@shiftfree", "DTSTAMP:\(format.string(from: now))", "DTSTART:\(format.string(from: shift.start))", "DTEND:\(format.string(from: shift.end))", "SUMMARY:\(escaped(title))", "DESCRIPTION:\(escaped(shift.note))", "END:VEVENT"]
+        }
+        let dayFormat = DateFormatter(); dayFormat.locale = Locale(identifier: "en_US_POSIX"); dayFormat.timeZone = .gmt; dayFormat.dateFormat = "yyyyMMdd"
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .gmt
+        for entry in archive.leave.sorted(by: { $0.start < $1.start }) {
+            guard let start = entry.start.date, let end = entry.end.date, let through = calendar.date(byAdding: .day, value: 1, to: end) else { continue }
+            let jobName = archive.jobs.first { $0.id == entry.jobID }?.name ?? "ShiftFree"
+            let kind: String
+            switch entry.kind { case .vacation: kind = "Vacation"; case .sick: kind = "Sick leave"; case .unpaid: kind = "Unpaid leave"; case .other: kind = "Other leave" }
+            lines += ["BEGIN:VEVENT", "UID:\(entry.id.uuidString)@shiftfree", "DTSTAMP:\(format.string(from: now))", "DTSTART;VALUE=DATE:\(dayFormat.string(from: start))", "DTEND;VALUE=DATE:\(dayFormat.string(from: through))", "SUMMARY:\(escaped(jobName + " · " + kind))", "DESCRIPTION:\(escaped(entry.note))", "END:VEVENT"]
         }
         lines.append("END:VCALENDAR")
         return lines.map(folded).joined(separator: "\r\n") + "\r\n"

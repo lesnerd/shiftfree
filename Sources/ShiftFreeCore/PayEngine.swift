@@ -3,6 +3,7 @@ public struct PayLine: Identifiable, Sendable {
     public var id: UUID
     public var regularHours: Double = 0
     public var overtimeHours: Double = 0
+    public var doubleTimeHours: Double = 0
     public var gross: Decimal = 0
 }
 public enum PayEngine {
@@ -32,8 +33,12 @@ public enum PayEngine {
                     if cursor < interval.end { end = min(end, interval.end) }
                 }
                 let hours = end.timeIntervalSince(cursor) / 3600
-                let regular = min(hours, max(0, rules.dailyThreshold - daily[day, default: 0]), max(0, rules.weeklyThreshold - weekly[week, default: 0]))
-                let overtime = hours - regular
+                let priorDaily = daily[day, default: 0]
+                let regular = min(hours, max(0, rules.dailyThreshold - priorDaily), max(0, rules.weeklyThreshold - weekly[week, default: 0]))
+                let doubleTime = rules.doubleTimeThreshold.map { threshold in
+                    max(0, priorDaily + hours - threshold) - max(0, priorDaily - threshold)
+                } ?? 0
+                let overtime = max(0, hours - regular - doubleTime)
                 daily[day, default: 0] += hours
                 weekly[week, default: 0] += regular
                 if interval == nil || (cursor >= interval!.start && cursor < interval!.end) {
@@ -41,8 +46,8 @@ public enum PayEngine {
                     let night = rules.nightStart > rules.nightEnd ? hour >= rules.nightStart || hour < rules.nightEnd : hour >= rules.nightStart && hour < rules.nightEnd
                     let weekday = cal.component(.weekday, from: cursor)
                     let premium = (rules.weekendDays.contains(weekday) ? rules.weekendPremium : 0) + (night ? rules.nightPremium : 0)
-                    line.regularHours += regular; line.overtimeHours += overtime
-                    line.gross += Decimal(regular) * rules.hourlyRate + Decimal(overtime) * rules.hourlyRate * rules.overtimeMultiplier + Decimal(hours) * premium
+                    line.regularHours += regular; line.overtimeHours += overtime; line.doubleTimeHours += doubleTime
+                    line.gross += Decimal(regular) * rules.hourlyRate + Decimal(overtime) * rules.hourlyRate * rules.overtimeMultiplier + Decimal(doubleTime) * rules.hourlyRate * rules.doubleTimeMultiplier + Decimal(hours) * premium
                 }
                 cursor = end
             }

@@ -33,6 +33,11 @@ struct JobEditor: View {
                     number("Daily threshold (hours)", value: $job.rules.dailyThreshold)
                     number("Weekly threshold (hours)", value: $job.rules.weeklyThreshold)
                     decimal("Overtime multiplier", value: $job.rules.overtimeMultiplier)
+                    Toggle("Double time", isOn: Binding(get: { job.rules.doubleTimeThreshold != nil }, set: { enabled in job.rules.doubleTimeThreshold = enabled ? min(168, max(job.rules.dailyThreshold + 1, 12)) : nil })).disabled(job.rules.dailyThreshold >= 168)
+                    if let threshold = job.rules.doubleTimeThreshold {
+                        number("Double-time threshold (hours)", value: Binding(get: { threshold }, set: { job.rules.doubleTimeThreshold = $0 }))
+                        decimal("Double-time multiplier", value: $job.rules.doubleTimeMultiplier)
+                    }
                     Picker("Week starts", selection: $job.rules.weekStartsOn) { ForEach(1...7, id: \.self) { Text(Calendar.current.weekdaySymbols[$0 - 1]).tag($0) } }
                 }
                 Section("Weekend days") {
@@ -48,11 +53,29 @@ struct JobEditor: View {
                     Stepper(value: $job.rules.nightStart, in: 0...23) { LabeledContent("Night starts (hour)", value: job.rules.nightStart.formatted()) }
                     Stepper(value: $job.rules.nightEnd, in: 0...23) { LabeledContent("Night ends (hour)", value: job.rules.nightEnd.formatted()) }
                 }
+                Section("Leave allowance") {
+                    number("Vacation days per year", value: $job.annualLeaveDays)
+                    Text("Enter your allowance in days. Recorded leave uses the number of days you enter for each absence.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Payday") {
+                    Toggle("Track payday", isOn: Binding(get: { job.payday != nil }, set: { enabled in
+                        job.payday = enabled ? PaydaySchedule(anchor: LocalDay(Date()), frequency: .monthly) : nil
+                    }))
+                    if let schedule = job.payday {
+                        Picker("Frequency", selection: Binding(get: { schedule.frequency }, set: { job.payday?.frequency = $0 })) {
+                            Text("Weekly").tag(PaydaySchedule.Frequency.weekly)
+                            Text("Every two weeks").tag(PaydaySchedule.Frequency.biweekly)
+                            Text("Monthly").tag(PaydaySchedule.Frequency.monthly)
+                        }
+                        DatePicker("First payday", selection: Binding(get: { schedule.anchor.date ?? Date() }, set: { job.payday?.anchor = LocalDay($0) }), displayedComponents: .date)
+                        Text("Payday is a reminder of your expected payment date. It does not change pay estimates.").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
                 Section { Text("Gross estimates, before tax. Daily and weekly overtime never stack. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.").font(.caption) }
             }.navigationTitle("Job")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                    ToolbarItem(placement: .confirmationAction) { Button("Save") { if store.save(job: job) { dismiss() } }.disabled(job.name.trimmingCharacters(in: .whitespaces).isEmpty || !job.rules.isValid) }
+                    ToolbarItem(placement: .confirmationAction) { Button("Save") { if store.save(job: job) { dismiss() } }.disabled(job.name.trimmingCharacters(in: .whitespaces).isEmpty || !job.rules.isValid || !job.annualLeaveDays.isFinite || !(0...366).contains(job.annualLeaveDays)) }
                 }
         }
     }

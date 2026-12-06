@@ -82,6 +82,19 @@ struct JobEditor: View {
                     Stepper(value: $job.rules.nightStart, in: 0...23) { LabeledContent("Night starts (hour)", value: job.rules.nightStart.formatted()) }
                     Stepper(value: $job.rules.nightEnd, in: 0...23) { LabeledContent("Night ends (hour)", value: job.rules.nightEnd.formatted()) }
                 }
+                Section("Time clock") {
+                    Picker("Round clocked times", selection: $job.rules.roundingMinutes) {
+                        ForEach(PayRules.roundingChoices, id: \.self) { minutes in
+                            if minutes == 0 { Text("Off").tag(0) }
+                            else { Text(Duration.seconds(minutes * 60).formatted(.units(allowed: [.minutes], width: .abbreviated))).tag(minutes) }
+                        }
+                    }
+                    Text("Rounds time-clock start and end to the nearest interval in the job’s time zone. Manually entered shifts are not changed.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Tax estimate") {
+                    decimal("Estimated tax (%)", value: $job.rules.taxPercent)
+                    Text("A flat percentage for planning only. It is not tax advice or a payroll calculation.").font(.caption).foregroundStyle(.secondary)
+                }
                 Section("Leave allowance") {
                     number("Vacation days per year", value: $job.annualLeaveDays)
                     Text("Enter your allowance in days. Recorded leave uses the number of days you enter for each absence.").font(.caption).foregroundStyle(.secondary)

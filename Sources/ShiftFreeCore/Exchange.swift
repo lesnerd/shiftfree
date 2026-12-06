@@ -6,12 +6,12 @@ public enum Exchange {
     }
     public static func csv(archive: Archive, interval: DateInterval) -> String {
         let iso = ISO8601DateFormatter()
-        var rows = ["Job,Start,End,Paid hours,Overtime hours,Double-time hours,Gross estimate,Currency,Note"]
+        var rows = ["Job,Start,End,Paid hours,Overtime hours,Double-time hours,Tips and adjustments,Gross estimate,Currency,Note"]
         for job in archive.jobs {
             let lines = Dictionary(uniqueKeysWithValues: PayEngine.calculate(job: job, shifts: archive.shifts, interval: interval).map { ($0.id, $0) })
             for shift in archive.shifts.filter({ $0.jobID == job.id && $0.end > interval.start && $0.start < interval.end }).sorted(by: { $0.start < $1.start }) {
                 guard let line = lines[shift.id] else { continue }
-                rows.append([job.name, iso.string(from: shift.start), iso.string(from: shift.end), String(line.regularHours + line.overtimeHours + line.doubleTimeHours), String(line.overtimeHours), String(line.doubleTimeHours), NSDecimalNumber(decimal: line.gross).stringValue, job.currency, shift.note].map(csvCell).joined(separator: ","))
+                rows.append([job.name, iso.string(from: shift.start), iso.string(from: shift.end), String(line.regularHours + line.overtimeHours + line.doubleTimeHours), String(line.overtimeHours), String(line.doubleTimeHours), NSDecimalNumber(decimal: line.adjustment).stringValue, NSDecimalNumber(decimal: line.gross).stringValue, job.currency, shift.note].map(csvCell).joined(separator: ","))
             }
         }
         return rows.joined(separator: "\r\n")

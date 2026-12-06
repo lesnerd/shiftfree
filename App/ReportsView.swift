@@ -49,7 +49,11 @@ struct ReportsView: View {
                         LabeledContent("Regular hours", value: lines.reduce(0) { $0 + $1.regularHours }.formatted(.number.precision(.fractionLength(2))))
                         LabeledContent("Overtime hours", value: lines.reduce(0) { $0 + $1.overtimeHours }.formatted(.number.precision(.fractionLength(2))))
                         LabeledContent("Double-time hours", value: lines.reduce(0) { $0 + $1.doubleTimeHours }.formatted(.number.precision(.fractionLength(2))))
-                        HStack { Text("Estimated pay"); Spacer(); Text(lines.reduce(Decimal.zero) { $0 + $1.gross }, format: .currency(code: job.currency)).font(.headline) }
+                        let adjustments = lines.reduce(Decimal.zero) { $0 + $1.adjustment }
+                        let gross = lines.reduce(Decimal.zero) { $0 + $1.gross }
+                        if adjustments != 0 { LabeledContent("Tips and adjustments", value: adjustments.formatted(.currency(code: job.currency))) }
+                        HStack { Text("Estimated pay"); Spacer(); Text(gross, format: .currency(code: job.currency)).font(.headline) }
+                        if job.rules.taxPercent > 0 { LabeledContent("Estimated after tax", value: afterTax(gross, job: job).formatted(.currency(code: job.currency))) }
                         LabeledContent("Vacation days used", value: store.archive.leaveUsed(jobID: job.id, year: LocalDay(through).year).formatted(.number.precision(.fractionLength(2))))
                         LabeledContent("Vacation days remaining", value: (job.annualLeaveDays - store.archive.leaveUsed(jobID: job.id, year: LocalDay(through).year)).formatted(.number.precision(.fractionLength(2))))
                         if let next = job.payday?.next(onOrAfter: LocalDay(Date())) {
@@ -94,6 +98,7 @@ struct ReportsView: View {
         from = first
         through = deviceCalendar.date(byAdding: .day, value: -1, to: end) ?? first
     }
+    func afterTax(_ gross: Decimal, job: Job) -> Decimal { gross * (100 - job.rules.taxPercent) / 100 }
     func export(_ name: String, data: Data) { do { share = SharedFile(url: try store.exported(name, data: data)) } catch { store.error = error.localizedDescription } }
     func displayDate(_ day: LocalDay) -> String {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .current
@@ -104,9 +109,15 @@ struct ReportsView: View {
         for job in store.archive.jobs {
             let lines = PayEngine.calculate(job: job, shifts: store.archive.shifts, interval: interval)
             let hours = lines.reduce(0) { $0 + $1.regularHours + $1.overtimeHours + $1.doubleTimeHours }.formatted(.number.precision(.fractionLength(2)))
-            let pay = lines.reduce(Decimal.zero) { $0 + $1.gross }.formatted(.currency(code: job.currency))
+            let gross = lines.reduce(Decimal.zero) { $0 + $1.gross }
+            let adjustments = lines.reduce(Decimal.zero) { $0 + $1.adjustment }
             let used = store.archive.leaveUsed(jobID: job.id, year: LocalDay(through).year)
-            paragraphs.append("\(job.name)\n\(String(localized: "Paid hours")): \(hours)\n\(String(localized: "Estimated pay")): \(pay)\n\(String(localized: "Vacation days used")): \(used.formatted(.number.precision(.fractionLength(2))))\n\(String(localized: "Vacation days remaining")): \((job.annualLeaveDays - used).formatted(.number.precision(.fractionLength(2))))")
+            var text = "\(job.name)\n\(String(localized: "Paid hours")): \(hours)"
+            if adjustments != 0 { text += "\n\(String(localized: "Tips and adjustments")): \(adjustments.formatted(.currency(code: job.currency)))" }
+            text += "\n\(String(localized: "Estimated pay")): \(gross.formatted(.currency(code: job.currency)))"
+            if job.rules.taxPercent > 0 { text += "\n\(String(localized: "Estimated after tax")): \(afterTax(gross, job: job).formatted(.currency(code: job.currency)))" }
+            text += "\n\(String(localized: "Vacation days used")): \(used.formatted(.number.precision(.fractionLength(2))))\n\(String(localized: "Vacation days remaining")): \((job.annualLeaveDays - used).formatted(.number.precision(.fractionLength(2))))"
+            paragraphs.append(text)
         }
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842))
         return renderer.pdfData { context in

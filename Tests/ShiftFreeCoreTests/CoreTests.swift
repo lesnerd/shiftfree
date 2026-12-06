@@ -239,6 +239,109 @@ final class CoreTests: XCTestCase {
         XCTAssertNotNil(archive.clock)
         XCTAssertEqual(archive.shifts.count, 1)
     }
+    func testClockBreaksBecomeUnpaidBreak() throws {
+        let j = job(); var archive = Archive(); archive.jobs = [j]
+        try archive.clockIn(jobID: j.id, at: date("2026-12-01T08:00:00Z"))
+        XCTAssertThrowsError(try archive.endClockBreak(at: date("2026-12-01T09:00:00Z")))
+        try archive.startClockBreak(at: date("2026-12-01T12:00:00Z"))
+        XCTAssertThrowsError(try archive.startClockBreak(at: date("2026-12-01T12:05:00Z")))
+        try archive.endClockBreak(at: date("2026-12-01T12:20:00Z"))
+        let restored = try Archive.decode(archive.encoded())
+        XCTAssertEqual(restored.clock?.breakSeconds, 1200)
+        try archive.startClockBreak(at: date("2026-12-01T15:00:00Z"))
+        let shift = try archive.clockOut(at: date("2026-12-01T15:10:00Z"))
+        XCTAssertEqual(shift.unpaidBreakMinutes, 30)
+        XCTAssertEqual(shift.paidHours, 6.666666, accuracy: 0.001)
+    }
+    func testOldClockSessionDecodesWithoutBreaks() throws {
+        let j = job(); var archive = Archive(); archive.jobs = [j]
+        try archive.clockIn(jobID: j.id, at: date("2026-12-01T08:00:00Z"))
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: archive.encoded()) as? [String: Any])
+        var clock = try XCTUnwrap(object["clock"] as? [String: Any])
+        clock.removeValue(forKey: "breakSeconds"); clock.removeValue(forKey: "breakStartedAt")
+        object["clock"] = clock
+        let decoded = try Archive.decode(JSONSerialization.data(withJSONObject: object))
+        XCTAssertEqual(decoded.clock?.breakSeconds, 0)
+        XCTAssertNil(decoded.clock?.breakStartedAt)
+    }
+    func testClockRoundingUsesJobRule() throws {
+        var j = job(); j.rules.roundingMinutes = 15
+        var archive = Archive(); archive.jobs = [j]
+        try archive.clockIn(jobID: j.id, at: date("2026-12-01T08:07:00Z"))
+        let shift = try archive.clockOut(at: date("2026-12-01T16:08:00Z"))
+        XCTAssertEqual(shift.start, date("2026-12-01T08:00:00Z"))
+        XCTAssertEqual(shift.end, date("2026-12-01T16:15:00Z"))
+        var short = Archive(); short.jobs = [j]
+        try short.clockIn(jobID: j.id, at: date("2026-12-02T08:01:00Z"))
+        let kept = try short.clockOut(at: date("2026-12-02T08:05:00Z"))
+        XCTAssertEqual(kept.start, date("2026-12-02T08:01:00Z"))
+        XCTAssertEqual(kept.end, date("2026-12-02T08:05:00Z"))
+    }
+    func testRoundingFollowsHalfHourTimeZone() {
+        let india = TimeZone(identifier: "Asia/Kolkata")!
+        XCTAssertEqual(TimeRounding.round(date("2026-12-01T03:37:00Z"), minutes: 15, timeZone: india), date("2026-12-01T03:30:00Z"))
+        XCTAssertEqual(TimeRounding.round(date("2026-12-01T03:38:00Z"), minutes: 6, timeZone: india), date("2026-12-01T03:36:00Z"))
+    }
+    func testRuleMigrationForRoundingAndTax() throws {
+        let original = try JSONEncoder().encode(PayRules())
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: original) as? [String: Any])
+        object.removeValue(forKey: "roundingMinutes"); object.removeValue(forKey: "taxPercent")
+        var rules = try JSONDecoder().decode(PayRules.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertEqual(rules.roundingMinutes, 0); XCTAssertEqual(rules.taxPercent, 0); XCTAssertTrue(rules.isValid)
+        rules.roundingMinutes = 7; XCTAssertFalse(rules.isValid)
+        rules.roundingMinutes = 6; rules.taxPercent = 100; XCTAssertFalse(rules.isValid)
+        rules.taxPercent = 25; XCTAssertTrue(rules.isValid)
+    }
+    func testAdjustmentCountsOnceInReportOfShiftStart() throws {
+        let j = job()
+        var s = shift(j, "2026-12-01T20:00:00Z", "2026-12-02T04:00:00Z"); s.adjustment = 35
+        let all = PayEngine.calculate(job: j, shifts: [s])[0]
+        XCTAssertEqual(all.adjustment, 35)
+        XCTAssertEqual(NSDecimalNumber(decimal: all.gross).doubleValue, 195, accuracy: 0.00001)
+        let first = PayEngine.calculate(job: j, shifts: [s], interval: DateInterval(start: date("2026-12-01T00:00:00Z"), end: date("2026-12-02T00:00:00Z")))[0]
+        let second = PayEngine.calculate(job: j, shifts: [s], interval: DateInterval(start: date("2026-12-02T00:00:00Z"), end: date("2026-12-03T00:00:00Z")))[0]
+        XCTAssertEqual(first.adjustment, 35); XCTAssertEqual(second.adjustment, 0)
+        var negative = s; negative.adjustment = -1_000_001
+        XCTAssertFalse(negative.isValid)
+        var archive = Archive(); archive.jobs = [j]; archive.shifts = [s]
+        XCTAssertEqual(try Archive.decode(archive.encoded()).shifts[0].adjustment, 35)
+        let csv = Exchange.csv(archive: archive, interval: DateInterval(start: date("2026-12-01T00:00:00Z"), end: date("2026-12-03T00:00:00Z")))
+        XCTAssertTrue(csv.contains("\"Tips and adjustments\"") || csv.contains("Tips and adjustments"))
+        XCTAssertTrue(csv.contains("\"35\""))
+    }
+    func testOldShiftDecodesWithoutAdjustment() throws {
+        let j = job(); var archive = Archive(); archive.jobs = [j]; archive.shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z")]
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: archive.encoded()) as? [String: Any])
+        var shifts = try XCTUnwrap(object["shifts"] as? [[String: Any]])
+        shifts[0].removeValue(forKey: "adjustment")
+        object["shifts"] = shifts
+        XCTAssertEqual(try Archive.decode(JSONSerialization.data(withJSONObject: object)).shifts[0].adjustment, 0)
+    }
+    func testWeekCopyKeepsWallTimeAndDropsTips() throws {
+        let j = Job(name: "Work", timeZone: "America/New_York")
+        var original = shift(j, "2026-03-03T14:00:00Z", "2026-03-03T22:00:00Z"); original.adjustment = 20; original.note = "Ward B"
+        var archive = Archive(); archive.jobs = [j]; archive.shifts = [original]
+        let copies = archive.copies(of: [original], movedByDays: 7)
+        XCTAssertEqual(copies[0].start, date("2026-03-10T13:00:00Z"))
+        XCTAssertEqual(copies[0].note, "Ward B")
+        XCTAssertEqual(copies[0].adjustment, 0)
+        XCTAssertNotEqual(copies[0].id, original.id)
+        archive.shifts += copies
+        XCTAssertNoThrow(try archive.validated())
+        archive.shifts += archive.copies(of: [original], movedByDays: 7)
+        XCTAssertThrowsError(try archive.validated())
+    }
+    func testSearchMatchesJobAndNote() {
+        let hospital = job(); let cafe = Job(name: "Café Luna", timeZone: "UTC")
+        var archive = Archive(); archive.jobs = [hospital, cafe]
+        var a = shift(hospital, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z"); a.note = "Night cover"
+        let b = shift(cafe, "2026-12-03T08:00:00Z", "2026-12-03T12:00:00Z")
+        archive.shifts = [a, b]
+        XCTAssertEqual(archive.search("cafe").map(\.id), [b.id])
+        XCTAssertEqual(archive.search("NIGHT").map(\.id), [a.id])
+        XCTAssertEqual(archive.search("hospital").map(\.id), [a.id])
+        XCTAssertTrue(archive.search("  ").isEmpty)
+    }
     func testLeaveBalanceAndValidation() throws {
         var j = job(); j.annualLeaveDays = 20
         var archive = Archive(); archive.jobs = [j]

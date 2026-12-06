@@ -54,8 +54,16 @@ struct ScheduleView: View {
     @State private var all = false
     @State private var clockJobID: UUID?
     @State private var confirmDiscardClock = false
+    @State private var confirmDeleteWeek = false
+    @State private var query = ""
+    var searching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    var weekShifts: [Shift] {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: day) else { return [] }
+        return store.archive.shifts.filter { week.contains($0.start) && $0.start < week.end }.sorted { $0.start < $1.start }
+    }
     var shifts: [Shift] {
-        store.archive.shifts.filter { shift in
+        if searching { return store.archive.search(query) }
+        return store.archive.shifts.filter { shift in
             if all { return true }
             if span == .week, let week = calendar.dateInterval(of: .weekOfYear, for: day) { return shift.start < week.end && shift.end > week.start }
             let start = calendar.startOfDay(for: day)
@@ -70,48 +78,11 @@ struct ScheduleView: View {
                     CalendarGrid(selected: $day, span: $span, shifts: store.archive.shifts, leave: store.archive.leave, jobs: store.archive.jobs)
                     Toggle("All shifts", isOn: $all)
                 }
-                Section("Am I working?") {
-                    if let start = lookup.nextShiftStart {
-                        Button { day = start; span = .month } label: { LabeledContent("Next shift", value: start.formatted(date: .abbreviated, time: .shortened)) }.foregroundStyle(.primary)
-                    } else { LabeledContent("Next shift", value: String(localized: "None in the next year")) }
-                    if let off = lookup.nextDayOff {
-                        Button { select(off) } label: { LabeledContent("Next day off", value: dayText(off)) }.foregroundStyle(.primary)
-                    } else { LabeledContent("Next day off", value: String(localized: "None in the next year")) }
-                    if let weekend = lookup.nextFreeWeekend {
-                        Button { select(weekend) } label: { LabeledContent("Next free weekend", value: weekendText(weekend)) }.foregroundStyle(.primary)
-                    } else { LabeledContent("Next free weekend", value: String(localized: "None in the next year")) }
-                    Text("A free day has no shift and no leave. A free weekend is the next Saturday and Sunday that are both free, up to one year from the selected day.").font(.caption).foregroundStyle(.secondary)
-                }
-                if !store.archive.jobs.isEmpty {
-                    Section("Time clock") {
-                        if let clock = store.archive.clock {
-                            LabeledContent("Job", value: store.archive.jobs.first(where: { $0.id == clock.jobID })?.name ?? "")
-                            LabeledContent("Started", value: clock.startedAt.formatted(date: .abbreviated, time: .shortened))
-                            LabeledContent("Elapsed") { Text(clock.startedAt, style: .timer).monospacedDigit() }
-                            Button("Clock out") { _ = store.clockOut() }
-                            Button("Discard timer", role: .destructive) { confirmDiscardClock = true }
-                        } else {
-                            Picker("Job", selection: Binding(get: { clockJobID ?? store.archive.jobs[0].id }, set: { clockJobID = $0 })) {
-                                ForEach(store.archive.jobs) { Text($0.name).tag($0.id) }
-                            }
-                            Button("Clock in") { _ = store.clockIn(jobID: clockJobID ?? store.archive.jobs[0].id) }
-                        }
-                    }
-                }
-                Section {
-                    if shifts.isEmpty { ContentUnavailableView("No shifts yet", systemImage: "calendar.badge.plus", description: Text("Add a job, then plan your next shift.")) }
-                    ForEach(shifts) { shift in Button { editing = shift } label: { ShiftRow(shift: shift).foregroundStyle(.primary) }.swipeActions {
-                        Button("Delete", role: .destructive) { store.delete(shift) }
-                        Button("Duplicate") {
-                            let job = store.archive.jobs.first { $0.id == shift.jobID }
-                            let zone = job.flatMap { TimeZone(identifier: $0.timeZone) } ?? .current
-                            var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-                            guard let start = calendar.date(byAdding: .day, value: 1, to: shift.start), let end = calendar.date(byAdding: .day, value: 1, to: shift.end) else { return }
-                            addingShift = Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes)
-                        }.tint(.teal)
-                    } }
-                } header: { Text(span == .week && !all ? LocalizedStringKey("This week") : LocalizedStringKey("Shifts")) }
+                shiftsSection
+                clockSection
+                workingSection
             }.navigationTitle("ShiftFree")
+                .searchable(text: $query, prompt: Text("Search shifts"))
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Menu {
@@ -126,6 +97,9 @@ struct ScheduleView: View {
                                 }
                             }.disabled(store.archive.templates.isEmpty)
                             Button("Manage templates") { managingTemplates = true }
+                            Divider()
+                            Button("Copy week to next week") { _ = store.save(shifts: store.archive.copies(of: weekShifts, movedByDays: 7)) }.disabled(weekShifts.isEmpty)
+                            Button("Delete this week’s shifts", role: .destructive) { confirmDeleteWeek = true }.disabled(weekShifts.isEmpty)
                         } label: { Image(systemName: "ellipsis.circle") }.disabled(store.archive.jobs.isEmpty)
                     }
                     ToolbarItem(placement: .topBarTrailing) { Button { addingShift = Shift(jobID: store.archive.jobs[0].id, start: day, end: day.addingTimeInterval(8 * 3600)) } label: { Label("Add shift", systemImage: "plus") }.disabled(store.archive.jobs.isEmpty) }
@@ -138,7 +112,69 @@ struct ScheduleView: View {
                 .confirmationDialog("Discard timer?", isPresented: $confirmDiscardClock) {
                     Button("Discard timer", role: .destructive) { store.discardClock() }
                 } message: { Text("This timer will not become a shift.") }
+                .confirmationDialog("Delete these shifts?", isPresented: $confirmDeleteWeek, titleVisibility: .visible) {
+                    Button("Delete this week’s shifts", role: .destructive) { store.delete(shifts: Set(weekShifts.map(\.id))) }
+                } message: { Text("This removes every shift that starts in the selected week.") }
         }
+    }
+    var workingSection: some View {
+        Section("Am I working?") {
+            if let start = lookup.nextShiftStart {
+                Button { day = start; span = .month } label: { LabeledContent("Next shift", value: start.formatted(date: .abbreviated, time: .shortened)) }.foregroundStyle(.primary)
+            } else { LabeledContent("Next shift", value: String(localized: "None in the next year")) }
+            if let off = lookup.nextDayOff {
+                Button { select(off) } label: { LabeledContent("Next day off", value: dayText(off)) }.foregroundStyle(.primary)
+            } else { LabeledContent("Next day off", value: String(localized: "None in the next year")) }
+            if let weekend = lookup.nextFreeWeekend {
+                Button { select(weekend) } label: { LabeledContent("Next free weekend", value: weekendText(weekend)) }.foregroundStyle(.primary)
+            } else { LabeledContent("Next free weekend", value: String(localized: "None in the next year")) }
+            Text("A free day has no shift and no leave. A free weekend is the next Saturday and Sunday that are both free, up to one year from the selected day.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    @ViewBuilder var clockSection: some View {
+        if !store.archive.jobs.isEmpty {
+            Section("Time clock") {
+                if let clock = store.archive.clock {
+                    LabeledContent("Job", value: store.archive.jobs.first(where: { $0.id == clock.jobID })?.name ?? "")
+                    LabeledContent("Started", value: clock.startedAt.formatted(date: .abbreviated, time: .shortened))
+                    LabeledContent("Elapsed") { Text(clock.startedAt, style: .timer).monospacedDigit() }
+                    if let breakStart = clock.breakStartedAt {
+                        LabeledContent("On break") { Text(breakStart, style: .timer).monospacedDigit() }
+                        Button("End break") { _ = store.endClockBreak() }
+                    } else {
+                        if clock.breakSeconds > 0 {
+                            LabeledContent("Break so far", value: Duration.seconds(clock.breakSeconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
+                        }
+                        Button("Start break") { _ = store.startClockBreak() }
+                    }
+                    Button("Clock out") { _ = store.clockOut() }
+                    Button("Discard timer", role: .destructive) { confirmDiscardClock = true }
+                } else {
+                    Picker("Job", selection: Binding(get: { clockJobID ?? store.archive.jobs[0].id }, set: { clockJobID = $0 })) {
+                        ForEach(store.archive.jobs) { Text($0.name).tag($0.id) }
+                    }
+                    Button("Clock in") { _ = store.clockIn(jobID: clockJobID ?? store.archive.jobs[0].id) }
+                }
+            }
+        }
+    }
+    var shiftsSection: some View {
+        Section {
+            if shifts.isEmpty {
+                if searching { ContentUnavailableView("No matching shifts", systemImage: "magnifyingglass") }
+                else { ContentUnavailableView("No shifts yet", systemImage: "calendar.badge.plus", description: Text("Add a job, then plan your next shift.")) }
+            }
+            ForEach(shifts) { shift in Button { editing = shift } label: { ShiftRow(shift: shift).foregroundStyle(.primary) }.swipeActions {
+                Button("Delete", role: .destructive) { store.delete(shift) }
+                Button("Duplicate") {
+                    let job = store.archive.jobs.first { $0.id == shift.jobID }
+                    let zone = job.flatMap { TimeZone(identifier: $0.timeZone) } ?? .current
+                    var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
+                    guard let start = calendar.date(byAdding: .day, value: 1, to: shift.start), let end = calendar.date(byAdding: .day, value: 1, to: shift.end) else { return }
+                    addingShift = Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes)
+                }.tint(.teal)
+            } }
+        } header: { Text(searching ? LocalizedStringKey("Search results") : span == .week && !all ? LocalizedStringKey("This week") : LocalizedStringKey("Shifts")) }
     }
     func select(_ local: LocalDay) {
         var gregorian = Calendar(identifier: .gregorian); gregorian.timeZone = calendar.timeZone
@@ -172,6 +208,13 @@ struct ShiftEditor: View {
                 DatePicker("Ends", selection: $shift.end)
                 Stepper(value: $shift.unpaidBreakMinutes, in: 0...720, step: 5) { LabeledContent("Unpaid break (minutes)", value: shift.unpaidBreakMinutes.formatted()) }
                 TextField("Notes", text: $shift.note, axis: .vertical)
+                HStack {
+                    Text("Tip or adjustment")
+                    Spacer()
+                    TextField("Tip or adjustment", value: $shift.adjustment, format: .number).keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
+                    Text(store.archive.jobs.first(where: { $0.id == shift.jobID })?.currency ?? "").foregroundStyle(.secondary)
+                }
+                Text("Use a negative amount for deductions. It is added to estimated pay for this shift.").font(.caption).foregroundStyle(.secondary)
                 Toggle("Reminder", isOn: $reminder)
                 if reminder { Picker("Minutes before", selection: Binding(get: { shift.reminderMinutes ?? 30 }, set: { shift.reminderMinutes = $0 })) { ForEach([0, 15, 30, 60, 120], id: \.self) { Text($0, format: .number).tag($0) } } }
                 Button("Save as template") {

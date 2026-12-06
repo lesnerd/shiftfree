@@ -4,6 +4,8 @@ public struct PayLine: Identifiable, Sendable {
     public var regularHours: Double = 0
     public var overtimeHours: Double = 0
     public var doubleTimeHours: Double = 0
+    /// Included in `gross`.
+    public var adjustment: Decimal = 0
     public var gross: Decimal = 0
 }
 public enum PayEngine {
@@ -11,6 +13,7 @@ public enum PayEngine {
     /// Unpaid breaks are deducted from the end; premiums are additive and not multiplied.
     /// Daily overtime does not consume the weekly or monthly regular-hours allowance.
     /// Monthly overtime is optional and resets at the job calendar’s month boundary.
+    /// A shift's tip or adjustment counts once, in the report containing the shift's start.
     public static func calculate(job: Job, shifts: [Shift], interval: DateInterval? = nil) -> [PayLine] {
         guard job.rules.isValid else { return [] }
         var cal = Calendar(identifier: .gregorian)
@@ -20,6 +23,10 @@ public enum PayEngine {
         let rules = job.rules
         return shifts.filter { $0.jobID == job.id && $0.isValid }.sorted { $0.start < $1.start }.map { shift in
             var line = PayLine(id: shift.id)
+            if interval?.contains(shift.start) ?? true, shift.start != interval?.end {
+                line.adjustment = shift.adjustment
+                line.gross = shift.adjustment
+            }
             var cursor = shift.start
             let paidEnd = shift.end.addingTimeInterval(-Double(shift.unpaidBreakMinutes) * 60)
             while cursor < paidEnd {

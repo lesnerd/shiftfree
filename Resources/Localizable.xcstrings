@@ -5301,6 +5301,218 @@
         }
       }
     },
+    "Monthly overtime": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly overtime"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas extra mensuales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heures supplémentaires mensuelles"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatliche Überstunden"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straordinari mensili"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas extras mensais"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Месячные сверхурочные"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Місячні понаднормові"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العمل الإضافي الشهري"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שעות נוספות חודשיות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मासिक ओवरटाइम"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月加班"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月加班"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月間残業"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간 초과 근무"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık fazla mesai"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembur bulanan"
+          }
+        }
+      }
+    },
+    "Counts regular hours in the job’s calendar month. Daily and weekly overtime are not counted again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts regular hours in the job’s calendar month. Daily and weekly overtime are not counted again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta las horas normales del mes natural del trabajo. Las horas extra diarias y semanales no se vuelven a contar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte les heures normales du mois calendaire de l’emploi. Les heures supplémentaires quotidiennes et hebdomadaires ne sont pas recomptées."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt reguläre Stunden im Kalendermonat des Jobs. Tägliche und wöchentliche Überstunden werden nicht erneut gezählt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta le ore ordinarie nel mese di calendario del lavoro. Gli straordinari giornalieri e settimanali non vengono contati di nuovo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta as horas normais no mês do emprego. Horas extras diárias e semanais não são contadas de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учитывает обычные часы календарного месяца работы. Дневные и недельные сверхурочные повторно не считаются."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рахує звичайні години календарного місяця роботи. Денні та тижневі понаднормові не рахуються повторно."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحسب الساعات العادية في الشهر التقويمي للوظيفة. لا يُعاد احتساب العمل الإضافي اليومي والأسبوعي."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סופר שעות רגילות בחודש לוח השנה של העבודה. שעות נוספות יומיות ושבועיות אינן נספרות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नौकरी के कैलेंडर माह के नियमित घंटों को गिनता है। दैनिक और साप्ताहिक ओवरटाइम दोबारा नहीं गिने जाते।"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按工作的日历月计算正常工时。每日和每周加班不会重复计算。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依工作的行事曆月份計算正常工時。每日和每週加班不會重複計算。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仕事の暦月の通常時間を数えます。日次と週次の残業は重複して数えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직장의 달력 월에서 정규 시간을 계산합니다. 일일 및 주간 초과 근무는 다시 계산하지 않습니다."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşin takvim ayındaki normal saatleri sayar. Günlük ve haftalık fazla mesai yeniden sayılmaz."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghitung jam reguler pada bulan kalender pekerjaan. Lembur harian dan mingguan tidak dihitung lagi."
+          }
+        }
+      }
+    },
     "Double time": {
       "localizations": {
         "en": {
@@ -6997,108 +7209,108 @@
         }
       }
     },
-    "Gross estimates, before tax. Daily and weekly overtime never stack. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.": {
+    "Gross estimates, before tax. Daily, weekly and monthly overtime never stack. Monthly overtime is optional and counts regular hours only. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gross estimates, before tax. Daily and weekly overtime never stack. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history."
+            "value": "Gross estimates, before tax. Daily, weekly and monthly overtime never stack. Monthly overtime is optional and counts regular hours only. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estimación bruta antes de impuestos. Las horas extra diarias y semanales no se acumulan. Los complementos se suman. Los descansos se descuentan del final. Fin de semana predeterminado: sábado y domingo. Cambiar reglas recalcula el historial."
+            "value": "Estimación bruta antes de impuestos. Las horas extra diarias, semanales y mensuales no se acumulan. Las horas extra mensuales son opcionales y solo cuentan las horas normales. Los complementos se suman. Los descansos se descuentan del final. Fin de semana predeterminado: sábado y domingo. Cambiar reglas recalcula el historial."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estimations brutes avant impôts. Les heures supplémentaires quotidiennes et hebdomadaires ne se cumulent pas. Les primes s’ajoutent. Les pauses sont déduites de la fin. Week-end par défaut : samedi et dimanche. Modifier les règles recalcule l’historique."
+            "value": "Estimations brutes avant impôts. Les heures supplémentaires quotidiennes, hebdomadaires et mensuelles ne se cumulent pas. Les heures mensuelles sont facultatives et ne comptent que les heures normales. Les primes s’ajoutent. Les pauses sont déduites de la fin. Week-end par défaut : samedi et dimanche. Modifier les règles recalcule l’historique."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bruttoschätzungen vor Steuern. Tägliche und wöchentliche Überstunden werden nicht doppelt gezählt. Zuschläge werden addiert. Pausen werden am Ende abgezogen. Standardwochenende: Samstag und Sonntag. Regeländerungen berechnen den Verlauf neu."
+            "value": "Bruttoschätzungen vor Steuern. Tägliche, wöchentliche und monatliche Überstunden werden nicht doppelt gezählt. Monatliche Überstunden sind optional und zählen nur reguläre Stunden. Zuschläge werden addiert. Pausen werden am Ende abgezogen. Standardwochenende: Samstag und Sonntag. Regeländerungen berechnen den Verlauf neu."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stime lorde prima delle imposte. Straordinari giornalieri e settimanali non si sommano. Le maggiorazioni sono additive. Le pause si deducono dalla fine. Weekend predefinito: sabato e domenica. Cambiare le regole ricalcola lo storico."
+            "value": "Stime lorde prima delle imposte. Straordinari giornalieri, settimanali e mensili non si sommano. Gli straordinari mensili sono facoltativi e contano solo le ore ordinarie. Le maggiorazioni sono additive. Le pause si deducono dalla fine. Weekend predefinito: sabato e domenica. Cambiare le regole ricalcola lo storico."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estimativas brutas antes de impostos. Horas extras diárias e semanais não se acumulam. Adicionais são somados. Intervalos são descontados do final. Fim de semana padrão: sábado e domingo. Alterar regras recalcula o histórico."
+            "value": "Estimativas brutas antes de impostos. Horas extras diárias, semanais e mensais não se acumulam. As horas extras mensais são opcionais e contam apenas as horas normais. Adicionais são somados. Intervalos são descontados do final. Fim de semana padrão: sábado e domingo. Alterar regras recalcula o histórico."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Расчёт до налогов. Дневные и недельные сверхурочные не суммируются. Надбавки складываются. Перерывы вычитаются с конца. По умолчанию выходные — суббота и воскресенье. Изменение правил пересчитывает историю."
+            "value": "Расчёт до налогов. Дневные, недельные и месячные сверхурочные не суммируются. Месячные сверхурочные необязательны и учитывают только обычные часы. Надбавки складываются. Перерывы вычитаются с конца. По умолчанию выходные — суббота и воскресенье. Изменение правил пересчитывает историю."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оцінки до податків. Денні та тижневі понаднормові не складаються. Надбавки додаються. Перерви віднімаються з кінця. Типові вихідні — субота й неділя. Зміна правил перераховує історію."
+            "value": "Оцінки до податків. Денні, тижневі та місячні понаднормові не складаються. Місячні понаднормові необов'язкові й рахують лише звичайні години. Надбавки додаються. Перерви віднімаються з кінця. Типові вихідні — субота й неділя. Зміна правил перераховує історію."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تقديرات إجمالية قبل الضرائب. لا يتكرر احتساب الإضافي اليومي والأسبوعي. تُجمع البدلات وتُخصم الاستراحات من النهاية. نهاية الأسبوع الافتراضية هي السبت والأحد. تغيير القواعد يعيد حساب السجل."
+            "value": "تقديرات إجمالية قبل الضرائب. لا يتكرر احتساب الإضافي اليومي والأسبوعي والشهري. العمل الإضافي الشهري اختياري ويحسب الساعات العادية فقط. تُجمع البدلات وتُخصم الاستراحات من النهاية. نهاية الأسبوع الافتراضية هي السبت والأحد. تغيير القواعد يعيد حساب السجل."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אומדני ברוטו לפני מס. שעות נוספות יומיות ושבועיות אינן נספרות פעמיים. התוספות מצטברות. הפסקות מנוכות מסוף המשמרת. ברירת המחדל לסוף שבוע היא שבת וראשון. שינוי כללים מחשב מחדש את ההיסטוריה."
+            "value": "אומדני ברוטו לפני מס. שעות נוספות יומיות, שבועיות וחודשיות אינן נספרות פעמיים. שעות נוספות חודשיות הן אופציונליות ונספרות רק כשעות רגילות. התוספות מצטברות. הפסקות מנוכות מסוף המשמרת. ברירת המחדל לסוף שבוע היא שבת וראשון. שינוי כללים מחשב מחדש את ההיסטוריה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कर से पहले सकल अनुमान। दैनिक और साप्ताहिक ओवरटाइम दोहरा नहीं गिना जाता। अतिरिक्त भुगतान जुड़ते हैं। विराम अंत से कटते हैं। डिफ़ॉल्ट सप्ताहांत शनिवार और रविवार है। नियम बदलने पर इतिहास दोबारा गणना होता है।"
+            "value": "कर से पहले सकल अनुमान। दैनिक, साप्ताहिक और मासिक ओवरटाइम दोहरा नहीं गिना जाता। मासिक ओवरटाइम वैकल्पिक है और केवल नियमित घंटे गिनता है। अतिरिक्त भुगतान जुड़ते हैं। विराम अंत से कटते हैं। डिफ़ॉल्ट सप्ताहांत शनिवार और रविवार है। नियम बदलने पर इतिहास दोबारा गणना होता है।"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "税前总额估算。每日与每周加班不重复计算。津贴相加，休息时间从末尾扣除。默认周末为周六和周日。更改规则会重新计算历史。"
+            "value": "税前总额估算。每日、每周与每月加班不重复计算。每月加班为可选项，只计算正常工时。津贴相加，休息时间从末尾扣除。默认周末为周六和周日。更改规则会重新计算历史。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "稅前總額估算。每日與每週加班不重複計算。津貼相加，休息時間從末尾扣除。預設週末為週六和週日。變更規則會重新計算歷史。"
+            "value": "稅前總額估算。每日、每週與每月加班不重複計算。每月加班為選項，只計算正常工時。津貼相加，休息時間從末尾扣除。預設週末為週六和週日。變更規則會重新計算歷史。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "税引前の推定です。日次と週次の残業は重複しません。手当は加算、休憩は終了側から控除します。初期設定の週末は土日です。規則の変更は履歴を再計算します。"
+            "value": "税引前の推定です。日次、週次、月次の残業は重複しません。月次残業は任意で、通常時間だけを数えます。手当は加算、休憩は終了側から控除します。初期設定の週末は土日です。規則の変更は履歴を再計算します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "세전 총액 추정입니다. 일일 및 주간 초과 근무는 중복되지 않습니다. 수당은 합산하고 휴식은 끝에서 차감합니다. 기본 주말은 토요일과 일요일입니다. 규칙 변경 시 과거 기록도 재계산됩니다."
+            "value": "세전 총액 추정입니다. 일일, 주간 및 월간 초과 근무는 중복되지 않습니다. 월간 초과 근무는 선택 사항이며 정규 시간만 계산합니다. 수당은 합산하고 휴식은 끝에서 차감합니다. 기본 주말은 토요일과 일요일입니다. 규칙 변경 시 과거 기록도 재계산됩니다."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vergi öncesi brüt tahminler. Günlük ve haftalık fazla mesai iki kez sayılmaz. Ek ücretler toplanır. Molalar sondan düşülür. Varsayılan hafta sonu cumartesi ve pazardır. Kural değişiklikleri geçmişi yeniden hesaplar."
+            "value": "Vergi öncesi brüt tahminler. Günlük, haftalık ve aylık fazla mesai iki kez sayılmaz. Aylık fazla mesai isteğe bağlıdır ve yalnızca normal saatleri sayar. Ek ücretler toplanır. Molalar sondan düşülür. Varsayılan hafta sonu cumartesi ve pazardır. Kural değişiklikleri geçmişi yeniden hesaplar."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perkiraan bruto sebelum pajak. Lembur harian dan mingguan tidak dihitung ganda. Tambahan dijumlahkan. Istirahat dipotong dari akhir. Akhir pekan bawaan adalah Sabtu dan Minggu. Perubahan aturan menghitung ulang riwayat."
+            "value": "Perkiraan bruto sebelum pajak. Lembur harian, mingguan, dan bulanan tidak dihitung ganda. Lembur bulanan bersifat opsional dan hanya menghitung jam reguler. Tambahan dijumlahkan. Istirahat dipotong dari akhir. Akhir pekan bawaan adalah Sabtu dan Minggu. Perubahan aturan menghitung ulang riwayat."
           }
         }
       }
@@ -11131,214 +11343,426 @@
         }
       }
     },
-    "Previous month": {
+    "Calendar": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previous month"
+            "value": "Calendar"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mes anterior"
+            "value": "Calendario"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mois précédent"
+            "value": "Calendrier"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voriger Monat"
+            "value": "Kalender"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mese precedente"
+            "value": "Calendario"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mês anterior"
+            "value": "Calendário"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Предыдущий месяц"
+            "value": "Календарь"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Попередній місяць"
+            "value": "Календар"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الشهر السابق"
+            "value": "التقويم"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "החודש הקודם"
+            "value": "יומן"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पिछला महीना"
+            "value": "कैलेंडर"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上个月"
+            "value": "日历"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "上個月"
+            "value": "行事曆"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "前の月"
+            "value": "カレンダー"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이전 달"
+            "value": "캘린더"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önceki ay"
+            "value": "Takvim"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bulan sebelumnya"
+            "value": "Kalender"
           }
         }
       }
     },
-    "Next month": {
+    "Month": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next month"
+            "value": "Month"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mes siguiente"
+            "value": "Mes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mois suivant"
+            "value": "Mois"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nächster Monat"
+            "value": "Monat"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mese successivo"
+            "value": "Mese"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Próximo mês"
+            "value": "Mês"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Следующий месяц"
+            "value": "Месяц"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Наступний місяць"
+            "value": "Місяць"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الشهر التالي"
+            "value": "شهر"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "החודש הבא"
+            "value": "חודש"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अगला महीना"
+            "value": "माह"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下个月"
+            "value": "月"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "下個月"
+            "value": "月"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次の月"
+            "value": "月"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 달"
+            "value": "월"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sonraki ay"
+            "value": "Ay"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bulan berikutnya"
+            "value": "Bulan"
+          }
+        }
+      }
+    },
+    "Week": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settimana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неделя"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тиждень"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسبوع"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שבוע"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सप्ताह"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minggu"
+          }
+        }
+      }
+    },
+    "Year": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Année"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jahr"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Год"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рік"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السنة"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שנה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वर्ष"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年份"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연도"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıl"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahun"
           }
         }
       }
@@ -11975,112 +12399,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktifkan notifikasi di Pengaturan iOS."
-          }
-        }
-      }
-    },
-    "Year": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Year"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Año"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Année"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jahr"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anno"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ano"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Год"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Рік"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "السنة"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "שנה"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "वर्ष"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年份"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年份"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연도"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yıl"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tahun"
           }
         }
       }
@@ -13671,6 +13989,536 @@
           "stringUnit": {
             "state": "translated",
             "value": "Semua sif"
+          }
+        }
+      }
+    },
+    "Am I working?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am I working?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Estoy trabajando?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Est-ce que je travaille ?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbeite ich?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sto lavorando?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estou trabalhando?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я работаю?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я працюю?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل أعمل؟"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האם אני עובד?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्या मैं काम पर हूँ?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我在上班吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我在上班嗎？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "勤務中？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "근무 중인가요?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışıyor muyum?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah saya bekerja?"
+          }
+        }
+      }
+    },
+    "Next shift": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next shift"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo turno"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochain service"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Schicht"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prossimo turno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo turno"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующая смена"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступна зміна"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المناوبة التالية"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המשמרת הבאה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगली शिफ्ट"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一班次"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一班次"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のシフト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 근무"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki vardiya"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sif berikutnya"
+          }
+        }
+      }
+    },
+    "Next day off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next day off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo día libre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochain jour de repos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster freier Tag"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prossimo giorno libero"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo dia de folga"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующий выходной"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступний вихідний"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم الراحة التالي"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יום החופש הבא"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगला अवकाश दिवस"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个休息日"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一個休息日"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の休み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 휴무일"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki izin günü"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari libur berikutnya"
+          }
+        }
+      }
+    },
+    "Next free weekend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next free weekend"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo fin de semana libre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochain week-end libre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes freies Wochenende"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prossimo fine settimana libero"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo fim de semana livre"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующие свободные выходные"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступні вільні вихідні"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عطلة نهاية الأسبوع التالية"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סוף השבוע הפנוי הבא"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगला खाली सप्ताहांत"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个空闲周末"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一個空閒週末"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の空いている週末"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 빈 주말"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki boş hafta sonu"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akhir pekan kosong berikutnya"
+          }
+        }
+      }
+    },
+    "A free day has no shift and no leave. A free weekend is the next Saturday and Sunday that are both free, up to one year from the selected day.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A free day has no shift and no leave. A free weekend is the next Saturday and Sunday that are both free, up to one year from the selected day."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un día libre no tiene turno ni ausencia. Un fin de semana libre es el próximo sábado y domingo libres, hasta un año desde el día seleccionado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un jour libre n’a ni service ni congé. Un week-end libre est le prochain samedi et dimanche tous deux libres, jusqu’à un an après le jour sélectionné."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein freier Tag hat keine Schicht und keine Abwesenheit. Ein freies Wochenende sind der nächste freie Samstag und Sonntag, bis zu einem Jahr ab dem gewählten Tag."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un giorno libero non ha turni né assenze. Un fine settimana libero è il prossimo sabato e domenica entrambi liberi, fino a un anno dal giorno selezionato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um dia de folga não tem turno nem ausência. Um fim de semana livre é o próximo sábado e domingo ambos livres, até um ano a partir do dia selecionado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свободный день без смен и отсутствий. Свободные выходные — ближайшие свободные суббота и воскресенье, в пределах года от выбранного дня."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вільний день без змін і відсутностей. Вільні вихідні — найближчі вільні субота й неділя, у межах року від вибраного дня."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم الحر بلا مناوبة ولا إجازة. عطلة نهاية الأسبوع الحرة هي السبت والأحد الحران التاليان، خلال سنة من اليوم المحدد."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יום פנוי הוא יום בלי משמרת ובלי חופשה. סוף שבוע פנוי הוא השבת והראשון הפנויים הבאים, עד שנה מהיום שנבחר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खाली दिन में कोई शिफ्ट या छुट्टी नहीं होती। खाली सप्ताहांत अगला खाली शनिवार और रविवार है, चुने दिन से एक वर्ष तक।"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休息日没有班次也没有休假。空闲周末是所选日期起一年内下一个周六和周日都空闲的周末。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休息日沒有班次也沒有休假。空閒週末是所選日期起一年內下一個週六和週日都空閒的週末。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休みの日はシフトも休暇もありません。空いている週末は、選択日から1年以内で土曜と日曜がともに空いている次の週末です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴무일에는 근무와 휴가가 없습니다. 빈 주말은 선택한 날부터 1년 안의 다음 토요일과 일요일이 모두 빈 주말입니다."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boş günde vardiya ve izin yoktur. Boş hafta sonu, seçilen günden itibaren bir yıl içindeki sonraki boş cumartesi ve pazardır."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari kosong tidak memiliki sif maupun cuti. Akhir pekan kosong adalah Sabtu dan Minggu kosong berikutnya, hingga satu tahun dari hari yang dipilih."
           }
         }
       }
@@ -16219,108 +17067,108 @@
         }
       }
     },
-    "Next shift": {
+    "None in the next year": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next shift"
+            "value": "None in the next year"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Próximo turno"
+            "value": "Ninguno en el próximo año"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prochain service"
+            "value": "Aucun dans l’année à venir"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nächste Schicht"
+            "value": "Keiner im nächsten Jahr"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prossimo turno"
+            "value": "Nessuno nel prossimo anno"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Próximo turno"
+            "value": "Nenhum no próximo ano"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Следующая смена"
+            "value": "Нет в ближайший год"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Наступна зміна"
+            "value": "Немає протягом року"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المناوبة التالية"
+            "value": "لا يوجد خلال السنة القادمة"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המשמרת הבאה"
+            "value": "אין בשנה הקרובה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अगली शिफ्ट"
+            "value": "अगले वर्ष में कोई नहीं"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下一班次"
+            "value": "未来一年内没有"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "下一班次"
+            "value": "未來一年內沒有"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次のシフト"
+            "value": "向こう1年はない"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 근무"
+            "value": "앞으로 1년 동안 없음"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sonraki vardiya"
+            "value": "Gelecek yıl içinde yok"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sif berikutnya"
+            "value": "Tidak ada dalam setahun ke depan"
           }
         }
       }
@@ -17275,6 +18123,218 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tambah pekerjaan pertama"
+          }
+        }
+      }
+    },
+    "Previous month": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois précédent"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voriger Monat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mese precedente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mês anterior"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущий месяц"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередній місяць"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر السابق"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החודש הקודם"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला महीना"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上个月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上個月"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前の月"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 달"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki ay"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulan sebelumnya"
+          }
+        }
+      }
+    },
+    "Next month": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes siguiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois suivant"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Monat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mese successivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo mês"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующий месяц"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступний місяць"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر التالي"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החודש הבא"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगला महीना"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下个月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下個月"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の月"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 달"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki ay"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulan berikutnya"
           }
         }
       }
@@ -18441,6 +19501,536 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belum ada templat"
+          }
+        }
+      }
+    },
+    "Monthly threshold (hours)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly threshold (hours)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbral mensual (horas)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuil mensuel (heures)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatsgrenze (Stunden)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soglia mensile (ore)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite mensal (horas)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Месячный порог (часы)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Місячний поріг (години)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحد الشهري (ساعات)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סף חודשי (שעות)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मासिक सीमा (घंटे)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月阈值（小时）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月門檻（小時）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月間の基準（時間）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간 기준 (시간)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık eşik (saat)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batas bulanan (jam)"
+          }
+        }
+      }
+    },
+    "Previous week": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine précédente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorige Woche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settimana precedente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana anterior"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущая неделя"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередній тиждень"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسبوع السابق"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השבוע הקודם"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला सप्ताह"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一周"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一週"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前の週"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 주"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki hafta"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minggu sebelumnya"
+          }
+        }
+      }
+    },
+    "Next week": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana siguiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine suivante"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Woche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settimana successiva"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima semana"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующая неделя"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступний тиждень"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسبوع التالي"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השבוע הבא"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगला सप्ताह"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一周"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一週"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の週"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 주"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki hafta"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minggu berikutnya"
+          }
+        }
+      }
+    },
+    "Previous year": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Année précédente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voriges Jahr"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anno precedente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano anterior"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущий год"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередній рік"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السنة السابقة"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השנה הקודמת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला वर्ष"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一年"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前の年"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 연도"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki yıl"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahun sebelumnya"
+          }
+        }
+      }
+    },
+    "Next year": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año siguiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Année suivante"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Jahr"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anno successivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo ano"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующий год"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступний рік"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السنة التالية"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השנה הבאה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगला वर्ष"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一年"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の年"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 연도"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki yıl"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahun berikutnya"
           }
         }
       }

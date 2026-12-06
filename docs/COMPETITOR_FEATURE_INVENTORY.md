@@ -38,7 +38,7 @@ Sources: current [Pro Pack page][M1], [using-the-app guide][M2], [FAQ][M3], and 
 
 | Feature advertised for iOS | Tier | ShiftFree | Difference or implementation note | Source |
 | --- | --- | --- | --- | --- |
-| Month, week, and year calendar views; jump to date | Core | Partial | Month grid and date selection; no week/year view | [M2] |
+| Month, week, and year calendar views; jump to date | Core | Yes | Month grid, week strip, and a year of months that opens the selected month. Device calendar chooses the first weekday | [M2] |
 | Built-in shift patterns and custom rota setup/preview | Core | Partial | Custom binary pattern; no named built-in patterns or shift-type sequence editor | [M2], [M4] |
 | Multiple future rota patterns in one calendar | **Free since v6.4.5** | Partial | Can add more rotations as shifts, but cannot save/edit pattern definitions or effective dates | [M4] |
 | Shift picker for rapid entry of many dates | Core | Partial | Rotation batch creation; no tap-to-paint shift picker | [M2] |
@@ -49,7 +49,7 @@ Sources: current [Pro Pack page][M1], [using-the-app guide][M2], [FAQ][M3], and 
 | Annual leave allowance, leave entries, remaining balance, and monthly leave reports | **Pro** | Partial | Fixed annual allowance, entries and balance; no accrual policy or dedicated monthly leave report | [M1] |
 | Time off in lieu (TOIL) earned/banked/taken | **Pro** | No | No TOIL ledger | [M1], [M4] |
 | Gross pay calculation from shift rates | **Pro** | Yes | Per-job gross estimate; exact payroll rules may differ | [M1], [M2] |
-| Automatic overtime based on weekly and monthly thresholds | **Pro** | Partial | Daily and weekly thresholds; no monthly threshold | [M4] |
+| Automatic overtime based on weekly and monthly thresholds | **Pro** | Yes | Daily, weekly, and optional monthly thresholds. Monthly overtime counts regular hours only and does not stack | [M4] |
 | Different pay rate by leave type | **Pro** | No | Leave pay excluded from estimates | [M4] |
 | Work/time reports for hours, overtime, leave, and pay; export/email | **Pro** | Partial | CSV/PDF gross reports; no Excel workbook or distinct timesheet report | [M1], [M3] |
 | Weekly/monthly and other payday recurrences with calendar markers | **Pro** | Partial | Weekly, biweekly, monthly; no other schedules or payday calendar export | [M1], [M4] |
@@ -59,7 +59,7 @@ Sources: current [Pro Pack page][M1], [using-the-app guide][M2], [FAQ][M3], and 
 | Live sharing with another user | **Pro** | No | Static file sharing only | [M1] |
 | Direct device-calendar sync and import personal appointments into notes | **Pro** | Partial | ICS export only; no direct sync or event import | [M1] |
 | Custom icons for days, shifts, overtime, and leave | **Pro** | No | No icon assignment | [M1], [M4] |
-| “Am I On?” search for a shift, next day off, or next free weekend | Mixed | No | User can inspect the calendar manually | [M2] |
+| “Am I On?” search for a shift, next day off, or next free weekend | Mixed | Partial | Next shift, next day off, and next free Saturday–Sunday within one year of the selected day. No named-shift search | [M2] |
 | Search for common days off across two calendars | **Pro** | No | Requires calendar overlay | [M2] |
 | Country-specific public holidays | Core/settings | No | No holiday source | [M2], [M4] |
 | Theme, first weekday, week numbering, display/layout choices | Core/settings | Partial | iOS theme and configurable pay-rule week start; no calendar display settings | [M2], [M4] |
@@ -108,10 +108,10 @@ Sources: publisher-maintained [iOS App Store listing][H1] and its version histor
 
 These are the largest distinct capabilities in the inventory that ShiftFree does not yet provide. They are grouped for planning, not promised for release.
 
-1. **Calendar depth:** saved shift templates/types; calendar colors/icons; week/year views; bulk edit/copy; printable schedule grid; public holidays; personal event overlay and direct EventKit sync.
+1. **Calendar depth:** calendar icons, bulk edit/copy, public holidays, personal event overlay, and direct EventKit sync. Week and year navigation and a printable month grid are available.
 2. **Sharing and sync:** automatic multi-device backup/sync, live family calendars, and conflict handling.
-3. **Time and pay:** timer breaks/pauses, concurrent clocks, tips/mileage/adjustments, rounding, paid breaks, TOIL, leave pay, monthly overtime, and effective-dated rates.
-4. **Discovery and output:** search for next free day/weekend, tagged filters, detailed pay-period reports, XLSX export, and image sharing.
+3. **Time and pay:** timer breaks/pauses, concurrent clocks, tips/mileage/adjustments, rounding, paid breaks, TOIL, leave pay, and effective-dated rates. Optional monthly overtime is available.
+4. **Discovery and output:** named-shift search, common days off across two calendars, tagged filters, detailed pay-period reports, XLSX export, and image sharing. A one-year next-shift, day-off, and free-weekend lookup is available.
 5. **Device features:** Apple Watch, Live Activities, location reminders, stronger shift alarms, and optional app lock.
 6. **Employer workflows:** open-shift requests, approvals, availability and submitted timesheets are separate multi-user systems, not simply local calendar additions.
 

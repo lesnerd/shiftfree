@@ -4,6 +4,7 @@ public struct PayRules: Codable, Equatable, Sendable {
     public var hourlyRate: Decimal = 20
     public var dailyThreshold: Double = 8
     public var weeklyThreshold: Double = 40
+    public var monthlyThreshold: Double? = nil
     public var overtimeMultiplier: Decimal = 1.5
     public var doubleTimeThreshold: Double? = nil
     public var doubleTimeMultiplier: Decimal = 2
@@ -14,12 +15,13 @@ public struct PayRules: Codable, Equatable, Sendable {
     public var nightEnd: Int = 6
     public var weekStartsOn: Int = 2 // Calendar weekday: Sunday = 1
     public init() {}
-    private enum CodingKeys: String, CodingKey { case hourlyRate, dailyThreshold, weeklyThreshold, overtimeMultiplier, doubleTimeThreshold, doubleTimeMultiplier, weekendPremium, weekendDays, nightPremium, nightStart, nightEnd, weekStartsOn }
+    private enum CodingKeys: String, CodingKey { case hourlyRate, dailyThreshold, weeklyThreshold, monthlyThreshold, overtimeMultiplier, doubleTimeThreshold, doubleTimeMultiplier, weekendPremium, weekendDays, nightPremium, nightStart, nightEnd, weekStartsOn }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         hourlyRate = try values.decode(Decimal.self, forKey: .hourlyRate)
         dailyThreshold = try values.decode(Double.self, forKey: .dailyThreshold)
         weeklyThreshold = try values.decode(Double.self, forKey: .weeklyThreshold)
+        monthlyThreshold = try values.decodeIfPresent(Double.self, forKey: .monthlyThreshold)
         overtimeMultiplier = try values.decode(Decimal.self, forKey: .overtimeMultiplier)
         doubleTimeThreshold = try values.decodeIfPresent(Double.self, forKey: .doubleTimeThreshold)
         doubleTimeMultiplier = try values.decodeIfPresent(Decimal.self, forKey: .doubleTimeMultiplier) ?? 2
@@ -31,7 +33,7 @@ public struct PayRules: Codable, Equatable, Sendable {
         weekStartsOn = try values.decode(Int.self, forKey: .weekStartsOn)
     }
     public var isValid: Bool {
-        weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && (doubleTimeThreshold.map { $0.isFinite && $0 > dailyThreshold && $0 <= 168 && doubleTimeMultiplier >= overtimeMultiplier } ?? true) && doubleTimeMultiplier >= 1 && doubleTimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn)
+        weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && (monthlyThreshold.map { $0.isFinite && $0 > 0 && $0 <= 744 } ?? true) && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && (doubleTimeThreshold.map { $0.isFinite && $0 > dailyThreshold && $0 <= 168 && doubleTimeMultiplier >= overtimeMultiplier } ?? true) && doubleTimeMultiplier >= 1 && doubleTimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn)
     }
 }
 public enum JobColor: String, CaseIterable, Codable, Sendable { case teal, blue, orange, purple, pink, green, gray }

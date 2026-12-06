@@ -43,7 +43,9 @@ struct ShiftRow: View {
 }
 struct ScheduleView: View {
     @EnvironmentObject var store: Store
+    @Environment(\.calendar) private var calendar
     @State private var day = Date()
+    @State private var span = CalendarSpan.month
     @State private var editing: Shift?
     @State private var addingShift: Shift?
     @State private var roster = false
@@ -52,13 +54,33 @@ struct ScheduleView: View {
     @State private var all = false
     @State private var clockJobID: UUID?
     @State private var confirmDiscardClock = false
-    var shifts: [Shift] { store.archive.shifts.filter { all || Calendar.current.isDate($0.start, inSameDayAs: day) || ($0.start < Calendar.current.startOfDay(for: day) && $0.end > Calendar.current.startOfDay(for: day)) }.sorted { $0.start < $1.start } }
+    var shifts: [Shift] {
+        store.archive.shifts.filter { shift in
+            if all { return true }
+            if span == .week, let week = calendar.dateInterval(of: .weekOfYear, for: day) { return shift.start < week.end && shift.end > week.start }
+            let start = calendar.startOfDay(for: day)
+            return calendar.isDate(shift.start, inSameDayAs: day) || (shift.start < start && shift.end > start)
+        }.sorted { $0.start < $1.start }
+    }
+    var lookup: Availability { Availability.lookup(shifts: store.archive.shifts, leave: store.archive.leave, from: LocalDay(day, calendar: calendar), timeZone: calendar.timeZone) }
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    CalendarGrid(selected: $day, shifts: store.archive.shifts, leave: store.archive.leave, jobs: store.archive.jobs)
+                    CalendarGrid(selected: $day, span: $span, shifts: store.archive.shifts, leave: store.archive.leave, jobs: store.archive.jobs)
                     Toggle("All shifts", isOn: $all)
+                }
+                Section("Am I working?") {
+                    if let start = lookup.nextShiftStart {
+                        Button { day = start; span = .month } label: { LabeledContent("Next shift", value: start.formatted(date: .abbreviated, time: .shortened)) }.foregroundStyle(.primary)
+                    } else { LabeledContent("Next shift", value: String(localized: "None in the next year")) }
+                    if let off = lookup.nextDayOff {
+                        Button { select(off) } label: { LabeledContent("Next day off", value: dayText(off)) }.foregroundStyle(.primary)
+                    } else { LabeledContent("Next day off", value: String(localized: "None in the next year")) }
+                    if let weekend = lookup.nextFreeWeekend {
+                        Button { select(weekend) } label: { LabeledContent("Next free weekend", value: weekendText(weekend)) }.foregroundStyle(.primary)
+                    } else { LabeledContent("Next free weekend", value: String(localized: "None in the next year")) }
+                    Text("A free day has no shift and no leave. A free weekend is the next Saturday and Sunday that are both free, up to one year from the selected day.").font(.caption).foregroundStyle(.secondary)
                 }
                 if !store.archive.jobs.isEmpty {
                     Section("Time clock") {
@@ -76,7 +98,7 @@ struct ScheduleView: View {
                         }
                     }
                 }
-                Section("Shifts") {
+                Section {
                     if shifts.isEmpty { ContentUnavailableView("No shifts yet", systemImage: "calendar.badge.plus", description: Text("Add a job, then plan your next shift.")) }
                     ForEach(shifts) { shift in Button { editing = shift } label: { ShiftRow(shift: shift).foregroundStyle(.primary) }.swipeActions {
                         Button("Delete", role: .destructive) { store.delete(shift) }
@@ -88,7 +110,7 @@ struct ScheduleView: View {
                             addingShift = Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes)
                         }.tint(.teal)
                     } }
-                }
+                } header: { Text(span == .week && !all ? LocalizedStringKey("This week") : LocalizedStringKey("Shifts")) }
             }.navigationTitle("ShiftFree")
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
@@ -117,6 +139,21 @@ struct ScheduleView: View {
                     Button("Discard timer", role: .destructive) { store.discardClock() }
                 } message: { Text("This timer will not become a shift.") }
         }
+    }
+    func select(_ local: LocalDay) {
+        var gregorian = Calendar(identifier: .gregorian); gregorian.timeZone = calendar.timeZone
+        if let date = gregorian.date(from: DateComponents(year: local.year, month: local.month, day: local.day)) { day = date; span = .month }
+    }
+    func dayText(_ local: LocalDay) -> String { selectDate(local)?.formatted(date: .abbreviated, time: .omitted) ?? "" }
+    func weekendText(_ saturday: LocalDay) -> String {
+        guard let start = selectDate(saturday) else { return "" }
+        var gregorian = Calendar(identifier: .gregorian); gregorian.timeZone = calendar.timeZone
+        guard let sunday = gregorian.date(byAdding: .day, value: 1, to: start) else { return dayText(saturday) }
+        return start.formatted(date: .abbreviated, time: .omitted) + " – " + sunday.formatted(date: .abbreviated, time: .omitted)
+    }
+    func selectDate(_ local: LocalDay) -> Date? {
+        var gregorian = Calendar(identifier: .gregorian); gregorian.timeZone = calendar.timeZone
+        return gregorian.date(from: DateComponents(year: local.year, month: local.month, day: local.day))
     }
 }
 struct ShiftEditor: View {

@@ -72,6 +72,74 @@ final class CoreTests: XCTestCase {
         rules.doubleTimeThreshold = 7
         XCTAssertFalse(rules.isValid)
     }
+    func testMonthlyOvertimeCountsRegularHoursOnly() {
+        var j = job(); j.rules.dailyThreshold = 24; j.rules.weeklyThreshold = 168; j.rules.monthlyThreshold = 6
+        let lines = PayEngine.calculate(job: j, shifts: [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T12:00:00Z"), shift(j, "2026-12-02T08:00:00Z", "2026-12-02T12:00:00Z")])
+        XCTAssertEqual(lines[0].regularHours, 4, accuracy: 0.00001)
+        XCTAssertEqual(lines[1].regularHours, 2, accuracy: 0.00001)
+        XCTAssertEqual(lines[1].overtimeHours, 2, accuracy: 0.00001)
+        XCTAssertEqual(NSDecimalNumber(decimal: lines[1].gross).doubleValue, 100, accuracy: 0.00001)
+    }
+    func testDailyOvertimeDoesNotConsumeMonthlyAllowance() {
+        var j = job(); j.rules.weeklyThreshold = 168; j.rules.monthlyThreshold = 10
+        let lines = PayEngine.calculate(job: j, shifts: [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T18:00:00Z"), shift(j, "2026-12-02T08:00:00Z", "2026-12-02T16:00:00Z")])
+        XCTAssertEqual(lines[0].regularHours, 8, accuracy: 0.00001)
+        XCTAssertEqual(lines[0].overtimeHours, 2, accuracy: 0.00001)
+        XCTAssertEqual(lines[1].regularHours, 2, accuracy: 0.00001)
+        XCTAssertEqual(lines[1].overtimeHours, 6, accuracy: 0.00001)
+    }
+    func testMonthlyOvertimeResetsOnMonthBoundary() {
+        var j = job(); j.rules.dailyThreshold = 24; j.rules.weeklyThreshold = 168; j.rules.monthlyThreshold = 4
+        let lines = PayEngine.calculate(job: j, shifts: [shift(j, "2026-12-31T20:00:00Z", "2027-01-01T04:00:00Z")])
+        XCTAssertEqual(lines[0].regularHours, 8, accuracy: 0.00001)
+        XCTAssertEqual(lines[0].overtimeHours, 0, accuracy: 0.00001)
+    }
+    func testMonthlyHistoryBeforeReport() {
+        var j = job(); j.rules.dailyThreshold = 24; j.rules.weeklyThreshold = 168; j.rules.monthlyThreshold = 4
+        let shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T12:00:00Z"), shift(j, "2026-12-02T08:00:00Z", "2026-12-02T12:00:00Z")]
+        let lines = PayEngine.calculate(job: j, shifts: shifts, interval: DateInterval(start: date("2026-12-02T00:00:00Z"), end: date("2026-12-03T00:00:00Z")))
+        XCTAssertEqual(lines.reduce(0) { $0 + $1.regularHours }, 0, accuracy: 0.00001)
+        XCTAssertEqual(lines.reduce(0) { $0 + $1.overtimeHours }, 4, accuracy: 0.00001)
+    }
+    func testMonthlyThresholdMigrationAndValidity() throws {
+        let original = try JSONEncoder().encode(PayRules())
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: original) as? [String: Any])
+        object.removeValue(forKey: "monthlyThreshold")
+        var rules = try JSONDecoder().decode(PayRules.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertNil(rules.monthlyThreshold)
+        XCTAssertTrue(rules.isValid)
+        rules.monthlyThreshold = 160
+        var archive = Archive(); var j = job(); j.rules = rules; archive.jobs = [j]
+        XCTAssertEqual(try Archive.decode(archive.encoded()).jobs[0].rules.monthlyThreshold, 160)
+        rules.monthlyThreshold = 0
+        XCTAssertFalse(rules.isValid)
+        rules.monthlyThreshold = 744
+        XCTAssertTrue(rules.isValid)
+        rules.monthlyThreshold = 745
+        XCTAssertFalse(rules.isValid)
+    }
+    func testAvailabilityFindsDayOffAndFreeWeekend() {
+        let zone = TimeZone.gmt
+        let j = job()
+        let worked = Availability.lookup(shifts: [shift(j, "2026-12-05T08:00:00Z", "2026-12-05T16:00:00Z"), shift(j, "2026-12-06T08:00:00Z", "2026-12-06T16:00:00Z")], leave: [], from: LocalDay(year: 2026, month: 12, day: 6), timeZone: zone)
+        XCTAssertEqual(worked.nextShiftStart, date("2026-12-06T08:00:00Z"))
+        XCTAssertEqual(worked.nextDayOff, LocalDay(year: 2026, month: 12, day: 7))
+        XCTAssertEqual(worked.nextFreeWeekend, LocalDay(year: 2026, month: 12, day: 12))
+        let open = Availability.lookup(shifts: [], leave: [], from: LocalDay(year: 2026, month: 12, day: 6), timeZone: zone)
+        XCTAssertNil(open.nextShiftStart)
+        XCTAssertEqual(open.nextDayOff, LocalDay(year: 2026, month: 12, day: 6))
+        XCTAssertEqual(open.nextFreeWeekend, LocalDay(year: 2026, month: 12, day: 5))
+    }
+    func testOvernightAndLeaveBlockFreeWeekend() {
+        let j = job()
+        let leave = [LeaveEntry(jobID: j.id, start: LocalDay(year: 2026, month: 12, day: 13), end: LocalDay(year: 2026, month: 12, day: 13), days: 1)]
+        let result = Availability.lookup(shifts: [shift(j, "2026-12-04T22:00:00Z", "2026-12-05T06:00:00Z")], leave: leave, from: LocalDay(year: 2026, month: 12, day: 4), timeZone: .gmt)
+        XCTAssertEqual(result.nextShiftStart, date("2026-12-04T22:00:00Z"))
+        XCTAssertEqual(result.nextDayOff, LocalDay(year: 2026, month: 12, day: 6))
+        XCTAssertEqual(result.nextFreeWeekend, LocalDay(year: 2026, month: 12, day: 19))
+        let far = Availability.lookup(shifts: [shift(j, "2028-12-06T08:00:00Z", "2028-12-06T16:00:00Z")], leave: [], from: LocalDay(year: 2026, month: 12, day: 6), timeZone: .gmt)
+        XCTAssertNil(far.nextShiftStart)
+    }
     func testMidweekReportKeepsHistory() {
         var j = job(); j.rules.weeklyThreshold = 8
         let shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z"), shift(j, "2026-12-02T08:00:00Z", "2026-12-02T16:00:00Z")]

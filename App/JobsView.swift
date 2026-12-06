@@ -56,6 +56,11 @@ struct JobEditor: View {
                 Section("Overtime") {
                     number("Daily threshold (hours)", value: $job.rules.dailyThreshold)
                     number("Weekly threshold (hours)", value: $job.rules.weeklyThreshold)
+                    Toggle("Monthly overtime", isOn: Binding(get: { job.rules.monthlyThreshold != nil }, set: { job.rules.monthlyThreshold = $0 ? 160 : nil }))
+                    if job.rules.monthlyThreshold != nil {
+                        number("Monthly threshold (hours)", value: Binding(get: { job.rules.monthlyThreshold ?? 160 }, set: { job.rules.monthlyThreshold = $0 }))
+                        Text("Counts regular hours in the job’s calendar month. Daily and weekly overtime are not counted again.").font(.caption).foregroundStyle(.secondary)
+                    }
                     decimal("Overtime multiplier", value: $job.rules.overtimeMultiplier)
                     Toggle("Double time", isOn: Binding(get: { job.rules.doubleTimeThreshold != nil }, set: { enabled in job.rules.doubleTimeThreshold = enabled ? min(168, max(job.rules.dailyThreshold + 1, 12)) : nil })).disabled(job.rules.dailyThreshold >= 168)
                     if let threshold = job.rules.doubleTimeThreshold {
@@ -95,7 +100,7 @@ struct JobEditor: View {
                         Text("Payday is a reminder of your expected payment date. It does not change pay estimates.").font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Section { Text("Gross estimates, before tax. Daily and weekly overtime never stack. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.").font(.caption) }
+                Section { Text("Gross estimates, before tax. Daily, weekly and monthly overtime never stack. Monthly overtime is optional and counts regular hours only. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.").font(.caption) }
             }.navigationTitle("Job")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

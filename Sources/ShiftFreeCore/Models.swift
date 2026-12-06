@@ -97,6 +97,36 @@ public struct PaydaySchedule: Codable, Equatable, Sendable {
     public var frequency: Frequency
     public init(anchor: LocalDay, frequency: Frequency) { self.anchor = anchor; self.frequency = frequency }
     public var isValid: Bool { anchor.date != nil }
+    public struct Period: Equatable, Sendable {
+        public let start: LocalDay
+        public let endExclusive: LocalDay
+    }
+    public func period(containing target: LocalDay) -> Period? {
+        guard let anchorDate = anchor.date, let targetDate = target.date, targetDate >= anchorDate else { return nil }
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .gmt
+        let start: LocalDay
+        switch frequency {
+        case .weekly, .biweekly:
+            let step = frequency == .weekly ? 7 : 14
+            let elapsed = calendar.dateComponents([.day], from: anchorDate, to: targetDate).day ?? 0
+            guard let date = calendar.date(byAdding: .day, value: elapsed / step * step, to: anchorDate) else { return nil }
+            start = LocalDay(date, calendar: calendar)
+        case .monthly:
+            let months = (target.year - anchor.year) * 12 + target.month - anchor.month
+            guard months >= 0 else { return nil }
+            func payday(_ offset: Int) -> LocalDay? {
+                guard let first = calendar.date(from: DateComponents(year: anchor.year, month: anchor.month + offset, day: 1)),
+                      let range = calendar.range(of: .day, in: .month, for: first) else { return nil }
+                return LocalDay(year: calendar.component(.year, from: first), month: calendar.component(.month, from: first), day: min(anchor.day, range.count))
+            }
+            guard let candidate = payday(months) else { return nil }
+            guard let selected = candidate <= target ? candidate : payday(months - 1) else { return nil }
+            start = selected
+        }
+        guard let startDate = start.date, let dayAfter = calendar.date(byAdding: .day, value: 1, to: startDate),
+              let end = next(onOrAfter: LocalDay(dayAfter, calendar: calendar)) else { return nil }
+        return Period(start: start, endExclusive: end)
+    }
     public func next(onOrAfter target: LocalDay) -> LocalDay? {
         guard let anchorDate = anchor.date, let targetDate = target.date else { return nil }
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .gmt

@@ -162,3 +162,28 @@ for lang in translations:
     values = template_translations[lang].split('|')
     assert len(values) == len(template_keys), (lang, len(values))
     translations[lang] += '|' + template_translations[lang]
+
+range_keys = ['Quick range', 'This week', 'This month', 'Last month', 'This year', 'Current payday cycle', 'Pay period time zone', "Payday-to-payday dates may differ from your employer's payroll period.", "Currencies stay separate. Pay rules use each job's time zone."]
+range_translations = {
+'es': 'Rango rápido|Esta semana|Este mes|Mes pasado|Este año|Ciclo de pago actual|Zona horaria del ciclo|Las fechas entre días de pago pueden diferir del período de nómina de tu empleador.|Las monedas se muestran por separado. Las reglas de pago usan la zona horaria de cada trabajo.',
+'fr': 'Période rapide|Cette semaine|Ce mois-ci|Mois dernier|Cette année|Cycle de paie actuel|Fuseau du cycle de paie|Les dates entre deux jours de paie peuvent différer de la période de paie de votre employeur.|Les devises restent séparées. Les règles de paie utilisent le fuseau de chaque emploi.',
+'de': 'Zeitraum wählen|Diese Woche|Dieser Monat|Letzter Monat|Dieses Jahr|Aktueller Zahltagszyklus|Zeitzone des Abrechnungszeitraums|Der Zeitraum zwischen Zahltagen kann vom Abrechnungszeitraum deines Arbeitgebers abweichen.|Währungen bleiben getrennt. Lohnregeln verwenden die Zeitzone des jeweiligen Jobs.',
+'it': 'Intervallo rapido|Questa settimana|Questo mese|Mese scorso|Quest’anno|Ciclo paga attuale|Fuso orario del periodo|Le date tra giorni di paga possono differire dal periodo retributivo del datore di lavoro.|Le valute restano separate. Le regole retributive usano il fuso orario di ogni lavoro.',
+'pt-BR': 'Período rápido|Esta semana|Este mês|Mês passado|Este ano|Ciclo de pagamento atual|Fuso do período de pagamento|As datas entre pagamentos podem diferir do período de folha do empregador.|As moedas ficam separadas. As regras de pagamento usam o fuso de cada emprego.',
+'ru': 'Быстрый период|Эта неделя|Этот месяц|Прошлый месяц|Этот год|Текущий цикл выплат|Часовой пояс периода|Период между выплатами может отличаться от расчётного периода работодателя.|Валюты разделены. Правила оплаты используют часовой пояс каждой работы.',
+'uk': 'Швидкий період|Цей тиждень|Цей місяць|Минулий місяць|Цей рік|Поточний цикл виплат|Часовий пояс періоду|Період між виплатами може відрізнятися від розрахункового періоду роботодавця.|Валюти відокремлені. Правила оплати використовують часовий пояс кожної роботи.',
+'ar': 'فترة سريعة|هذا الأسبوع|هذا الشهر|الشهر الماضي|هذا العام|دورة الدفع الحالية|المنطقة الزمنية لفترة الدفع|قد تختلف الفترة بين يومي الدفع عن فترة الرواتب لدى صاحب العمل.|تظل العملات منفصلة. تستخدم قواعد الأجر المنطقة الزمنية لكل وظيفة.',
+'he': 'טווח מהיר|השבוע|החודש|החודש הקודם|השנה|מחזור השכר הנוכחי|אזור הזמן של תקופת השכר|התאריכים בין ימי התשלום עשויים להיות שונים מתקופת השכר של המעסיק.|המטבעות נשארים נפרדים. כללי השכר משתמשים באזור הזמן של כל עבודה.',
+'hi': 'त्वरित अवधि|इस सप्ताह|इस महीने|पिछले महीने|इस वर्ष|वर्तमान वेतन चक्र|वेतन अवधि का समय क्षेत्र|वेतन दिवसों के बीच की तारीखें नियोक्ता की वेतन अवधि से भिन्न हो सकती हैं।|मुद्राएँ अलग रहती हैं। वेतन नियम हर नौकरी के समय क्षेत्र का उपयोग करते हैं।',
+'zh-Hans': '快速选择日期|本周|本月|上个月|今年|当前发薪周期|发薪周期时区|两次发薪日之间的日期可能与雇主的工资结算期不同。|货币分别显示。薪资规则使用各工作的时区。',
+'zh-Hant': '快速選擇日期|本週|本月|上個月|今年|目前發薪週期|發薪週期時區|兩次發薪日之間的日期可能與雇主的薪資結算期不同。|貨幣分開顯示。薪資規則使用各工作的時區。',
+'ja': '期間を選択|今週|今月|先月|今年|現在の給料日サイクル|給与期間のタイムゾーン|給料日間の日付は雇用主の給与計算期間と異なる場合があります。|通貨は別々に表示します。給与ルールには各仕事のタイムゾーンを使用します。',
+'ko': '빠른 기간 선택|이번 주|이번 달|지난달|올해|현재 급여일 주기|급여 기간 시간대|급여일 사이의 날짜는 고용주의 급여 계산 기간과 다를 수 있습니다.|통화는 별도로 표시합니다. 급여 규칙은 각 직장의 시간대를 사용합니다.',
+'tr': 'Hızlı dönem|Bu hafta|Bu ay|Geçen ay|Bu yıl|Geçerli ödeme döngüsü|Ödeme dönemi saat dilimi|Ödeme günleri arasındaki tarihler işvereninizin bordro döneminden farklı olabilir.|Para birimleri ayrı kalır. Ücret kuralları her işin saat dilimini kullanır.',
+'id': 'Rentang cepat|Minggu ini|Bulan ini|Bulan lalu|Tahun ini|Siklus gaji saat ini|Zona waktu periode gaji|Tanggal antarhari gajian mungkin berbeda dari periode penggajian pemberi kerja.|Mata uang tetap terpisah. Aturan upah memakai zona waktu tiap pekerjaan.'
+}
+keys.extend(range_keys)
+for lang in translations:
+    values = range_translations[lang].split('|')
+    assert len(values) == len(range_keys), (lang, len(values))
+    translations[lang] += '|' + range_translations[lang]

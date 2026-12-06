@@ -7,13 +7,40 @@ struct ReportsView: View {
     @State private var through = Date()
     @State private var share: SharedFile?
     @State private var completedShare = false
-    var interval: DateInterval { DateInterval(start: Calendar.current.startOfDay(for: from), end: Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: max(from, through)))!) }
+    @State private var periodJobID: UUID?
+    var interval: DateInterval {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = periodJobID.flatMap { id in store.archive.jobs.first(where: { $0.id == id }) }.flatMap { TimeZone(identifier: $0.timeZone) } ?? .current
+        let first = LocalDay(from)
+        let last = LocalDay(max(from, through))
+        let start = calendar.date(from: DateComponents(year: first.year, month: first.month, day: first.day))!
+        let lastStart = calendar.date(from: DateComponents(year: last.year, month: last.month, day: last.day))!
+        return DateInterval(start: start, end: calendar.date(byAdding: .day, value: 1, to: lastStart)!)
+    }
     var body: some View {
         NavigationStack {
             List {
                 Section {
+                    Menu("Quick range") {
+                        Button("This week") { apply(Calendar.current.dateInterval(of: .weekOfYear, for: Date())) }
+                        Button("This month") { apply(Calendar.current.dateInterval(of: .month, for: Date())) }
+                        Button("Last month") {
+                            let previous = Calendar.current.date(byAdding: .month, value: -1, to: Date())
+                            apply(previous.flatMap { Calendar.current.dateInterval(of: .month, for: $0) })
+                        }
+                        Button("This year") { apply(Calendar.current.dateInterval(of: .year, for: Date())) }
+                        Menu("Current payday cycle") {
+                            ForEach(store.archive.jobs.filter { $0.payday != nil }) { job in
+                                Button(job.name) { applyPayPeriod(for: job) }
+                            }
+                        }.disabled(!store.archive.jobs.contains { $0.payday != nil })
+                    }
                     DatePicker("From", selection: $from, displayedComponents: .date)
                     DatePicker("Through", selection: $through, in: from..., displayedComponents: .date)
+                    if let id = periodJobID, let job = store.archive.jobs.first(where: { $0.id == id }) {
+                        LabeledContent("Pay period time zone", value: job.timeZone).font(.caption)
+                        Text("Payday-to-payday dates may differ from your employer's payroll period.").font(.caption).foregroundStyle(.secondary)
+                    }
                     Text("Gross estimate • before tax").font(.caption).foregroundStyle(.secondary)
                 }
                 ForEach(store.archive.jobs) { job in
@@ -34,7 +61,10 @@ struct ReportsView: View {
                     Button("Export CSV") { export("ShiftFree-report.csv", data: Data(Exchange.csv(archive: store.archive, interval: interval).utf8)) }
                     Button("Export PDF") { export("ShiftFree-report.pdf", data: reportPDF()) }
                 }
-                Section { Text("Currencies stay separate. Report dates use device time; pay rules use job time.").font(.caption) }
+                Section {
+                    if periodJobID == nil { Text("Currencies stay separate. Report dates use device time; pay rules use job time.").font(.caption) }
+                    else { Text("Currencies stay separate. Pay rules use each job's time zone.").font(.caption) }
+                }
                 if ads.ready { Section { Button("Report an ad") { ads.reportAd() }.font(.caption) } }
             }.navigationTitle("Reports")
                 .sheet(item: $share, onDismiss: { if completedShare { completedShare = false; ads.completedReport() } }) { file in ShareSheet(url: file.url) { completedShare = true } }
@@ -42,6 +72,23 @@ struct ReportsView: View {
                     if ads.ready { AdPlacement().padding(.horizontal, 8).background(.regularMaterial) }
                 }
         }
+    }
+    func apply(_ range: DateInterval?) {
+        guard let range else { return }
+        periodJobID = nil
+        from = range.start
+        through = range.end.addingTimeInterval(-1)
+    }
+    func applyPayPeriod(for job: Job) {
+        guard let zone = TimeZone(identifier: job.timeZone), let payday = job.payday else { return }
+        var jobCalendar = Calendar(identifier: .gregorian); jobCalendar.timeZone = zone
+        var deviceCalendar = Calendar(identifier: .gregorian); deviceCalendar.timeZone = .current
+        guard let period = payday.period(containing: LocalDay(Date(), calendar: jobCalendar)),
+              let first = deviceCalendar.date(from: DateComponents(year: period.start.year, month: period.start.month, day: period.start.day)),
+              let end = deviceCalendar.date(from: DateComponents(year: period.endExclusive.year, month: period.endExclusive.month, day: period.endExclusive.day)) else { return }
+        periodJobID = job.id
+        from = first
+        through = deviceCalendar.date(byAdding: .day, value: -1, to: end) ?? first
     }
     func export(_ name: String, data: Data) { do { share = SharedFile(url: try store.exported(name, data: data)) } catch { store.error = error.localizedDescription } }
     func displayDate(_ day: LocalDay) -> String {

@@ -171,6 +171,15 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(monthly.next(onOrAfter: LocalDay(year: 2026, month: 2, day: 1)), LocalDay(year: 2026, month: 2, day: 28))
         XCTAssertEqual(monthly.next(onOrAfter: LocalDay(year: 2028, month: 2, day: 1)), LocalDay(year: 2028, month: 2, day: 29))
     }
+    func testPayPeriodsUsePaydayToPaydayBoundaries() {
+        let weekly = PaydaySchedule(anchor: LocalDay(year: 2026, month: 12, day: 4), frequency: .weekly)
+        XCTAssertEqual(weekly.period(containing: LocalDay(year: 2026, month: 12, day: 10)), .init(start: LocalDay(year: 2026, month: 12, day: 4), endExclusive: LocalDay(year: 2026, month: 12, day: 11)))
+        XCTAssertEqual(weekly.period(containing: LocalDay(year: 2026, month: 12, day: 11))?.start, LocalDay(year: 2026, month: 12, day: 11))
+        XCTAssertNil(weekly.period(containing: LocalDay(year: 2026, month: 12, day: 3)))
+        let monthly = PaydaySchedule(anchor: LocalDay(year: 2026, month: 1, day: 31), frequency: .monthly)
+        XCTAssertEqual(monthly.period(containing: LocalDay(year: 2026, month: 3, day: 1)), .init(start: LocalDay(year: 2026, month: 2, day: 28), endExclusive: LocalDay(year: 2026, month: 3, day: 31)))
+        XCTAssertEqual(monthly.period(containing: LocalDay(year: 2028, month: 2, day: 29))?.start, LocalDay(year: 2028, month: 2, day: 29))
+    }
     func testOverlappingShiftsRejected() {
         let j = job(); var a = Archive(); a.jobs = [j]
         a.shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z"), shift(j, "2026-12-01T15:00:00Z", "2026-12-01T17:00:00Z")]

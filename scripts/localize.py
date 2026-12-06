@@ -25,7 +25,7 @@ translations = {
 strings = {}
 for path in list((root/'App').glob('*.swift'))+list((root/'Widget').glob('*.swift'))+list((root/'Sources').rglob('*.swift')):
     source=path.read_text()
-    for key in re.findall(r'(?:Text|Button|Label|Section|Toggle|Picker|DatePicker|TextField|LabeledContent|navigationTitle|accessibilityLabel|configurationDisplayName|description|alert|confirmationDialog)\("([^"\\]*)"',source)+re.findall(r'(?:localized:\s*|NSLocalizedString\()"([^"\\]*)"',source):
+    for key in re.findall(r'(?:Text|Button|Label|Menu|Section|Toggle|Picker|DatePicker|TextField|LabeledContent|navigationTitle|accessibilityLabel|configurationDisplayName|description|alert|confirmationDialog)\("([^"\\]*)"',source)+re.findall(r'(?:localized:\s*|NSLocalizedString\()"([^"\\]*)"',source):
         if key: strings[key]={'localizations':{'en':{'stringUnit':{'state':'translated','value':key}}}}
 for lang, text in translations.items():
     values=text.split('|'); assert len(values)==len(keys),(lang,len(values),len(keys))

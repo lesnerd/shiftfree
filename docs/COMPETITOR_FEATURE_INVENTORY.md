@@ -23,7 +23,7 @@ Sources: publisher [feature page][S1], [iOS App Store description][S2], and [hel
 | Schedule-aware wake-up alarms assigned to shift types | Unclear | Partial | Per-shift local notifications; no alarm-clock integration | [S1], [S2] |
 | Hours, pay, overtime, and shift differential calculations | Unclear | Partial | Gross pay, daily/weekly overtime, weekend/night premiums; no arbitrary shift-type differential | [S1], [S2] |
 | Counts by shift type, including vacation, sickness, and training | Unclear | Partial | Leave categories and totals; no arbitrary shift-type counts | [S2] |
-| Reports by week, month, year, or custom range | Unclear | Partial | Custom date interval and per-job totals; no saved report presets | [S1] |
+| Reports by week, month, year, or custom range | Unclear | Yes | Quick week/month/year ranges plus custom dates; reports show per-job totals | [S1] |
 | Copy or delete multiple calendar entries together | Unclear | Partial | Duplicate one shift to the next day; no bulk selection | [S3] |
 | Several home/lock-screen widgets and day, two-week, four-week, agenda views | Unclear | Partial | Small/medium next-shift widget only | [S1], [S2] |
 | Apple Watch app and countdown complications | Unclear | No | No Watch target | [S2] |

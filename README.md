@@ -45,7 +45,7 @@ This is a tested first implementation, not full feature parity with every compet
 
 Pay estimates use elapsed time (including DST), treat breaks as removed from the end, use configurable weekend days (default Saturday/Sunday), apply additive premiums, and never compound daily and weekly overtime. An optional daily double-time tier overrides the regular overtime rate beyond its threshold. Weekly overtime consumes regular hours only; daily overtime is excluded from the weekly regular allowance. Editing a job recalculates past estimates. These conventions are explicit product rules, not universal payroll law. Data limits (1000 jobs, 100,000 shifts, 100,000 leave entries, 30 MB backup, 1900–2200 dates) protect local processing; they are not monetization tiers.
 
-See `docs/RESEARCH.md`, `docs/ARCHITECTURE.md`, `docs/RELEASE.md`, and `docs/VALIDATION.md` for evidence, implementation details and remaining release work.
+See `docs/COMPETITOR_FEATURE_INVENTORY.md` for the detailed competitor feature list, and `docs/RESEARCH.md`, `docs/ARCHITECTURE.md`, `docs/RELEASE.md`, and `docs/VALIDATION.md` for evidence, implementation details and remaining release work.
 
 ## Continuous integration
 

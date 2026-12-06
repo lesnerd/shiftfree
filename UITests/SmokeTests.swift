@@ -7,9 +7,13 @@ final class SmokeTests: XCTestCase {
         app.tabBars.buttons["Jobs"].tap()
         app.buttons["Add job"].tap()
         let name = app.textFields["Name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 5)); name.tap(); name.typeText("Test hospital")
-        app.buttons["Save"].tap()
-        XCTAssertTrue(app.buttons["Test hospital, $20.00"].exists || app.staticTexts["Test hospital"].waitForExistence(timeout: 5))
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Test hospital\n")
+        let saveJob = app.buttons["Save"]
+        XCTAssertTrue(saveJob.isEnabled, app.debugDescription)
+        saveJob.tap()
+        XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 10), app.debugDescription)
         app.tabBars.buttons["Leave"].tap()
         app.buttons["Add leave"].tap()
         app.buttons["Save"].tap()

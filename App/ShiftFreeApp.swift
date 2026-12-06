@@ -49,6 +49,8 @@ struct ScheduleView: View {
     @State private var roster = false
     @State private var rotations = false
     @State private var all = false
+    @State private var clockJobID: UUID?
+    @State private var confirmDiscardClock = false
     var shifts: [Shift] { store.archive.shifts.filter { all || Calendar.current.isDate($0.start, inSameDayAs: day) || ($0.start < Calendar.current.startOfDay(for: day) && $0.end > Calendar.current.startOfDay(for: day)) }.sorted { $0.start < $1.start } }
     var body: some View {
         NavigationStack {
@@ -56,6 +58,22 @@ struct ScheduleView: View {
                 Section {
                     CalendarGrid(selected: $day, shifts: store.archive.shifts, leave: store.archive.leave, jobs: store.archive.jobs)
                     Toggle("All shifts", isOn: $all)
+                }
+                if !store.archive.jobs.isEmpty {
+                    Section("Time clock") {
+                        if let clock = store.archive.clock {
+                            LabeledContent("Job", value: store.archive.jobs.first(where: { $0.id == clock.jobID })?.name ?? "")
+                            LabeledContent("Started", value: clock.startedAt.formatted(date: .abbreviated, time: .shortened))
+                            LabeledContent("Elapsed") { Text(clock.startedAt, style: .timer).monospacedDigit() }
+                            Button("Clock out") { _ = store.clockOut() }
+                            Button("Discard timer", role: .destructive) { confirmDiscardClock = true }
+                        } else {
+                            Picker("Job", selection: Binding(get: { clockJobID ?? store.archive.jobs[0].id }, set: { clockJobID = $0 })) {
+                                ForEach(store.archive.jobs) { Text($0.name).tag($0.id) }
+                            }
+                            Button("Clock in") { _ = store.clockIn(jobID: clockJobID ?? store.archive.jobs[0].id) }
+                        }
+                    }
                 }
                 Section("Shifts") {
                     if shifts.isEmpty { ContentUnavailableView("No shifts yet", systemImage: "calendar.badge.plus", description: Text("Add a job, then plan your next shift.")) }
@@ -72,6 +90,9 @@ struct ScheduleView: View {
                 .sheet(item: $editing) { ShiftEditor(initial: $0) }
                 .sheet(isPresented: $roster) { RosterView() }
                 .sheet(isPresented: $rotations) { RotationView() }
+                .confirmationDialog("Discard timer?", isPresented: $confirmDiscardClock) {
+                    Button("Discard timer", role: .destructive) { store.discardClock() }
+                } message: { Text("This timer will not become a shift.") }
         }
     }
 }

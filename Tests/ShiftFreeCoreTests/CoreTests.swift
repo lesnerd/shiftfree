@@ -104,6 +104,27 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(decoded.leave.isEmpty)
         XCTAssertEqual(decoded.jobs[0].annualLeaveDays, 0)
         XCTAssertNil(decoded.jobs[0].payday)
+        XCTAssertNil(decoded.clock)
+    }
+    func testTimeClockPersistsAndCreatesShift() throws {
+        let j = job(); var archive = Archive(); archive.jobs = [j]
+        let start = date("2026-12-01T08:00:00Z")
+        try archive.clockIn(jobID: j.id, at: start)
+        XCTAssertThrowsError(try archive.clockIn(jobID: j.id, at: start))
+        let restored = try Archive.decode(archive.encoded())
+        XCTAssertEqual(restored.clock?.startedAt, start)
+        let shift = try archive.clockOut(at: date("2026-12-01T16:00:00Z"))
+        XCTAssertNil(archive.clock)
+        XCTAssertEqual(archive.shifts, [shift])
+        XCTAssertEqual(PayEngine.calculate(job: j, shifts: archive.shifts)[0].regularHours, 8, accuracy: 0.00001)
+    }
+    func testClockOutRejectsOverlapWithoutLosingTimer() throws {
+        let j = job(); var archive = Archive(); archive.jobs = [j]
+        archive.shifts = [shift(j, "2026-12-01T12:00:00Z", "2026-12-01T16:00:00Z")]
+        try archive.clockIn(jobID: j.id, at: date("2026-12-01T08:00:00Z"))
+        XCTAssertThrowsError(try archive.clockOut(at: date("2026-12-01T17:00:00Z")))
+        XCTAssertNotNil(archive.clock)
+        XCTAssertEqual(archive.shifts.count, 1)
     }
     func testLeaveBalanceAndValidation() throws {
         var j = job(); j.annualLeaveDays = 20

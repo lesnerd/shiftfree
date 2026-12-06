@@ -51,6 +51,17 @@ import UniformTypeIdentifiers
         if let index = value.leave.firstIndex(where: { $0.id == entry.id }) { value.leave[index] = entry } else { value.leave.append(entry) }
         return commit(value)
     }
+    func clockIn(jobID: UUID) -> Bool {
+        var value = archive
+        do { try value.clockIn(jobID: jobID, at: Date()); return commit(value) }
+        catch { self.error = error.localizedDescription; return false }
+    }
+    func clockOut() -> Bool {
+        var value = archive
+        do { try value.clockOut(at: Date()); return commit(value) }
+        catch { self.error = error.localizedDescription; return false }
+    }
+    func discardClock() { var value = archive; value.clock = nil; commit(value) }
     func delete(_ entry: LeaveEntry) { var value = archive; value.leave.removeAll { $0.id == entry.id }; commit(value) }
     func delete(_ shift: Shift) { var value = archive; value.shifts.removeAll { $0.id == shift.id }; commit(value) }
     func publishWidget() {
@@ -61,6 +72,7 @@ import UniformTypeIdentifiers
         for index in snapshot.jobs.indices { snapshot.jobs[index].id = archive.jobs[index].id }
         snapshot.shifts = archive.shifts.filter { $0.end > Date() }.map { Shift(jobID: $0.jobID, start: $0.start, end: $0.end) }
         snapshot.leave = []
+        snapshot.clock = nil
         do { try snapshot.encoded().write(to: groupURL.appendingPathComponent("widget.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]); WidgetCenter.shared.reloadAllTimelines() }
         catch { self.error = error.localizedDescription }
     }

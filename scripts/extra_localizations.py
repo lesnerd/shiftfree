@@ -112,3 +112,28 @@ for lang in translations:
     values = double_time_translations[lang].split('|')
     assert len(values) == len(double_time_keys), (lang, len(values))
     translations[lang] += '|' + '|'.join(values)
+
+clock_keys = ['Time clock','Started','Elapsed','Clock out','Discard timer','Clock in','Discard timer?','This timer will not become a shift.']
+clock_translations = {
+'es':'Reloj de fichaje|Inicio|Tiempo transcurrido|Fichar salida|Descartar temporizador|Fichar entrada',
+'fr':'Pointeuse|Début|Temps écoulé|Pointer la sortie|Supprimer le chronomètre|Pointer l’entrée',
+'de':'Stempeluhr|Beginn|Vergangene Zeit|Ausstempeln|Timer verwerfen|Einstempeln',
+'it':'Timbratura|Inizio|Tempo trascorso|Timbratura uscita|Elimina timer|Timbratura entrata',
+'pt-BR':'Ponto|Início|Tempo decorrido|Registrar saída|Descartar cronômetro|Registrar entrada',
+'ru':'Учёт времени|Начало|Прошло времени|Завершить смену|Сбросить таймер|Начать смену',
+'uk':'Облік часу|Початок|Минуло часу|Завершити зміну|Скинути таймер|Почати зміну',
+'ar':'تسجيل الوقت|البداية|الوقت المنقضي|إنهاء الوردية|حذف المؤقت|بدء الوردية',
+'he':'שעון נוכחות|התחלה|זמן שחלף|סיום משמרת|מחיקת טיימר|תחילת משמרת',
+'hi':'समय घड़ी|शुरू हुआ|बीता समय|काम समाप्त करें|टाइमर हटाएँ|काम शुरू करें',
+'zh-Hans':'打卡计时|开始|已用时间|下班打卡|丢弃计时|上班打卡',
+'zh-Hant':'打卡計時|開始|已用時間|下班打卡|捨棄計時|上班打卡',
+'ja':'タイムカード|開始|経過時間|退勤|タイマーを破棄|出勤',
+'ko':'근무 시간 기록|시작|경과 시간|퇴근 기록|타이머 삭제|출근 기록',
+'tr':'Mesai saati|Başlangıç|Geçen süre|Çıkış yap|Zamanlayıcıyı sil|Giriş yap',
+'id':'Pencatat waktu|Mulai|Waktu berlalu|Akhiri kerja|Buang pengatur waktu|Mulai kerja'
+}
+keys.extend(clock_keys)
+for lang in translations:
+    values = clock_translations[lang].split('|')
+    assert len(values) == len(clock_keys) - 2, (lang, len(values))
+    translations[lang] += '|' + '|'.join(values + clock_keys[-2:])

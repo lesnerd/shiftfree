@@ -133,6 +133,11 @@ public struct Shift: Identifiable, Codable, Equatable, Sendable {
     public var paidHours: Double { max(0, end.timeIntervalSince(start) / 3600 - Double(unpaidBreakMinutes) / 60) }
     public var isValid: Bool { start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 && note.count <= 2000 && end > start && end.timeIntervalSince(start) <= 7 * 86400 && unpaidBreakMinutes >= 0 && Double(unpaidBreakMinutes) * 60 < end.timeIntervalSince(start) && (reminderMinutes == nil || (0...10080).contains(reminderMinutes!)) }
 }
+public struct ClockSession: Codable, Equatable, Sendable {
+    public var jobID: UUID
+    public var startedAt: Date
+    public init(jobID: UUID, startedAt: Date) { self.jobID = jobID; self.startedAt = startedAt }
+}
 public enum DataError: Error, LocalizedError {
     case invalid, unsupportedVersion, overlapping
     public var errorDescription: String? {
@@ -148,14 +153,32 @@ public struct Archive: Codable, Equatable, Sendable {
     public var jobs: [Job] = []
     public var shifts: [Shift] = []
     public var leave: [LeaveEntry] = []
+    public var clock: ClockSession?
     public init() {}
-    private enum CodingKeys: String, CodingKey { case version, jobs, shifts, leave }
+    private enum CodingKeys: String, CodingKey { case version, jobs, shifts, leave, clock }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         version = try values.decode(Int.self, forKey: .version)
         jobs = try values.decode([Job].self, forKey: .jobs)
         shifts = try values.decode([Shift].self, forKey: .shifts)
         leave = try values.decodeIfPresent([LeaveEntry].self, forKey: .leave) ?? []
+        clock = try values.decodeIfPresent(ClockSession.self, forKey: .clock)
+    }
+    public mutating func clockIn(jobID: UUID, at date: Date) throws {
+        guard clock == nil, jobs.contains(where: { $0.id == jobID }), date.timeIntervalSince1970 >= -2208988800, date.timeIntervalSince1970 <= 7258118400 else { throw DataError.invalid }
+        clock = ClockSession(jobID: jobID, startedAt: date)
+        do { _ = try validated() } catch { clock = nil; throw error }
+    }
+    @discardableResult public mutating func clockOut(at date: Date) throws -> Shift {
+        guard let clock else { throw DataError.invalid }
+        let shift = Shift(jobID: clock.jobID, start: clock.startedAt, end: date)
+        guard shift.isValid else { throw DataError.invalid }
+        var candidate = self
+        candidate.clock = nil
+        candidate.shifts.append(shift)
+        _ = try candidate.validated()
+        self = candidate
+        return shift
     }
     public func leaveUsed(jobID: UUID, year: Int) -> Double {
         leave.filter { $0.jobID == jobID && $0.start.year == year && $0.kind == .vacation }.reduce(0) { $0 + $1.days }
@@ -166,7 +189,8 @@ public struct Archive: Codable, Equatable, Sendable {
               Set(jobs.map(\.id)).count == jobs.count, Set(shifts.map(\.id)).count == shifts.count, Set(leave.map(\.id)).count == leave.count,
               jobs.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 120 && $0.rules.isValid && $0.annualLeaveDays.isFinite && (0...366).contains($0.annualLeaveDays) && ($0.payday?.isValid ?? true) && TimeZone(identifier: $0.timeZone) != nil && Locale.commonISOCurrencyCodes.contains($0.currency) }),
               shifts.allSatisfy({ shift in shift.isValid && jobs.contains(where: { job in job.id == shift.jobID }) }),
-              leave.allSatisfy({ entry in entry.isValid && jobs.contains(where: { $0.id == entry.jobID }) }) else { throw DataError.invalid }
+              leave.allSatisfy({ entry in entry.isValid && jobs.contains(where: { $0.id == entry.jobID }) }),
+              clock.map({ session in jobs.contains(where: { $0.id == session.jobID }) && session.startedAt.timeIntervalSince1970 >= -2208988800 && session.startedAt.timeIntervalSince1970 <= 7258118400 }) ?? true else { throw DataError.invalid }
         for job in jobs {
             let sorted = shifts.filter { $0.jobID == job.id }.sorted { $0.start < $1.start }
             for (a,b) in zip(sorted, sorted.dropFirst()) where a.end > b.start { throw DataError.overlapping }

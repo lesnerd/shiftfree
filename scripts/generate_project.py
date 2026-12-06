@@ -57,7 +57,7 @@ name='ShiftFreeTests'
 product=obj(name+'product','{isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = ShiftFreeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;}'); products.append(product)
 builds=[]
 for path,ref in refs.items():
-    if path.startswith('Sources/') or path.startswith('Tests/'):
+    if path.startswith('Sources/') or path.startswith('Tests/') or path == 'App/MonthlySchedulePDF.swift':
         builds.append(obj(name+path+'build',f'{{isa = PBXBuildFile; fileRef = {ref};}}'))
 phase=obj(name+'sources','{isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = '+arr(builds)+'; runOnlyForDeploymentPostprocessing = 0;}')
 config=configs(name,{'PRODUCT_BUNDLE_IDENTIFIER':'app.shiftfree.tests','PRODUCT_NAME':'$(TARGET_NAME)','GENERATE_INFOPLIST_FILE':'YES'})

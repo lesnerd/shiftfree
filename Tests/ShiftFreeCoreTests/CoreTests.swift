@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(UIKit) && canImport(PDFKit)
+import PDFKit
+#endif
 #if SWIFT_PACKAGE
 @testable import ShiftFreeCore
 #endif
@@ -6,6 +9,18 @@ final class CoreTests: XCTestCase {
     func date(_ text: String) -> Date { ISO8601DateFormatter().date(from: text)! }
     func job() -> Job { Job(name: "Hospital", timeZone: "UTC") }
     func shift(_ job: Job, _ start: String, _ end: String, breakMinutes: Int = 0) -> Shift { Shift(jobID: job.id, start: date(start), end: date(end), unpaidBreakMinutes: breakMinutes) }
+    #if canImport(UIKit) && canImport(PDFKit)
+    func testMonthlySchedulePDFIncludesGridAndDetailPages() {
+        let job = job(); var archive = Archive(); archive.jobs = [job]
+        archive.shifts = [shift(job, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z")]
+        archive.shifts[0].note = "Handover"
+        let data = MonthlySchedulePDF.render(archive: archive, month: date("2026-12-01T12:00:00Z"), locale: Locale(identifier: "en_US"), calendar: Calendar(identifier: .gregorian))
+        XCTAssertTrue(data.starts(with: Data("%PDF".utf8)))
+        let document = PDFDocument(data: data)
+        XCTAssertEqual(document?.pageCount, 2)
+        XCTAssertTrue(document?.page(at: 1)?.string?.contains("Handover") ?? false)
+    }
+    #endif
     func testConfigurableWeekendAndHourBoundary() {
         var j = job(); j.rules.weekendDays = [6]; j.rules.weekendPremium = 4; j.rules.nightPremium = 6
         let s = shift(j, "2026-12-04T21:59:30Z", "2026-12-04T22:00:30Z")

@@ -29,7 +29,7 @@ Sources: publisher [feature page][S1], [iOS App Store description][S2], and [hel
 | Apple Watch app and countdown complications | Unclear | No | No Watch target | [S2] |
 | Optional cloud sync and device restore | Unclear | Partial | Manual file backup/restore; no automatic sync | [S2], [S3] |
 | Direct export into Apple, Google, or Outlook device calendars | **Pro** | Partial | Share an ICS file for manual import; no live write-through | [S2] |
-| Printable monthly schedule PDF with times, breaks, notes, location, and hours | **Pro** | Partial | PDF pay summary; no printable calendar-grid PDF or shift locations | [S2] |
+| Printable monthly schedule PDF with times, breaks, notes, location, and hours | **Pro** | Partial | Printable month grid and paginated shift details include times, breaks, notes, and hours; no shift location field | [S2] |
 | Display external calendar appointments beside shifts | **Pro** | No | No EventKit calendar overlay | [S2], [S3] |
 
 ## MyShiftPlanner

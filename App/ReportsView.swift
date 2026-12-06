@@ -60,6 +60,10 @@ struct ReportsView: View {
                 Section("Share report") {
                     Button("Export CSV") { export("ShiftFree-report.csv", data: Data(Exchange.csv(archive: store.archive, interval: interval).utf8)) }
                     Button("Export PDF") { export("ShiftFree-report.pdf", data: reportPDF()) }
+                    Button("Export monthly schedule PDF") {
+                        export("ShiftFree-month-schedule.pdf", data: MonthlySchedulePDF.render(archive: store.archive, month: from))
+                    }
+                    Text("Monthly schedule uses the month of the From date.").font(.caption).foregroundStyle(.secondary)
                 }
                 Section {
                     if periodJobID == nil { Text("Currencies stay separate. Report dates use device time; pay rules use job time.").font(.caption) }

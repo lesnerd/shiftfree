@@ -187,3 +187,28 @@ for lang in translations:
     values = range_translations[lang].split('|')
     assert len(values) == len(range_keys), (lang, len(values))
     translations[lang] += '|' + range_translations[lang]
+
+schedule_pdf_keys = ['Monthly schedule', 'All shift details follow on the next pages.', 'Shift details', 'Export monthly schedule PDF', 'Monthly schedule uses the month of the From date.']
+schedule_pdf_translations = {
+'es': 'Horario mensual|Los detalles de todos los turnos están en las páginas siguientes.|Detalles de turnos|Exportar horario mensual en PDF|El horario mensual usa el mes de la fecha inicial.',
+'fr': 'Planning mensuel|Les détails de tous les services suivent dans les pages suivantes.|Détails des services|Exporter le planning mensuel en PDF|Le planning mensuel utilise le mois de la date de début.',
+'de': 'Monatsplan|Alle Schichtdetails folgen auf den nächsten Seiten.|Schichtdetails|Monatsplan als PDF exportieren|Der Monatsplan verwendet den Monat des Startdatums.',
+'it': 'Calendario mensile|I dettagli di tutti i turni sono nelle pagine successive.|Dettagli dei turni|Esporta calendario mensile in PDF|Il calendario mensile usa il mese della data iniziale.',
+'pt-BR': 'Escala mensal|Os detalhes de todos os turnos estão nas próximas páginas.|Detalhes dos turnos|Exportar escala mensal em PDF|A escala mensal usa o mês da data inicial.',
+'ru': 'Расписание на месяц|Подробности всех смен приведены на следующих страницах.|Подробности смен|Экспорт расписания на месяц в PDF|Расписание использует месяц начальной даты.',
+'uk': 'Розклад на місяць|Подробиці всіх змін наведено на наступних сторінках.|Подробиці змін|Експорт розкладу на місяць у PDF|Розклад використовує місяць початкової дати.',
+'ar': 'الجدول الشهري|ترد تفاصيل جميع المناوبات في الصفحات التالية.|تفاصيل المناوبات|تصدير الجدول الشهري PDF|يستخدم الجدول الشهري شهر تاريخ البدء.',
+'he': 'לוח משמרות חודשי|פרטי כל המשמרות מופיעים בעמודים הבאים.|פרטי משמרות|ייצוא לוח חודשי ל-PDF|הלוח החודשי משתמש בחודש של תאריך ההתחלה.',
+'hi': 'मासिक समय-सारणी|सभी शिफ्ट के विवरण अगले पन्नों पर हैं।|शिफ्ट विवरण|मासिक समय-सारणी PDF निर्यात करें|मासिक समय-सारणी आरंभ तिथि के महीने का उपयोग करती है।',
+'zh-Hans': '月度排班|所有班次详情见后续页面。|班次详情|导出月度排班 PDF|月度排班使用起始日期所在的月份。',
+'zh-Hant': '月度排班|所有班次詳情見後續頁面。|班次詳情|匯出月度排班 PDF|月度排班使用開始日期所在的月份。',
+'ja': '月間シフト表|すべてのシフトの詳細は次のページに続きます。|シフトの詳細|月間シフト表をPDFで書き出す|月間シフト表には開始日の月を使用します。',
+'ko': '월간 근무표|모든 근무의 자세한 내용은 다음 페이지에 있습니다.|근무 상세|월간 근무표 PDF 내보내기|월간 근무표는 시작 날짜의 달을 사용합니다.',
+'tr': 'Aylık vardiya planı|Tüm vardiya ayrıntıları sonraki sayfalardadır.|Vardiya ayrıntıları|Aylık planı PDF olarak dışa aktar|Aylık plan başlangıç tarihinin ayını kullanır.',
+'id': 'Jadwal bulanan|Rincian semua sif ada di halaman berikutnya.|Rincian sif|Ekspor jadwal bulanan PDF|Jadwal bulanan memakai bulan dari tanggal awal.'
+}
+keys.extend(schedule_pdf_keys)
+for lang in translations:
+    values = schedule_pdf_translations[lang].split('|')
+    assert len(values) == len(schedule_pdf_keys), (lang, len(values))
+    translations[lang] += '|' + schedule_pdf_translations[lang]

@@ -14,8 +14,12 @@ public struct PayRules: Codable, Equatable, Sendable {
     public var nightStart: Int = 22
     public var nightEnd: Int = 6
     public var weekStartsOn: Int = 2 // Calendar weekday: Sunday = 1
+    /// Applied only when a time-clock session becomes a shift. 0 keeps the exact clocked times.
+    public var roundingMinutes: Int = 0
+    public var taxPercent: Decimal = 0
+    public static let roundingChoices = [0, 1, 5, 6, 10, 15, 30]
     public init() {}
-    private enum CodingKeys: String, CodingKey { case hourlyRate, dailyThreshold, weeklyThreshold, monthlyThreshold, overtimeMultiplier, doubleTimeThreshold, doubleTimeMultiplier, weekendPremium, weekendDays, nightPremium, nightStart, nightEnd, weekStartsOn }
+    private enum CodingKeys: String, CodingKey { case hourlyRate, dailyThreshold, weeklyThreshold, monthlyThreshold, overtimeMultiplier, doubleTimeThreshold, doubleTimeMultiplier, weekendPremium, weekendDays, nightPremium, nightStart, nightEnd, weekStartsOn, roundingMinutes, taxPercent }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         hourlyRate = try values.decode(Decimal.self, forKey: .hourlyRate)
@@ -31,9 +35,11 @@ public struct PayRules: Codable, Equatable, Sendable {
         nightStart = try values.decode(Int.self, forKey: .nightStart)
         nightEnd = try values.decode(Int.self, forKey: .nightEnd)
         weekStartsOn = try values.decode(Int.self, forKey: .weekStartsOn)
+        roundingMinutes = try values.decodeIfPresent(Int.self, forKey: .roundingMinutes) ?? 0
+        taxPercent = try values.decodeIfPresent(Decimal.self, forKey: .taxPercent) ?? 0
     }
     public var isValid: Bool {
-        weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && (monthlyThreshold.map { $0.isFinite && $0 > 0 && $0 <= 744 } ?? true) && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && (doubleTimeThreshold.map { $0.isFinite && $0 > dailyThreshold && $0 <= 168 && doubleTimeMultiplier >= overtimeMultiplier } ?? true) && doubleTimeMultiplier >= 1 && doubleTimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn)
+        Self.roundingChoices.contains(roundingMinutes) && taxPercent >= 0 && taxPercent < 100 && weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && (monthlyThreshold.map { $0.isFinite && $0 > 0 && $0 <= 744 } ?? true) && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && (doubleTimeThreshold.map { $0.isFinite && $0 > dailyThreshold && $0 <= 168 && doubleTimeMultiplier >= overtimeMultiplier } ?? true) && doubleTimeMultiplier >= 1 && doubleTimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn)
     }
 }
 public enum JobColor: String, CaseIterable, Codable, Sendable { case teal, blue, orange, purple, pink, green, gray }
@@ -162,11 +168,35 @@ public struct Shift: Identifiable, Codable, Equatable, Sendable {
     public var unpaidBreakMinutes: Int
     public var note: String
     public var reminderMinutes: Int?
-    public init(jobID: UUID, start: Date, end: Date, unpaidBreakMinutes: Int = 0, note: String = "", reminderMinutes: Int? = nil) {
-        self.jobID = jobID; self.start = start; self.end = end; self.unpaidBreakMinutes = unpaidBreakMinutes; self.note = note; self.reminderMinutes = reminderMinutes
+    /// Tips, bonuses or deductions in the job currency, added to that shift's gross estimate.
+    public var adjustment: Decimal = 0
+    public init(jobID: UUID, start: Date, end: Date, unpaidBreakMinutes: Int = 0, note: String = "", reminderMinutes: Int? = nil, adjustment: Decimal = 0) {
+        self.jobID = jobID; self.start = start; self.end = end; self.unpaidBreakMinutes = unpaidBreakMinutes; self.note = note; self.reminderMinutes = reminderMinutes; self.adjustment = adjustment
+    }
+    private enum CodingKeys: String, CodingKey { case id, jobID, start, end, unpaidBreakMinutes, note, reminderMinutes, adjustment }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        jobID = try values.decode(UUID.self, forKey: .jobID)
+        start = try values.decode(Date.self, forKey: .start)
+        end = try values.decode(Date.self, forKey: .end)
+        unpaidBreakMinutes = try values.decode(Int.self, forKey: .unpaidBreakMinutes)
+        note = try values.decode(String.self, forKey: .note)
+        reminderMinutes = try values.decodeIfPresent(Int.self, forKey: .reminderMinutes)
+        adjustment = try values.decodeIfPresent(Decimal.self, forKey: .adjustment) ?? 0
     }
     public var paidHours: Double { max(0, end.timeIntervalSince(start) / 3600 - Double(unpaidBreakMinutes) / 60) }
-    public var isValid: Bool { start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 && note.count <= 2000 && end > start && end.timeIntervalSince(start) <= 7 * 86400 && unpaidBreakMinutes >= 0 && Double(unpaidBreakMinutes) * 60 < end.timeIntervalSince(start) && (reminderMinutes == nil || (0...10080).contains(reminderMinutes!)) }
+    public var isValid: Bool { start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 && note.count <= 2000 && end > start && end.timeIntervalSince(start) <= 7 * 86400 && unpaidBreakMinutes >= 0 && Double(unpaidBreakMinutes) * 60 < end.timeIntervalSince(start) && (reminderMinutes == nil || (0...10080).contains(reminderMinutes!)) && adjustment >= -1_000_000 && adjustment <= 1_000_000 }
+}
+public enum TimeRounding {
+    /// Rounds to the nearest multiple of `minutes` past the local hour, so half-hour time zones round on their own clock.
+    public static func round(_ date: Date, minutes: Int, timeZone: TimeZone) -> Date {
+        guard minutes > 0, 60 % minutes == 0 else { return date }
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = timeZone
+        guard let hour = calendar.dateInterval(of: .hour, for: date) else { return date }
+        let step = Double(minutes) * 60
+        return hour.start.addingTimeInterval((date.timeIntervalSince(hour.start) / step).rounded() * step)
+    }
 }
 public struct ShiftTemplate: Identifiable, Codable, Equatable, Sendable {
     public var id = UUID()
@@ -190,7 +220,21 @@ public struct ShiftTemplate: Identifiable, Codable, Equatable, Sendable {
 public struct ClockSession: Codable, Equatable, Sendable {
     public var jobID: UUID
     public var startedAt: Date
+    public var breakStartedAt: Date?
+    public var breakSeconds: Double = 0
     public init(jobID: UUID, startedAt: Date) { self.jobID = jobID; self.startedAt = startedAt }
+    private enum CodingKeys: String, CodingKey { case jobID, startedAt, breakStartedAt, breakSeconds }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        jobID = try values.decode(UUID.self, forKey: .jobID)
+        startedAt = try values.decode(Date.self, forKey: .startedAt)
+        breakStartedAt = try values.decodeIfPresent(Date.self, forKey: .breakStartedAt)
+        breakSeconds = try values.decodeIfPresent(Double.self, forKey: .breakSeconds) ?? 0
+    }
+    public func totalBreak(at date: Date) -> Double { breakSeconds + (breakStartedAt.map { max(0, date.timeIntervalSince($0)) } ?? 0) }
+    var isValid: Bool {
+        startedAt.timeIntervalSince1970 >= -2208988800 && startedAt.timeIntervalSince1970 <= 7258118400 && breakSeconds.isFinite && breakSeconds >= 0 && breakSeconds <= 7 * 86400 && (breakStartedAt.map { $0 >= startedAt && $0.timeIntervalSince1970 <= 7258118400 } ?? true)
+    }
 }
 public enum DataError: Error, LocalizedError {
     case invalid, unsupportedVersion, overlapping
@@ -225,9 +269,28 @@ public struct Archive: Codable, Equatable, Sendable {
         clock = ClockSession(jobID: jobID, startedAt: date)
         do { _ = try validated() } catch { clock = nil; throw error }
     }
+    public mutating func startClockBreak(at date: Date) throws {
+        guard var session = clock, session.breakStartedAt == nil, date >= session.startedAt else { throw DataError.invalid }
+        session.breakStartedAt = date
+        clock = session
+    }
+    public mutating func endClockBreak(at date: Date) throws {
+        guard var session = clock, let began = session.breakStartedAt, date >= began else { throw DataError.invalid }
+        session.breakSeconds += date.timeIntervalSince(began)
+        session.breakStartedAt = nil
+        clock = session
+    }
+    /// Break time recorded on the clock becomes the shift's unpaid break. Job rounding moves only the start and end.
     @discardableResult public mutating func clockOut(at date: Date) throws -> Shift {
-        guard let clock else { throw DataError.invalid }
-        let shift = Shift(jobID: clock.jobID, start: clock.startedAt, end: date)
+        guard let clock, let job = jobs.first(where: { $0.id == clock.jobID }) else { throw DataError.invalid }
+        var start = clock.startedAt, end = date
+        if let zone = TimeZone(identifier: job.timeZone), job.rules.roundingMinutes > 0 {
+            let roundedStart = TimeRounding.round(start, minutes: job.rules.roundingMinutes, timeZone: zone)
+            let roundedEnd = TimeRounding.round(end, minutes: job.rules.roundingMinutes, timeZone: zone)
+            if roundedEnd > roundedStart { start = roundedStart; end = roundedEnd }
+        }
+        let breakMinutes = Int((clock.totalBreak(at: date) / 60).rounded())
+        let shift = Shift(jobID: clock.jobID, start: start, end: end, unpaidBreakMinutes: breakMinutes)
         guard shift.isValid else { throw DataError.invalid }
         var candidate = self
         candidate.clock = nil
@@ -235,6 +298,24 @@ public struct Archive: Codable, Equatable, Sendable {
         _ = try candidate.validated()
         self = candidate
         return shift
+    }
+    /// New shifts moved by whole days in each job's time zone, keeping local wall time. Tips and adjustments are not copied.
+    public func copies(of source: [Shift], movedByDays days: Int) -> [Shift] {
+        source.compactMap { shift in
+            guard let zone = jobs.first(where: { $0.id == shift.jobID }).flatMap({ TimeZone(identifier: $0.timeZone) }) else { return nil }
+            var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
+            guard let start = calendar.date(byAdding: .day, value: days, to: shift.start), let end = calendar.date(byAdding: .day, value: days, to: shift.end) else { return nil }
+            return Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes)
+        }
+    }
+    /// Matches job names and notes, ignoring case and diacritics. Newest shifts first.
+    public func search(_ query: String) -> [Shift] {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return [] }
+        let names = Dictionary(uniqueKeysWithValues: jobs.map { ($0.id, $0.name) })
+        return shifts.filter { shift in
+            shift.note.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil || (names[shift.jobID]?.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil)
+        }.sorted { $0.start > $1.start }
     }
     public func leaveUsed(jobID: UUID, year: Int) -> Double {
         leave.filter { $0.jobID == jobID && $0.start.year == year && $0.kind == .vacation }.reduce(0) { $0 + $1.days }
@@ -247,7 +328,7 @@ public struct Archive: Codable, Equatable, Sendable {
               shifts.allSatisfy({ shift in shift.isValid && jobs.contains(where: { job in job.id == shift.jobID }) }),
               leave.allSatisfy({ entry in entry.isValid && jobs.contains(where: { $0.id == entry.jobID }) }),
               templates.allSatisfy({ template in template.isValid && jobs.contains(where: { $0.id == template.example.jobID }) }),
-              clock.map({ session in jobs.contains(where: { $0.id == session.jobID }) && session.startedAt.timeIntervalSince1970 >= -2208988800 && session.startedAt.timeIntervalSince1970 <= 7258118400 }) ?? true else { throw DataError.invalid }
+              clock.map({ session in jobs.contains(where: { $0.id == session.jobID }) && session.isValid }) ?? true else { throw DataError.invalid }
         for job in jobs {
             let sorted = shifts.filter { $0.jobID == job.id }.sorted { $0.start < $1.start }
             for (a,b) in zip(sorted, sorted.dropFirst()) where a.end > b.start { throw DataError.overlapping }

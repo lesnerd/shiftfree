@@ -26,7 +26,9 @@ No project generator needs installing. If files/targets change, run `python3 scr
 
 - Local month, week, and year calendar with shift dots, selected-day or selected-week agenda, add/edit/delete, notes, overnight shifts, unpaid breaks and overlap validation. The year view opens the chosen month. Week columns follow the device calendar’s first weekday.
 - Save named shift templates, apply them to the selected date with a review step, and duplicate a shift to the next day. Templates are included in JSON backups and retain local wall time across daylight-saving changes.
-- Persistent one-at-a-time time clock on the schedule: clock in for a job, see elapsed time, clock out to create a shift, or discard the timer. Conflicting shifts are rejected without losing the running timer.
+- Persistent one-at-a-time time clock on the schedule: clock in for a job, see elapsed time, start and end breaks, clock out to create a shift, or discard the timer. Break time becomes the shift’s unpaid break. An optional per-job rule rounds clocked start and end times to 1–30 minutes. Conflicting shifts are rejected without losing the running timer.
+- Search shifts by job name or note. Copy the selected week’s shifts to the next week, or delete them after confirmation.
+- Optional positive or negative tip/adjustment per shift, included in estimated pay, reports and CSV. An optional flat tax percentage per job shows an after-tax planning estimate; it is not tax advice.
 - Multiple jobs with separate currencies, time zones, rates, daily/weekly thresholds, optional monthly overtime, week start, overtime multiplier, optional daily double-time tier, weekend/night premiums and night-hour boundaries. Monthly overtime counts regular hours in the job’s calendar month and does not stack with daily or weekly overtime.
 - Seven selectable colors per job, visible in the job list, shift rows and calendar dots. Older backups default to teal.
 - Custom work/off rotation preview for up to 366 days, using local calendar arithmetic across daylight-saving changes. Rotations add independent editable shifts in one validated transaction.

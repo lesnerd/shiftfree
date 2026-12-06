@@ -68,7 +68,18 @@ import UniformTypeIdentifiers
         do { try value.clockOut(at: Date()); return commit(value) }
         catch { self.error = error.localizedDescription; return false }
     }
+    func startClockBreak() -> Bool {
+        var value = archive
+        do { try value.startClockBreak(at: Date()); return commit(value) }
+        catch { self.error = error.localizedDescription; return false }
+    }
+    func endClockBreak() -> Bool {
+        var value = archive
+        do { try value.endClockBreak(at: Date()); return commit(value) }
+        catch { self.error = error.localizedDescription; return false }
+    }
     func discardClock() { var value = archive; value.clock = nil; commit(value) }
+    func delete(shifts ids: Set<UUID>) { var value = archive; value.shifts.removeAll { ids.contains($0.id) }; commit(value) }
     func delete(_ entry: LeaveEntry) { var value = archive; value.leave.removeAll { $0.id == entry.id }; commit(value) }
     func delete(_ shift: Shift) { var value = archive; value.shifts.removeAll { $0.id == shift.id }; commit(value) }
     func publishWidget() {

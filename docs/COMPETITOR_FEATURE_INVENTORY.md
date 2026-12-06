@@ -24,7 +24,7 @@ Sources: publisher [feature page][S1], [iOS App Store description][S2], and [hel
 | Hours, pay, overtime, and shift differential calculations | Unclear | Partial | Gross pay, daily/weekly overtime, weekend/night premiums; no arbitrary shift-type differential | [S1], [S2] |
 | Counts by shift type, including vacation, sickness, and training | Unclear | Partial | Leave categories and totals; no arbitrary shift-type counts | [S2] |
 | Reports by week, month, year, or custom range | Unclear | Yes | Quick week/month/year ranges plus custom dates; reports show per-job totals | [S1] |
-| Copy or delete multiple calendar entries together | Unclear | Partial | Duplicate one shift to the next day; no bulk selection | [S3] |
+| Copy or delete multiple calendar entries together | Unclear | Partial | Duplicate one shift to the next day; copy the selected week to the next week or delete all of its shifts. No arbitrary multi-selection | [S3] |
 | Several home/lock-screen widgets and day, two-week, four-week, agenda views | Unclear | Partial | Small/medium next-shift widget only | [S1], [S2] |
 | Apple Watch app and countdown complications | Unclear | No | No Watch target | [S2] |
 | Optional cloud sync and device restore | Unclear | Partial | Manual file backup/restore; no automatic sync | [S2], [S3] |
@@ -76,22 +76,22 @@ Sources: publisher-maintained [iOS App Store listing][H1] and its version histor
 | Feature advertised for iOS | Tier | ShiftFree | Difference or implementation note | Source |
 | --- | --- | --- | --- | --- |
 | Manual clock-in/out timer | Unclear | Yes | One active job at a time | [H1] |
-| Pause, resume, and automatic or manual breaks while timed | Unclear | Partial | Enter unpaid break minutes after saving; no live pause/break timer | [H1] |
+| Pause, resume, and automatic or manual breaks while timed | Unclear | Partial | Start and end breaks on the running time clock; break time becomes unpaid break minutes on clock out. No automatic breaks | [H1] |
 | Backdate or future-date timer start, stop, break, and pause | Unclear | Partial | Manually edit shift times; active clock starts at current time | [H1] |
 | One or several jobs clocked in simultaneously | Unclear | Partial | One active clock total | [H1] |
 | Quick manual time entry and editing | Unclear | Yes | Native shift editor | [H1] |
 | Unlimited-length comments with optional inclusion in exports | Unclear | Partial | Shift notes capped at 2,000 characters; ICS and CSV include notes | [H1] |
 | Tags and filtered/custom views | Unclear | No | No tags or filters | [H1] |
-| Tips, mileage, and positive/negative pay or time adjustments | Unclear | No | Gross hourly estimates only | [H1] |
-| Per-job hourly pay and estimated tax percentage | Unclear | Partial | Per-job hourly pay; no tax estimate | [H1] |
+| Tips, mileage, and positive/negative pay or time adjustments | Unclear | Partial | One positive or negative money adjustment per shift (tips, bonuses, deductions), shown in reports and CSV. No mileage or time adjustments | [H1] |
+| Per-job hourly pay and estimated tax percentage | Unclear | Yes | Per-job hourly pay and a flat estimated tax percentage, shown as an after-tax estimate in reports and PDF | [H1] |
 | Daily and weekly overtime calculations | Unclear | Yes | Also supports optional daily double-time tier | [H1] |
 | Day/week/month and pay-period reports | Unclear | Partial | Any custom date range, but no saved pay-period grouping | [H1] |
-| Search entries and pay periods, including filters by tag and year | Unclear | No | Date-range report filtering exists, but no entry search, tags, or year filter | [H1] |
+| Search entries and pay periods, including filters by tag and year | Unclear | Partial | Search shifts by job name or note; date-range report filtering. No tags or year filter | [H1] |
 | Target-hours reminder | Unclear | No | No worked-hours threshold alert | [H1] |
 | Scheduled-workday clock-in reminders | Unclear | Partial | Shift-start notifications, not clock-in prompts | [H1] |
 | Location arrival/departure reminders and automatic geofenced tracking | Unclear | No | No location permission or automation | [H1] |
-| Automatic time rounding, including six-minute increments | Unclear | No | Actual elapsed time retained | [H1] |
-| Copy an existing job or time entry | Unclear | No | Rotation can create new shifts, but no copy action | [H1] |
+| Automatic time rounding, including six-minute increments | Unclear | Yes | Per-job rounding of time-clock start and end to 1, 5, 6, 10, 15, or 30 minutes; manual entries are not rounded | [H1] |
+| Copy an existing job or time entry | Unclear | Partial | Duplicate a shift to the next day or copy a whole week; no job copy | [H1] |
 | Inline edit of entry times/duration with end-time calculation | Unclear | Partial | Shift editor changes start/end, but has no duration field or inline list edit | [H1] |
 | Apple Watch timers, tags, and dictated comments | Unclear | No | No Watch app | [H1] |
 | Home widget for time/pay at a glance | Unclear | Partial | Next-shift widget; no live time/pay widget | [H1] |
@@ -108,10 +108,10 @@ Sources: publisher-maintained [iOS App Store listing][H1] and its version histor
 
 These are the largest distinct capabilities in the inventory that ShiftFree does not yet provide. They are grouped for planning, not promised for release.
 
-1. **Calendar depth:** calendar icons, bulk edit/copy, public holidays, personal event overlay, and direct EventKit sync. Week and year navigation and a printable month grid are available.
+1. **Calendar depth:** calendar icons, arbitrary bulk edit, public holidays, personal event overlay, and direct EventKit sync. Week and year navigation, a printable month grid, and week copy/delete are available.
 2. **Sharing and sync:** automatic multi-device backup/sync, live family calendars, and conflict handling.
-3. **Time and pay:** timer breaks/pauses, concurrent clocks, tips/mileage/adjustments, rounding, paid breaks, TOIL, leave pay, and effective-dated rates. Optional monthly overtime is available.
-4. **Discovery and output:** named-shift search, common days off across two calendars, tagged filters, detailed pay-period reports, XLSX export, and image sharing. A one-year next-shift, day-off, and free-weekend lookup is available.
+3. **Time and pay:** concurrent clocks, mileage and time adjustments, paid breaks, TOIL, leave pay, and effective-dated rates. Optional monthly overtime, time-clock breaks, time-clock rounding, per-shift money adjustments, and a flat tax estimate are available.
+4. **Discovery and output:** common days off across two calendars, tagged filters, detailed pay-period reports, XLSX export, and image sharing. A one-year next-shift, day-off, and free-weekend lookup and shift search by job or note are available.
 5. **Device features:** Apple Watch, Live Activities, location reminders, stronger shift alarms, and optional app lock.
 6. **Employer workflows:** open-shift requests, approvals, availability and submitted timesheets are separate multi-user systems, not simply local calendar additions.
 

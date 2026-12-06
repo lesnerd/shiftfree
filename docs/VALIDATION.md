@@ -3,8 +3,8 @@
 ## Local checks
 
 - Xcode 27.2 simulator build: passed for the app and widget.
-- `swift test --disable-sandbox`: 36 core tests passed. These cover pay calculations, including optional monthly overtime, daylight saving changes, rotations, leave, payday planning, free-day lookup, backups, OCR parsing, export safety, ad caps, and the persistent time clock.
-- Full `xcodebuild test` on iPhone 18 Pro Max / iOS 27.2: 25 core tests and 2 UI smoke tests passed before the monthly-overtime, calendar, and free-day work. The UI tests create a job, leave entry and shift, open a report, and check Arabic navigation. They suppress network ads and use isolated storage. Re-run that simulator suite before release.
+- `swift test --disable-sandbox`: 45 core tests passed. These cover pay calculations, including optional monthly overtime, per-shift adjustments, daylight saving changes, rotations, leave, payday planning, free-day lookup, shift search, week copy, backups and migration of older backups, OCR parsing, export safety, ad caps, and the persistent time clock with breaks and rounding.
+- Full `xcodebuild test` on iPhone 18 Pro Max / iOS 27.2 (6 December 2026): 46 iOS unit tests and 2 UI smoke tests passed. The localization catalog has 210 keys across 17 languages. The UI tests create a job, leave entry and shift, open a report, and check Arabic navigation. They suppress network ads and use isolated storage. Re-run that simulator suite before release.
 - The time-clock tests check persistence through backup decoding, shift creation on clock out, and retention of a timer when the proposed shift overlaps another shift.
 - `scripts/localize.py` generates 189 catalog entries across 17 languages. Draft translations require native-speaker review. New help and confirmation text retains an English fallback.
 

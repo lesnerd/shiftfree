@@ -124,6 +124,11 @@ final class CoreTests: XCTestCase {
         archive.jobs = []
         XCTAssertThrowsError(try archive.validated())
     }
+    func testJobColorSurvivesBackup() throws {
+        var job = job(); job.color = .purple
+        var archive = Archive(); archive.jobs = [job]
+        XCTAssertEqual(try Archive.decode(archive.encoded()).jobs[0].color, .purple)
+    }
     func testArchiveRoundTripAndValidation() throws {
         let j = job(); var a = Archive(); a.jobs = [j]; a.shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z")]
         XCTAssertEqual(try Archive.decode(a.encoded()), a)
@@ -137,11 +142,13 @@ final class CoreTests: XCTestCase {
         var jobs = try XCTUnwrap(object["jobs"] as? [[String: Any]])
         jobs[0].removeValue(forKey: "annualLeaveDays")
         jobs[0].removeValue(forKey: "payday")
+        jobs[0].removeValue(forKey: "color")
         object["jobs"] = jobs
         let decoded = try Archive.decode(JSONSerialization.data(withJSONObject: object))
         XCTAssertTrue(decoded.leave.isEmpty)
         XCTAssertEqual(decoded.jobs[0].annualLeaveDays, 0)
         XCTAssertNil(decoded.jobs[0].payday)
+        XCTAssertEqual(decoded.jobs[0].color, .teal)
         XCTAssertNil(decoded.clock)
     }
     func testTimeClockPersistsAndCreatesShift() throws {

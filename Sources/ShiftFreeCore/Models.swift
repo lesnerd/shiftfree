@@ -34,24 +34,27 @@ public struct PayRules: Codable, Equatable, Sendable {
         weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && (doubleTimeThreshold.map { $0.isFinite && $0 > dailyThreshold && $0 <= 168 && doubleTimeMultiplier >= overtimeMultiplier } ?? true) && doubleTimeMultiplier >= 1 && doubleTimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn)
     }
 }
+public enum JobColor: String, CaseIterable, Codable, Sendable { case teal, blue, orange, purple, pink, green, gray }
 public struct Job: Identifiable, Codable, Equatable, Sendable {
     public var id = UUID()
     public var name: String
     public var currency: String
     public var timeZone: String
+    public var color: JobColor = .teal
     public var rules = PayRules()
     public var annualLeaveDays: Double = 0
     public var payday: PaydaySchedule?
     public init(name: String, currency: String = "USD", timeZone: String = TimeZone.current.identifier) {
         self.name = name; self.currency = currency; self.timeZone = timeZone
     }
-    private enum CodingKeys: String, CodingKey { case id, name, currency, timeZone, rules, annualLeaveDays, payday }
+    private enum CodingKeys: String, CodingKey { case id, name, currency, timeZone, color, rules, annualLeaveDays, payday }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = try values.decode(UUID.self, forKey: .id)
         name = try values.decode(String.self, forKey: .name)
         currency = try values.decode(String.self, forKey: .currency)
         timeZone = try values.decode(String.self, forKey: .timeZone)
+        color = try values.decodeIfPresent(JobColor.self, forKey: .color) ?? .teal
         rules = try values.decode(PayRules.self, forKey: .rules)
         annualLeaveDays = try values.decodeIfPresent(Double.self, forKey: .annualLeaveDays) ?? 0
         payday = try values.decodeIfPresent(PaydaySchedule.self, forKey: .payday)

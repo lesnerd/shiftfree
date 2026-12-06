@@ -212,3 +212,28 @@ for lang in translations:
     values = schedule_pdf_translations[lang].split('|')
     assert len(values) == len(schedule_pdf_keys), (lang, len(values))
     translations[lang] += '|' + schedule_pdf_translations[lang]
+
+color_keys = ['Color', 'Teal', 'Blue', 'Orange', 'Purple', 'Pink', 'Green', 'Gray']
+color_translations = {
+'es': 'Color|Verde azulado|Azul|Naranja|Morado|Rosa|Verde|Gris',
+'fr': 'Couleur|Turquoise|Bleu|Orange|Violet|Rose|Vert|Gris',
+'de': 'Farbe|Türkis|Blau|Orange|Lila|Rosa|Grün|Grau',
+'it': 'Colore|Verde acqua|Blu|Arancione|Viola|Rosa|Verde|Grigio',
+'pt-BR': 'Cor|Verde-azulado|Azul|Laranja|Roxo|Rosa|Verde|Cinza',
+'ru': 'Цвет|Бирюзовый|Синий|Оранжевый|Фиолетовый|Розовый|Зелёный|Серый',
+'uk': 'Колір|Бірюзовий|Синій|Помаранчевий|Фіолетовий|Рожевий|Зелений|Сірий',
+'ar': 'اللون|فيروزي|أزرق|برتقالي|بنفسجي|وردي|أخضر|رمادي',
+'he': 'צבע|טורקיז|כחול|כתום|סגול|ורוד|ירוק|אפור',
+'hi': 'रंग|फ़िरोज़ी|नीला|नारंगी|बैंगनी|गुलाबी|हरा|स्लेटी',
+'zh-Hans': '颜色|青色|蓝色|橙色|紫色|粉色|绿色|灰色',
+'zh-Hant': '顏色|青色|藍色|橙色|紫色|粉紅色|綠色|灰色',
+'ja': '色|青緑|青|オレンジ|紫|ピンク|緑|グレー',
+'ko': '색상|청록색|파란색|주황색|보라색|분홍색|초록색|회색',
+'tr': 'Renk|Turkuaz|Mavi|Turuncu|Mor|Pembe|Yeşil|Gri',
+'id': 'Warna|Hijau kebiruan|Biru|Oranye|Ungu|Merah muda|Hijau|Abu-abu'
+}
+keys.extend(color_keys)
+for lang in translations:
+    values = color_translations[lang].split('|')
+    assert len(values) == len(color_keys), (lang, len(values))
+    translations[lang] += '|' + color_translations[lang]

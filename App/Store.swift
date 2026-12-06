@@ -76,7 +76,7 @@ import UniformTypeIdentifiers
         // Minimized widget snapshot: never share rates, notes or salary data with the extension.
         var snapshot = archive
         snapshot.jobs = archive.jobs.map { Job(name: $0.name, currency: $0.currency, timeZone: $0.timeZone) }
-        for index in snapshot.jobs.indices { snapshot.jobs[index].id = archive.jobs[index].id }
+        for index in snapshot.jobs.indices { snapshot.jobs[index].id = archive.jobs[index].id; snapshot.jobs[index].color = archive.jobs[index].color }
         snapshot.shifts = archive.shifts.filter { $0.end > Date() }.map { Shift(jobID: $0.jobID, start: $0.start, end: $0.end) }
         snapshot.leave = []
         snapshot.templates = []

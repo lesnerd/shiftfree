@@ -17,7 +17,7 @@ Sources: publisher [feature page][S1], [iOS App Store description][S2], and [hel
 | Plan rotations up to two years per entry | Unclear | Partial | Current UI caps one generated rotation at 366 days | [S2], [S3] |
 | Multiple shifts on one day, including split/on-call and second-job work | Unclear | Partial | Multiple nonoverlapping shifts work; no on-call type | [S2] |
 | Multiple jobs and separate event calendars | Unclear | Partial | Multiple jobs; no separate personal-event calendars | [S2] |
-| Custom colors, emoji, and icons per shift type | Unclear | No | Calendar uses fixed styling and markers | [S2] |
+| Custom colors, emoji, and icons per shift type | Unclear | Partial | Seven colors per job; no per-shift icons or emoji | [S2] |
 | Dark mode | Unclear | Yes | Uses iOS appearance; no in-app theme selector | [S2] |
 | Share a schedule with family, friends, or coworkers and keep them updated | Unclear | Partial | Share a static calendar file; no live subscription/sharing | [S1], [S2] |
 | Schedule-aware wake-up alarms assigned to shift types | Unclear | Partial | Per-shift local notifications; no alarm-clock integration | [S1], [S2] |
@@ -96,7 +96,7 @@ Sources: publisher-maintained [iOS App Store listing][H1] and its version histor
 | Apple Watch timers, tags, and dictated comments | Unclear | No | No Watch app | [H1] |
 | Home widget for time/pay at a glance | Unclear | Partial | Next-shift widget; no live time/pay widget | [H1] |
 | Live Activities with per-job or single-activity preference | Unclear | No | No Live Activity | [H1] |
-| Entries calendar and colored jobs | Unclear | Partial | Shift calendar; no job colors | [H1] |
+| Entries calendar and colored jobs | Unclear | Yes | Shift calendar shows selected colors for each job | [H1] |
 | Alternative dark/tinted app icons and tinted widgets | Mixed | Partial | Uses one app icon; widget follows system appearance | [H1] |
 | CSV, formatted-text, and spreadsheet export | Mixed | Partial | CSV and PDF; no formatted-text or XLSX export | [H1] |
 | Passcode, Touch ID, or Face ID app lock | Unclear | No | Device-level protection and protected local files; no in-app lock | [H1] |

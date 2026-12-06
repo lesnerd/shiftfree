@@ -24,12 +24,14 @@ struct CalendarGrid: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 6) {
                 ForEach(0..<7, id: \.self) { index in Text(calendar.veryShortStandaloneWeekdaySymbols[(calendar.firstWeekday - 1 + index) % 7]).font(.caption).foregroundStyle(.secondary) }
                 ForEach(days, id: \.self) { date in
-                    let count = shifts.filter { calendar.isDate($0.start, inSameDayAs: date) || ($0.start < date && $0.end > date) }.count
+                    let dayShifts = shifts.filter { calendar.isDate($0.start, inSameDayAs: date) || ($0.start < date && $0.end > date) }
+                    let count = dayShifts.count
+                    let colors = dayShifts.prefix(3).map { shift in jobs.first(where: { $0.id == shift.jobID })?.color ?? .teal }
                     let localDay = LocalDay(date, calendar: calendar)
                     let onLeave = leave.contains { $0.start <= localDay && localDay <= $0.end }
                     let payday = jobs.contains { $0.payday?.next(onOrAfter: localDay) == localDay }
                     Button { selected = date } label: {
-                        CalendarDayCell(day: calendar.component(.day, from: date), hasShift: count > 0, hasLeave: onLeave, isPayday: payday, isSelected: calendar.isDate(date, inSameDayAs: selected), isInMonth: calendar.isDate(date, equalTo: month, toGranularity: .month))
+                        CalendarDayCell(day: calendar.component(.day, from: date), shiftColors: colors, hasLeave: onLeave, isPayday: payday, isSelected: calendar.isDate(date, inSameDayAs: selected), isInMonth: calendar.isDate(date, equalTo: month, toGranularity: .month))
                     }.buttonStyle(.plain).accessibilityLabel(date.formatted(date: .complete, time: .omitted)).accessibilityValue(accessibilityValue(count: count, onLeave: onLeave, payday: payday))
                 }
             }
@@ -53,7 +55,7 @@ struct CalendarGrid: View {
 }
 private struct CalendarDayCell: View {
     let day: Int
-    let hasShift: Bool
+    let shiftColors: [JobColor]
     let hasLeave: Bool
     let isPayday: Bool
     let isSelected: Bool
@@ -62,7 +64,9 @@ private struct CalendarDayCell: View {
         VStack(spacing: 3) {
             Text(day, format: .number).font(.body.monospacedDigit())
             HStack(spacing: 2) {
-                Circle().fill(hasShift ? Color.teal : Color.clear).frame(width: 5, height: 5)
+                ForEach(Array(shiftColors.enumerated()), id: \.offset) { pair in
+                    Circle().fill(pair.element.tint).frame(width: 5, height: 5)
+                }
                 Circle().fill(hasLeave ? Color.orange : Color.clear).frame(width: 5, height: 5)
                 Circle().fill(isPayday ? Color.purple : Color.clear).frame(width: 5, height: 5)
             }

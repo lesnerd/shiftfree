@@ -28,6 +28,7 @@ No project generator needs installing. If files/targets change, run `python3 scr
 - Save named shift templates, apply them to the selected date with a review step, and duplicate a shift to the next day. Templates are included in JSON backups and retain local wall time across daylight-saving changes.
 - Persistent one-at-a-time time clock on the schedule: clock in for a job, see elapsed time, clock out to create a shift, or discard the timer. Conflicting shifts are rejected without losing the running timer.
 - Multiple jobs with separate currencies, time zones, rates, daily/weekly thresholds, week start, overtime multiplier, optional daily double-time tier, weekend/night premiums and night-hour boundaries.
+- Seven selectable colors per job, visible in the job list, shift rows and calendar dots. Older backups default to teal.
 - Custom work/off rotation preview for up to 366 days, using local calendar arithmetic across daylight-saving changes. Rotations add independent editable shifts in one validated transaction.
 - Photos picker + Apple Vision OCR entirely on-device. Editable text, conservative ISO date/24-hour parser, row-by-row review, editable dates, and explicit selection. Nothing is imported automatically.
 - Permission-based local reminders, refreshed on launch, activation and edits. Up to 60 future reminders; notifications are not guaranteed alarm-clock delivery.

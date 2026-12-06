@@ -1,4 +1,17 @@
 import SwiftUI
+extension JobColor {
+    var tint: Color {
+        switch self {
+        case .teal: return .teal
+        case .blue: return .blue
+        case .orange: return .orange
+        case .purple: return .purple
+        case .pink: return .pink
+        case .green: return .green
+        case .gray: return .gray
+        }
+    }
+}
 struct JobsView: View {
     @EnvironmentObject var store: Store
     @State private var editing: Job?
@@ -8,7 +21,10 @@ struct JobsView: View {
                 if store.archive.jobs.isEmpty { ContentUnavailableView("Add your first job", systemImage: "briefcase", description: Text("Keep each job’s currency and pay rules separate.")) }
                 ForEach(store.archive.jobs) { job in
                     Button { editing = job } label: {
-                        VStack(alignment: .leading) { Text(job.name).font(.headline); Text(job.rules.hourlyRate, format: .currency(code: job.currency)).foregroundStyle(.secondary) }
+                        HStack {
+                            Circle().fill(job.color.tint).frame(width: 12, height: 12)
+                            VStack(alignment: .leading) { Text(job.name).font(.headline); Text(job.rules.hourlyRate, format: .currency(code: job.currency)).foregroundStyle(.secondary) }
+                        }
                     }.foregroundStyle(.primary)
                 }
             }.navigationTitle("Jobs").toolbar { Button { editing = Job(name: "", currency: Locale.current.currency?.identifier ?? "USD") } label: { Label("Add job", systemImage: "plus") } }
@@ -27,6 +43,14 @@ struct JobEditor: View {
                     TextField("Name", text: $job.name)
                     Picker("Currency", selection: $job.currency) { ForEach(Locale.commonISOCurrencyCodes.sorted(), id: \.self) { Text($0).tag($0) } }
                     Picker("Time zone", selection: $job.timeZone) { ForEach(TimeZone.knownTimeZoneIdentifiers, id: \.self) { Text($0).tag($0) } }
+                    Picker("Color", selection: $job.color) {
+                        ForEach(JobColor.allCases, id: \.self) { color in
+                            HStack {
+                                Circle().fill(color.tint).frame(width: 12, height: 12)
+                                colorName(color)
+                            }.tag(color)
+                        }
+                    }
                     decimal("Hourly rate", value: $job.rules.hourlyRate)
                 }
                 Section("Overtime") {
@@ -81,6 +105,17 @@ struct JobEditor: View {
     }
     func decimal(_ title: LocalizedStringKey, value: Binding<Decimal>) -> some View { HStack { Text(title); Spacer(); TextField(title, value: value, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing) } }
     func number(_ title: LocalizedStringKey, value: Binding<Double>) -> some View { HStack { Text(title); Spacer(); TextField(title, value: value, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing) } }
+    @ViewBuilder func colorName(_ color: JobColor) -> some View {
+        switch color {
+        case .teal: Text("Teal")
+        case .blue: Text("Blue")
+        case .orange: Text("Orange")
+        case .purple: Text("Purple")
+        case .pink: Text("Pink")
+        case .green: Text("Green")
+        case .gray: Text("Gray")
+        }
+    }
 }
 struct RotationView: View {
     @EnvironmentObject var store: Store

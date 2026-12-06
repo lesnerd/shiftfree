@@ -28,7 +28,7 @@ struct ShiftRow: View {
     let shift: Shift
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            RoundedRectangle(cornerRadius: 3).fill(.teal).frame(width: 5)
+            RoundedRectangle(cornerRadius: 3).fill(store.archive.jobs.first(where: { $0.id == shift.jobID })?.color.tint ?? .teal).frame(width: 5)
             VStack(alignment: .leading, spacing: 5) {
                 Text(store.archive.jobs.first { $0.id == shift.jobID }?.name ?? "ShiftFree").font(.headline)
                 Text(shift.start.formatted(date: .abbreviated, time: .shortened))

@@ -37,7 +37,7 @@ No project generator needs installing. If files/targets change, run `python3 scr
 - RFC 5545-style `.ics` calendar file sharing with stable event UIDs, UTC dates, escaped values, and folded lines. Import the file into a compatible calendar; this is not live calendar synchronization.
 - Versioned, validated, atomic JSON persistence with file protection; previous local file retained; JSON backup/restore using Files/iCloud Drive and native sharing. Restore asks before replacing data. Corrupt source files are retained, can be exported raw, and are never silently overwritten by startup.
 - Text entries present across English, Spanish, French, German, Italian, Brazilian Portuguese, Russian, Ukrainian, Arabic, Hebrew, Hindi, Simplified/Traditional Chinese, Japanese, Korean, Turkish and Indonesian. Core leave/payday/double-time/time-clock labels are translated; new help text uses English fallback. SwiftUI RTL layout and locale-aware date/number/currency formatting. Translations are drafts awaiting linguistic review.
-- Consent-gated AdMob adaptive banner on Reports and capped interstitial after successful report sharing. Google test IDs only. No ads in widgets, notifications, editing, OCR or backups. No cross-app tracking request; non-personalized requests and publisher first-party ID disabled. See `docs/ADS_AND_PRIVACY.md`.
+- Consent-gated AdMob adaptive banner anchored above the Reports tab bar and capped interstitial after successful report sharing. Google test IDs only. No ads in widgets, notifications, editing, OCR or backups. No cross-app tracking request; non-personalized requests and publisher first-party ID disabled. See `docs/ADS_AND_PRIVACY.md`.
 
 ## Actual boundaries
 

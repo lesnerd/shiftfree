@@ -35,9 +35,12 @@ struct ReportsView: View {
                     Button("Export PDF") { export("ShiftFree-report.pdf", data: reportPDF()) }
                 }
                 Section { Text("Currencies stay separate. Report dates use device time; pay rules use job time.").font(.caption) }
-                if ads.ready { Section { AdPlacement(); Button("Report an ad") { ads.reportAd() }.font(.caption) } }
+                if ads.ready { Section { Button("Report an ad") { ads.reportAd() }.font(.caption) } }
             }.navigationTitle("Reports")
                 .sheet(item: $share, onDismiss: { if completedShare { completedShare = false; ads.completedReport() } }) { file in ShareSheet(url: file.url) { completedShare = true } }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if ads.ready { AdPlacement().padding(.horizontal, 8).background(.regularMaterial) }
+                }
         }
     }
     func export(_ name: String, data: Data) { do { share = SharedFile(url: try store.exported(name, data: data)) } catch { store.error = error.localizedDescription } }

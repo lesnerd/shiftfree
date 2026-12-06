@@ -45,9 +45,10 @@ struct ScheduleView: View {
     @EnvironmentObject var store: Store
     @State private var day = Date()
     @State private var editing: Shift?
-    @State private var adding = false
+    @State private var addingShift: Shift?
     @State private var roster = false
     @State private var rotations = false
+    @State private var managingTemplates = false
     @State private var all = false
     @State private var clockJobID: UUID?
     @State private var confirmDiscardClock = false
@@ -77,19 +78,41 @@ struct ScheduleView: View {
                 }
                 Section("Shifts") {
                     if shifts.isEmpty { ContentUnavailableView("No shifts yet", systemImage: "calendar.badge.plus", description: Text("Add a job, then plan your next shift.")) }
-                    ForEach(shifts) { shift in Button { editing = shift } label: { ShiftRow(shift: shift).foregroundStyle(.primary) }.swipeActions { Button("Delete", role: .destructive) { store.delete(shift) } } }
+                    ForEach(shifts) { shift in Button { editing = shift } label: { ShiftRow(shift: shift).foregroundStyle(.primary) }.swipeActions {
+                        Button("Delete", role: .destructive) { store.delete(shift) }
+                        Button("Duplicate") {
+                            let job = store.archive.jobs.first { $0.id == shift.jobID }
+                            let zone = job.flatMap { TimeZone(identifier: $0.timeZone) } ?? .current
+                            var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
+                            guard let start = calendar.date(byAdding: .day, value: 1, to: shift.start), let end = calendar.date(byAdding: .day, value: 1, to: shift.end) else { return }
+                            addingShift = Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes)
+                        }.tint(.teal)
+                    } }
                 }
             }.navigationTitle("ShiftFree")
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        Menu { Button("Rotation") { rotations = true }; Button("Import roster") { roster = true } } label: { Image(systemName: "ellipsis.circle") }.disabled(store.archive.jobs.isEmpty)
+                        Menu {
+                            Button("Rotation") { rotations = true }
+                            Button("Import roster") { roster = true }
+                            Menu("Add from template") {
+                                ForEach(store.archive.templates) { template in
+                                    Button(template.name) {
+                                        guard let job = store.archive.jobs.first(where: { $0.id == template.example.jobID }), let zone = TimeZone(identifier: job.timeZone) else { return }
+                                        addingShift = template.shift(on: LocalDay(day, calendar: Calendar.current), timeZone: zone)
+                                    }
+                                }
+                            }.disabled(store.archive.templates.isEmpty)
+                            Button("Manage templates") { managingTemplates = true }
+                        } label: { Image(systemName: "ellipsis.circle") }.disabled(store.archive.jobs.isEmpty)
                     }
-                    ToolbarItem(placement: .topBarTrailing) { Button { adding = true } label: { Label("Add shift", systemImage: "plus") }.disabled(store.archive.jobs.isEmpty) }
+                    ToolbarItem(placement: .topBarTrailing) { Button { addingShift = Shift(jobID: store.archive.jobs[0].id, start: day, end: day.addingTimeInterval(8 * 3600)) } label: { Label("Add shift", systemImage: "plus") }.disabled(store.archive.jobs.isEmpty) }
                 }
-                .sheet(isPresented: $adding) { ShiftEditor(initial: Shift(jobID: store.archive.jobs.first!.id, start: day, end: day.addingTimeInterval(8 * 3600))) }
+                .sheet(item: $addingShift) { ShiftEditor(initial: $0) }
                 .sheet(item: $editing) { ShiftEditor(initial: $0) }
                 .sheet(isPresented: $roster) { RosterView() }
                 .sheet(isPresented: $rotations) { RotationView() }
+                .sheet(isPresented: $managingTemplates) { TemplateManager() }
                 .confirmationDialog("Discard timer?", isPresented: $confirmDiscardClock) {
                     Button("Discard timer", role: .destructive) { store.discardClock() }
                 } message: { Text("This timer will not become a shift.") }
@@ -101,6 +124,8 @@ struct ShiftEditor: View {
     @Environment(\.dismiss) var dismiss
     @State var shift: Shift
     @State private var reminder = false
+    @State private var namingTemplate = false
+    @State private var templateName = ""
     init(initial: Shift) { _shift = State(initialValue: initial); _reminder = State(initialValue: initial.reminderMinutes != nil) }
     var body: some View {
         NavigationStack {
@@ -112,6 +137,11 @@ struct ShiftEditor: View {
                 TextField("Notes", text: $shift.note, axis: .vertical)
                 Toggle("Reminder", isOn: $reminder)
                 if reminder { Picker("Minutes before", selection: Binding(get: { shift.reminderMinutes ?? 30 }, set: { shift.reminderMinutes = $0 })) { ForEach([0, 15, 30, 60, 120], id: \.self) { Text($0, format: .number).tag($0) } } }
+                Button("Save as template") {
+                    let jobName = store.archive.jobs.first(where: { $0.id == shift.jobID })?.name ?? "Shift"
+                    templateName = "\(jobName) \(shift.start.formatted(date: .omitted, time: .shortened))"
+                    namingTemplate = true
+                }.disabled(!shift.isValid)
                 Text("Times use your device time zone. Pay uses the job’s time zone.").font(.caption).foregroundStyle(.secondary)
                 if !shift.isValid { Text("End must follow start; break must be shorter than the shift.").foregroundStyle(.red) }
             }.navigationTitle("Shift")
@@ -122,6 +152,34 @@ struct ShiftEditor: View {
                         if store.save(shifts: [shift]) { dismiss() }
                     } }.disabled(!shift.isValid) }
                 }
+                .alert("Save as template", isPresented: $namingTemplate) {
+                    TextField("Template name", text: $templateName)
+                    Button("Cancel", role: .cancel) {}
+                    Button("Save") {
+                        var example = shift
+                        example.reminderMinutes = reminder ? (shift.reminderMinutes ?? 30) : nil
+                        _ = store.save(template: ShiftTemplate(name: templateName.trimmingCharacters(in: .whitespacesAndNewlines), example: example))
+                    }.disabled(templateName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || templateName.count > 120)
+                }
+        }
+    }
+}
+struct TemplateManager: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) var dismiss
+    var body: some View {
+        NavigationStack {
+            List {
+                if store.archive.templates.isEmpty { ContentUnavailableView("No templates yet", systemImage: "square.on.square", description: Text("Open a shift and save it as a template.")) }
+                ForEach(store.archive.templates) { template in
+                    VStack(alignment: .leading) {
+                        Text(template.name).font(.headline)
+                        Text(store.archive.jobs.first(where: { $0.id == template.example.jobID })?.name ?? "")
+                            .foregroundStyle(.secondary)
+                    }.swipeActions { Button("Delete", role: .destructive) { store.delete(template) } }
+                }
+            }.navigationTitle("Templates")
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }
 }

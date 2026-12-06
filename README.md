@@ -25,6 +25,7 @@ No project generator needs installing. If files/targets change, run `python3 scr
 ## What is implemented
 
 - Local month calendar with shift dots, selected-day/all-shift agenda, add/edit/delete, notes, overnight shifts, unpaid breaks and overlap validation.
+- Save named shift templates, apply them to the selected date with a review step, and duplicate a shift to the next day. Templates are included in JSON backups and retain local wall time across daylight-saving changes.
 - Persistent one-at-a-time time clock on the schedule: clock in for a job, see elapsed time, clock out to create a shift, or discard the timer. Conflicting shifts are rejected without losing the running timer.
 - Multiple jobs with separate currencies, time zones, rates, daily/weekly thresholds, week start, overtime multiplier, optional daily double-time tier, weekend/night premiums and night-hour boundaries.
 - Custom work/off rotation preview for up to 366 days, using local calendar arithmetic across daylight-saving changes. Rotations add independent editable shifts in one validated transaction.
@@ -36,7 +37,7 @@ No project generator needs installing. If files/targets change, run `python3 scr
 - CSV and PDF gross-pay reports for custom inclusive date ranges, per job/currency. CSV formula neutralization and native sharing.
 - RFC 5545-style `.ics` calendar file sharing with stable event UIDs, UTC dates, escaped values, and folded lines. Import the file into a compatible calendar; this is not live calendar synchronization.
 - Versioned, validated, atomic JSON persistence with file protection; previous local file retained; JSON backup/restore using Files/iCloud Drive and native sharing. Restore asks before replacing data. Corrupt source files are retained, can be exported raw, and are never silently overwritten by startup.
-- Text entries present across English, Spanish, French, German, Italian, Brazilian Portuguese, Russian, Ukrainian, Arabic, Hebrew, Hindi, Simplified/Traditional Chinese, Japanese, Korean, Turkish and Indonesian. Core leave/payday/double-time/time-clock labels are translated; new help text uses English fallback. SwiftUI RTL layout and locale-aware date/number/currency formatting. Translations are drafts awaiting linguistic review.
+- Text entries present across English, Spanish, French, German, Italian, Brazilian Portuguese, Russian, Ukrainian, Arabic, Hebrew, Hindi, Simplified/Traditional Chinese, Japanese, Korean, Turkish and Indonesian. Core leave/payday/double-time/time-clock/template labels are translated; new help text uses English fallback. SwiftUI RTL layout and locale-aware date/number/currency formatting. Translations are drafts awaiting linguistic review.
 - Consent-gated AdMob adaptive banner anchored above the Reports tab bar and capped interstitial after successful report sharing. Google test IDs only. No ads in widgets, notifications, editing, OCR or backups. No cross-app tracking request; non-personalized requests and publisher first-party ID disabled. See `docs/ADS_AND_PRIVACY.md`.
 
 ## Actual boundaries

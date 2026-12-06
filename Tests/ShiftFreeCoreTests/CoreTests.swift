@@ -86,6 +86,29 @@ final class CoreTests: XCTestCase {
         let result = Rotation.generate(template: template, pattern: [true], days: 3, timeZone: TimeZone(identifier: j.timeZone)!)
         XCTAssertEqual(result[1].start, date("2026-03-08T13:00:00Z")); XCTAssertEqual(Set(result.map(\.id)).count, 3)
     }
+    func testSavedTemplatePreservesWallTimeAndCreatesNewIdentity() throws {
+        let job = Job(name: "Work", timeZone: "America/New_York")
+        let original = shift(job, "2026-03-07T14:00:00Z", "2026-03-07T22:00:00Z")
+        let template = ShiftTemplate(name: "Day shift", example: original)
+        var archive = Archive(); archive.jobs = [job]; archive.templates = [template]
+        let restored = try Archive.decode(archive.encoded())
+        let copied = try XCTUnwrap(restored.templates[0].shift(on: LocalDay(year: 2026, month: 3, day: 8), timeZone: TimeZone(identifier: job.timeZone)!))
+        XCTAssertEqual(copied.start, date("2026-03-08T13:00:00Z"))
+        XCTAssertEqual(copied.end, date("2026-03-08T21:00:00Z"))
+        XCTAssertNotEqual(copied.id, original.id)
+        XCTAssertEqual(copied.jobID, job.id)
+    }
+    func testOldBackupDefaultsTemplatesAndRejectsOrphans() throws {
+        let job = job(); var archive = Archive(); archive.jobs = [job]
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: archive.encoded()) as? [String: Any])
+        object.removeValue(forKey: "templates")
+        let restored = try Archive.decode(JSONSerialization.data(withJSONObject: object))
+        XCTAssertTrue(restored.templates.isEmpty)
+        archive.templates = [ShiftTemplate(name: "Example", example: shift(job, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z"))]
+        XCTAssertNoThrow(try archive.validated())
+        archive.jobs = []
+        XCTAssertThrowsError(try archive.validated())
+    }
     func testArchiveRoundTripAndValidation() throws {
         let j = job(); var a = Archive(); a.jobs = [j]; a.shifts = [shift(j, "2026-12-01T08:00:00Z", "2026-12-01T16:00:00Z")]
         XCTAssertEqual(try Archive.decode(a.encoded()), a)

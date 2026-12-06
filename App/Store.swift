@@ -46,6 +46,13 @@ import UniformTypeIdentifiers
         }
         return commit(value)
     }
+    func save(template: ShiftTemplate) -> Bool {
+        var value = archive
+        if let index = value.templates.firstIndex(where: { $0.id == template.id }) { value.templates[index] = template }
+        else { value.templates.append(template) }
+        return commit(value)
+    }
+    func delete(_ template: ShiftTemplate) { var value = archive; value.templates.removeAll { $0.id == template.id }; commit(value) }
     func save(leave entry: LeaveEntry) -> Bool {
         var value = archive
         if let index = value.leave.firstIndex(where: { $0.id == entry.id }) { value.leave[index] = entry } else { value.leave.append(entry) }
@@ -72,6 +79,7 @@ import UniformTypeIdentifiers
         for index in snapshot.jobs.indices { snapshot.jobs[index].id = archive.jobs[index].id }
         snapshot.shifts = archive.shifts.filter { $0.end > Date() }.map { Shift(jobID: $0.jobID, start: $0.start, end: $0.end) }
         snapshot.leave = []
+        snapshot.templates = []
         snapshot.clock = nil
         do { try snapshot.encoded().write(to: groupURL.appendingPathComponent("widget.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]); WidgetCenter.shared.reloadAllTimelines() }
         catch { self.error = error.localizedDescription }

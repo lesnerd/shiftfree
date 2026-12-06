@@ -137,3 +137,28 @@ for lang in translations:
     values = clock_translations[lang].split('|')
     assert len(values) == len(clock_keys) - 2, (lang, len(values))
     translations[lang] += '|' + '|'.join(values + clock_keys[-2:])
+
+template_keys = ['Duplicate', 'Add from template', 'Manage templates', 'Save as template', 'Template name', 'No templates yet', 'Open a shift and save it as a template.', 'Templates', 'Done']
+template_translations = {
+'es': 'Duplicar|Añadir desde plantilla|Gestionar plantillas|Guardar como plantilla|Nombre de la plantilla|Aún no hay plantillas|Abre un turno y guárdalo como plantilla.|Plantillas|Listo',
+'fr': 'Dupliquer|Ajouter depuis un modèle|Gérer les modèles|Enregistrer comme modèle|Nom du modèle|Aucun modèle|Ouvrez un service et enregistrez-le comme modèle.|Modèles|Terminé',
+'de': 'Duplizieren|Aus Vorlage hinzufügen|Vorlagen verwalten|Als Vorlage speichern|Vorlagenname|Noch keine Vorlagen|Öffne eine Schicht und speichere sie als Vorlage.|Vorlagen|Fertig',
+'it': 'Duplica|Aggiungi da modello|Gestisci modelli|Salva come modello|Nome del modello|Nessun modello|Apri un turno e salvalo come modello.|Modelli|Fine',
+'pt-BR': 'Duplicar|Adicionar do modelo|Gerenciar modelos|Salvar como modelo|Nome do modelo|Nenhum modelo ainda|Abra um turno e salve como modelo.|Modelos|Concluído',
+'ru': 'Дублировать|Добавить из шаблона|Управлять шаблонами|Сохранить как шаблон|Имя шаблона|Шаблонов пока нет|Откройте смену и сохраните её как шаблон.|Шаблоны|Готово',
+'uk': 'Дублювати|Додати з шаблону|Керувати шаблонами|Зберегти як шаблон|Назва шаблону|Шаблонів ще немає|Відкрийте зміну та збережіть її як шаблон.|Шаблони|Готово',
+'ar': 'تكرار|إضافة من قالب|إدارة القوالب|حفظ كقالب|اسم القالب|لا توجد قوالب بعد|افتح مناوبة واحفظها كقالب.|القوالب|تم',
+'he': 'שכפול|הוספה מתבנית|ניהול תבניות|שמירה כתבנית|שם התבנית|אין עדיין תבניות|יש לפתוח משמרת ולשמור אותה כתבנית.|תבניות|סיום',
+'hi': 'कॉपी बनाएँ|टेम्पलेट से जोड़ें|टेम्पलेट प्रबंधित करें|टेम्पलेट के रूप में सहेजें|टेम्पलेट का नाम|अभी कोई टेम्पलेट नहीं|शिफ्ट खोलें और उसे टेम्पलेट के रूप में सहेजें।|टेम्पलेट|हो गया',
+'zh-Hans': '复制|从模板添加|管理模板|存为模板|模板名称|暂无模板|打开班次并将其存为模板。|模板|完成',
+'zh-Hant': '複製|從範本新增|管理範本|儲存為範本|範本名稱|尚無範本|開啟班次並儲存為範本。|範本|完成',
+'ja': '複製|テンプレートから追加|テンプレートを管理|テンプレートとして保存|テンプレート名|テンプレートはありません|シフトを開いてテンプレートとして保存してください。|テンプレート|完了',
+'ko': '복제|템플릿에서 추가|템플릿 관리|템플릿으로 저장|템플릿 이름|아직 템플릿이 없습니다|근무를 열고 템플릿으로 저장하세요.|템플릿|완료',
+'tr': 'Çoğalt|Şablondan ekle|Şablonları yönet|Şablon olarak kaydet|Şablon adı|Henüz şablon yok|Bir vardiya açıp şablon olarak kaydedin.|Şablonlar|Bitti',
+'id': 'Duplikat|Tambah dari templat|Kelola templat|Simpan sebagai templat|Nama templat|Belum ada templat|Buka sif lalu simpan sebagai templat.|Templat|Selesai'
+}
+keys.extend(template_keys)
+for lang in translations:
+    values = template_translations[lang].split('|')
+    assert len(values) == len(template_keys), (lang, len(values))
+    translations[lang] += '|' + template_translations[lang]

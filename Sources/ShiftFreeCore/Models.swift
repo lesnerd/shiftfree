@@ -133,6 +133,25 @@ public struct Shift: Identifiable, Codable, Equatable, Sendable {
     public var paidHours: Double { max(0, end.timeIntervalSince(start) / 3600 - Double(unpaidBreakMinutes) / 60) }
     public var isValid: Bool { start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 && note.count <= 2000 && end > start && end.timeIntervalSince(start) <= 7 * 86400 && unpaidBreakMinutes >= 0 && Double(unpaidBreakMinutes) * 60 < end.timeIntervalSince(start) && (reminderMinutes == nil || (0...10080).contains(reminderMinutes!)) }
 }
+public struct ShiftTemplate: Identifiable, Codable, Equatable, Sendable {
+    public var id = UUID()
+    public var name: String
+    public var example: Shift
+    public init(name: String, example: Shift) { self.name = name; self.example = example }
+    public var isValid: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.count <= 120 && example.isValid }
+    public func shift(on day: LocalDay, timeZone: TimeZone) -> Shift? {
+        guard isValid, let target = day.date else { return nil }
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = timeZone
+        let sourceDay = LocalDay(example.start, calendar: calendar)
+        guard let source = sourceDay.date else { return nil }
+        var utc = Calendar(identifier: .gregorian); utc.timeZone = .gmt
+        let offset = utc.dateComponents([.day], from: source, to: target).day ?? 0
+        guard let start = calendar.date(byAdding: .day, value: offset, to: example.start),
+              let end = calendar.date(byAdding: .day, value: offset, to: example.end) else { return nil }
+        let result = Shift(jobID: example.jobID, start: start, end: end, unpaidBreakMinutes: example.unpaidBreakMinutes, note: example.note, reminderMinutes: example.reminderMinutes)
+        return result.isValid ? result : nil
+    }
+}
 public struct ClockSession: Codable, Equatable, Sendable {
     public var jobID: UUID
     public var startedAt: Date
@@ -153,15 +172,17 @@ public struct Archive: Codable, Equatable, Sendable {
     public var jobs: [Job] = []
     public var shifts: [Shift] = []
     public var leave: [LeaveEntry] = []
+    public var templates: [ShiftTemplate] = []
     public var clock: ClockSession?
     public init() {}
-    private enum CodingKeys: String, CodingKey { case version, jobs, shifts, leave, clock }
+    private enum CodingKeys: String, CodingKey { case version, jobs, shifts, leave, templates, clock }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         version = try values.decode(Int.self, forKey: .version)
         jobs = try values.decode([Job].self, forKey: .jobs)
         shifts = try values.decode([Shift].self, forKey: .shifts)
         leave = try values.decodeIfPresent([LeaveEntry].self, forKey: .leave) ?? []
+        templates = try values.decodeIfPresent([ShiftTemplate].self, forKey: .templates) ?? []
         clock = try values.decodeIfPresent(ClockSession.self, forKey: .clock)
     }
     public mutating func clockIn(jobID: UUID, at date: Date) throws {
@@ -185,11 +206,12 @@ public struct Archive: Codable, Equatable, Sendable {
     }
     public func validated() throws -> Archive {
         guard version == 1 else { throw DataError.unsupportedVersion }
-        guard jobs.count <= 1000, shifts.count <= 100_000, leave.count <= 100_000,
-              Set(jobs.map(\.id)).count == jobs.count, Set(shifts.map(\.id)).count == shifts.count, Set(leave.map(\.id)).count == leave.count,
+        guard jobs.count <= 1000, shifts.count <= 100_000, leave.count <= 100_000, templates.count <= 1000,
+              Set(jobs.map(\.id)).count == jobs.count, Set(shifts.map(\.id)).count == shifts.count, Set(leave.map(\.id)).count == leave.count, Set(templates.map(\.id)).count == templates.count,
               jobs.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 120 && $0.rules.isValid && $0.annualLeaveDays.isFinite && (0...366).contains($0.annualLeaveDays) && ($0.payday?.isValid ?? true) && TimeZone(identifier: $0.timeZone) != nil && Locale.commonISOCurrencyCodes.contains($0.currency) }),
               shifts.allSatisfy({ shift in shift.isValid && jobs.contains(where: { job in job.id == shift.jobID }) }),
               leave.allSatisfy({ entry in entry.isValid && jobs.contains(where: { $0.id == entry.jobID }) }),
+              templates.allSatisfy({ template in template.isValid && jobs.contains(where: { $0.id == template.example.jobID }) }),
               clock.map({ session in jobs.contains(where: { $0.id == session.jobID }) && session.startedAt.timeIntervalSince1970 >= -2208988800 && session.startedAt.timeIntervalSince1970 <= 7258118400 }) ?? true else { throw DataError.invalid }
         for job in jobs {
             let sorted = shifts.filter { $0.jobID == job.id }.sorted { $0.start < $1.start }

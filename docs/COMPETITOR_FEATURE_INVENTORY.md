@@ -12,7 +12,7 @@ Sources: publisher [feature page][S1], [iOS App Store description][S2], and [hel
 | --- | --- | --- | --- | --- |
 | Local schedule usable offline without an account | Advertised core | Yes | Local JSON archive; no account | [S2] |
 | Work shifts and personal events in one calendar | Unclear | Partial | Work shifts and leave; no personal-event calendar | [S1] |
-| Reusable shift templates | Unclear | No | A rotation preview creates shifts, but templates are not saved | [S1] |
+| Reusable shift templates | Unclear | Yes | Save a shift as a named template, then apply it to a selected date and review before saving | [S1] |
 | Custom repeating rotations, including named complex patterns | Unclear | Partial | Binary work/off pattern with fixed times | [S1], [S2] |
 | Plan rotations up to two years per entry | Unclear | Partial | Current UI caps one generated rotation at 366 days | [S2], [S3] |
 | Multiple shifts on one day, including split/on-call and second-job work | Unclear | Partial | Multiple nonoverlapping shifts work; no on-call type | [S2] |
@@ -24,7 +24,7 @@ Sources: publisher [feature page][S1], [iOS App Store description][S2], and [hel
 | Hours, pay, overtime, and shift differential calculations | Unclear | Partial | Gross pay, daily/weekly overtime, weekend/night premiums; no arbitrary shift-type differential | [S1], [S2] |
 | Counts by shift type, including vacation, sickness, and training | Unclear | Partial | Leave categories and totals; no arbitrary shift-type counts | [S2] |
 | Reports by week, month, year, or custom range | Unclear | Partial | Custom date interval and per-job totals; no saved report presets | [S1] |
-| Copy or delete multiple calendar entries together | Unclear | No | Edit/delete one shift at a time | [S3] |
+| Copy or delete multiple calendar entries together | Unclear | Partial | Duplicate one shift to the next day; no bulk selection | [S3] |
 | Several home/lock-screen widgets and day, two-week, four-week, agenda views | Unclear | Partial | Small/medium next-shift widget only | [S1], [S2] |
 | Apple Watch app and countdown complications | Unclear | No | No Watch target | [S2] |
 | Optional cloud sync and device restore | Unclear | Partial | Manual file backup/restore; no automatic sync | [S2], [S3] |

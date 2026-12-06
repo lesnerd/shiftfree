@@ -109,6 +109,8 @@ import UniformTypeIdentifiers
     private func scheduleReminders() async {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
+        let status = await center.notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional || status == .ephemeral else { return }
         let upcoming = archive.shifts.filter { $0.reminderMinutes != nil && $0.start.addingTimeInterval(-Double($0.reminderMinutes!) * 60) > Date() }.sorted { $0.start < $1.start }.prefix(60)
         for shift in upcoming {
             let content = UNMutableNotificationContent()

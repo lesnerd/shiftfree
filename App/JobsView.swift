@@ -23,13 +23,17 @@ struct JobsView: View {
                     Button { editing = job } label: {
                         HStack {
                             Circle().fill(job.color.tint).frame(width: 12, height: 12)
-                            VStack(alignment: .leading) { Text(job.name).font(.headline); Text(job.rules.hourlyRate, format: .currency(code: job.currency)).foregroundStyle(.secondary) }
+                            VStack(alignment: .leading) { Text(job.name).font(.headline); Text(currentRate(for: job), format: .currency(code: job.currency)).foregroundStyle(.secondary) }
                         }
                     }.foregroundStyle(.primary)
                 }
             }.navigationTitle("Jobs").toolbar { Button { editing = Job(name: "", currency: Locale.current.currency?.identifier ?? "USD") } label: { Label("Add job", systemImage: "plus") } }
                 .sheet(item: $editing) { JobEditor(job: $0) }
         }
+    }
+    func currentRate(for job: Job) -> Decimal {
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: job.timeZone) ?? .current
+        return job.rules.rate(on: LocalDay(Date(), calendar: calendar))
     }
 }
 struct JobEditor: View {
@@ -52,6 +56,20 @@ struct JobEditor: View {
                         }
                     }
                     decimal("Hourly rate", value: $job.rules.hourlyRate)
+                    Text("Rate before any raise.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Pay raises") {
+                    ForEach($job.rules.rateChanges) { $change in
+                        VStack {
+                            DatePicker("Effective date", selection: localDay($change.effective), displayedComponents: .date)
+                            decimal("Hourly rate", value: $change.hourlyRate)
+                        }
+                    }.onDelete { job.rules.rateChanges.remove(atOffsets: $0) }
+                    Button("Add raise") {
+                        job.rules.rateChanges.append(RateChange(effective: LocalDay(Date(), calendar: jobCalendar), hourlyRate: job.rules.rate(on: LocalDay(Date(), calendar: jobCalendar))))
+                        job.rules.rateChanges.sort { $0.effective < $1.effective }
+                    }
+                    Text("Shifts before a raise keep the earlier rate.").font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Overtime") {
                     number("Daily threshold (hours)", value: $job.rules.dailyThreshold)
@@ -95,9 +113,27 @@ struct JobEditor: View {
                     decimal("Estimated tax (%)", value: $job.rules.taxPercent)
                     Text("A flat percentage for planning only. It is not tax advice or a payroll calculation.").font(.caption).foregroundStyle(.secondary)
                 }
+                Section("Deductions") {
+                    ForEach($job.rules.deductions) { $deduction in
+                        VStack {
+                            TextField("Name", text: $deduction.name)
+                            decimal("Percent", value: $deduction.percent)
+                            Toggle("Pre-tax", isOn: $deduction.preTax)
+                        }
+                    }.onDelete { job.rules.deductions.remove(atOffsets: $0) }
+                    Button("Add deduction") { job.rules.deductions.append(Deduction(name: "", percent: 0, preTax: true)) }
+                    Text("Pre-tax deductions reduce the amount the tax percentage applies to.").font(.caption).foregroundStyle(.secondary)
+                }
                 Section("Leave allowance") {
                     number("Vacation days per year", value: $job.annualLeaveDays)
                     Text("Enter your allowance in days. Recorded leave uses the number of days you enter for each absence.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Paid leave") {
+                    number("Hours per leave day", value: $job.leaveHoursPerDay)
+                    Toggle("Vacation", isOn: leaveKind(.vacation))
+                    Toggle("Sick leave", isOn: leaveKind(.sick))
+                    Toggle("Other leave", isOn: leaveKind(.other))
+                    Text("Unpaid leave is never paid. Leave hours do not count toward overtime.").font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Payday") {
                     Toggle("Track payday", isOn: Binding(get: { job.payday != nil }, set: { enabled in
@@ -113,13 +149,33 @@ struct JobEditor: View {
                         Text("Payday is a reminder of your expected payment date. It does not change pay estimates.").font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Section { Text("Gross estimates, before tax. Daily, weekly and monthly overtime never stack. Monthly overtime is optional and counts regular hours only. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.").font(.caption) }
+                Section("Monthly goal") {
+                    Toggle("Monthly goal", isOn: Binding(get: { job.goal != nil }, set: { enabled in job.goal = enabled ? IncomeGoal(monthlyAmount: job.goal?.monthlyAmount ?? 0, basis: job.goal?.basis ?? .gross) : nil }))
+                    if job.goal != nil {
+                        decimal("Amount", value: Binding(get: { job.goal?.monthlyAmount ?? 0 }, set: { job.goal?.monthlyAmount = $0 }))
+                        Picker("Basis", selection: Binding(get: { job.goal?.basis ?? .gross }, set: { job.goal?.basis = $0 })) {
+                            Text("Gross").tag(IncomeGoal.Basis.gross)
+                            Text("Net").tag(IncomeGoal.Basis.net)
+                        }
+                    }
+                }
+                Section { Text("Gross estimates, before tax. Daily, weekly and monthly overtime never stack. Monthly overtime is optional and counts regular hours only. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. A raise keeps earlier shifts at the earlier rate. Other rule changes recalculate history.").font(.caption) }
             }.navigationTitle("Job")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                    ToolbarItem(placement: .confirmationAction) { Button("Save") { if store.save(job: job) { dismiss() } }.disabled(job.name.trimmingCharacters(in: .whitespaces).isEmpty || !job.rules.isValid || !job.annualLeaveDays.isFinite || !(0...366).contains(job.annualLeaveDays)) }
+                    ToolbarItem(placement: .confirmationAction) { Button("Save") { if store.save(job: job) { dismiss() } }.disabled(job.name.trimmingCharacters(in: .whitespaces).isEmpty || !job.rules.isValid || !job.paySettingsValid || !job.annualLeaveDays.isFinite || !(0...366).contains(job.annualLeaveDays)) }
                 }
         }
+    }
+    var jobCalendar: Calendar { var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: job.timeZone) ?? .current; return calendar }
+    func localDay(_ day: Binding<LocalDay>) -> Binding<Date> {
+        Binding(get: { jobCalendar.date(from: DateComponents(year: day.wrappedValue.year, month: day.wrappedValue.month, day: day.wrappedValue.day)) ?? Date() }, set: { day.wrappedValue = LocalDay($0, calendar: jobCalendar) })
+    }
+    func leaveKind(_ kind: LeaveKind) -> Binding<Bool> {
+        Binding(get: { job.paidLeaveKinds.contains(kind) }, set: { selected in
+            if selected { if !job.paidLeaveKinds.contains(kind) { job.paidLeaveKinds.append(kind) } }
+            else { job.paidLeaveKinds.removeAll { $0 == kind } }
+        })
     }
     func decimal(_ title: LocalizedStringKey, value: Binding<Decimal>) -> some View { HStack { Text(title); Spacer(); TextField(title, value: value, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing) } }
     func number(_ title: LocalizedStringKey, value: Binding<Double>) -> some View { HStack { Text(title); Spacer(); TextField(title, value: value, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing) } }

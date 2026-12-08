@@ -13,6 +13,15 @@ public enum Exchange {
                 guard let line = lines[shift.id] else { continue }
                 rows.append([job.name, iso.string(from: shift.start), iso.string(from: shift.end), String(line.regularHours + line.overtimeHours + line.doubleTimeHours), String(line.overtimeHours), String(line.doubleTimeHours), NSDecimalNumber(decimal: line.adjustment).stringValue, NSDecimalNumber(decimal: line.gross).stringValue, job.currency, shift.note].map(csvCell).joined(separator: ","))
             }
+            for entry in archive.leave.filter({ $0.jobID == job.id && $0.kind != .unpaid && job.paidLeaveKinds.contains($0.kind) }).sorted(by: { $0.start < $1.start }) {
+                let portion = PayEngine.leavePay(job: job, leave: [entry], interval: interval)
+                guard portion.hours > 0 || portion.gross != 0, let start = entry.start.date, let end = entry.end.date else { continue }
+                var utc = Calendar(identifier: .gregorian); utc.timeZone = .gmt
+                guard let through = utc.date(byAdding: .day, value: 1, to: end) else { continue }
+                let kind: String
+                switch entry.kind { case .vacation: kind = "Vacation"; case .sick: kind = "Sick leave"; case .unpaid: kind = "Unpaid leave"; case .other: kind = "Other leave" }
+                rows.append([job.name, iso.string(from: start), iso.string(from: through), String(portion.hours), "0", "0", "0", NSDecimalNumber(decimal: portion.gross).stringValue, job.currency, kind].map(csvCell).joined(separator: ","))
+            }
         }
         return rows.joined(separator: "\r\n")
     }

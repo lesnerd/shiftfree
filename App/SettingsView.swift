@@ -29,7 +29,7 @@ struct SettingsView: View {
                     Text("All features are free. Ads never unlock features. Test ads only in this development build.").font(.caption)
                 }
                 Section("About estimates") {
-                    Text("Gross estimates, before tax. Daily, weekly and monthly overtime never stack. Monthly overtime is optional and counts regular hours only. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. Changing rules recalculates history.")
+                    Text("Gross estimates, before tax. Daily, weekly and monthly overtime never stack. Monthly overtime is optional and counts regular hours only. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. A raise keeps earlier shifts at the earlier rate. Other rule changes recalculate history.")
                     Text("Reminders depend on iOS permissions and Focus. Up to 60 upcoming reminders are refreshed when the app opens or data changes.").font(.caption)
                 }
             }.navigationTitle("Settings")

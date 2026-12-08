@@ -1,69 +1,76 @@
 #!/usr/bin/env python3
-"""Provision a booted iPhone for the selected Xcode, without fixed device names."""
+"""Pick one iPhone simulator for the selected Xcode. The model does not matter."""
 import json
 import os
 import subprocess
 
 
 def run(*args, timeout=120):
-    return subprocess.run(args, check=True, text=True, stdout=subprocess.PIPE, timeout=timeout).stdout.strip()
+    result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        raise subprocess.CalledProcessError(result.returncode, args, result.stdout, detail)
+    return result.stdout.strip()
 
 
 def version(value):
     return tuple(int(part) for part in value.split('.'))
 
 
-def phone_types(runtime, inventory):
-    types = runtime.get('supportedDeviceTypes') or inventory['devicetypes']
-    return [device for device in types if device['name'].startswith('iPhone')]
-
-
-def candidates(inventory, sdk):
-    matching = [
+def compatible_runtimes(inventory, sdk):
+    runtimes = [
         runtime for runtime in inventory['runtimes']
         if runtime.get('isAvailable') and '.iOS-' in runtime['identifier']
         and (17,) <= version(runtime['version']) <= version(sdk)
-        and phone_types(runtime, inventory)
     ]
-    # Equal versions keep the runtime that can host a normal iPhone, not a foldable-only runtime.
-    return sorted(
-        matching,
-        key=lambda runtime: (version(runtime['version']), len(phone_types(runtime, inventory))),
-        reverse=True)
+    return sorted(runtimes, key=lambda runtime: version(runtime['version']), reverse=True)
 
 
-def create_phone(runtimes, inventory, allow_duo):
+def first_iphone(inventory, runtimes):
+    devices = inventory.get('devices', {})
     for runtime in runtimes:
-        for device_type in phone_types(runtime, inventory):
-            if not allow_duo and 'Duo' in device_type['name']:
-                continue
-            try:
-                udid = run('xcrun', 'simctl', 'create', 'ShiftFree CI', device_type['identifier'], runtime['identifier'])
-            except subprocess.CalledProcessError:
-                # Older simctl versions may not enumerate per-runtime device compatibility.
-                continue
-            print(f"Created {device_type['name']} with iOS {runtime['version']}: {udid}", flush=True)
-            return udid
+        for device in devices.get(runtime['identifier'], []):
+            if device.get('isAvailable', True) and device.get('name', '').startswith('iPhone'):
+                return device
+    return None
+
+
+def first_iphone_type(runtime, inventory):
+    types = runtime.get('supportedDeviceTypes') or inventory.get('devicetypes', [])
+    for device_type in types:
+        if device_type['name'].startswith('iPhone'):
+            return device_type
     return None
 
 
 def prepare():
     sdk = run('xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version')
     inventory = json.loads(run('xcrun', 'simctl', 'list', '-j'))
-    runtimes = candidates(inventory, sdk)
+    runtimes = compatible_runtimes(inventory, sdk)
     if not runtimes:
         print('No compatible iOS runtime installed; downloading for the selected Xcode.', flush=True)
         run('xcodebuild', '-downloadPlatform', 'iOS', timeout=1200)
         inventory = json.loads(run('xcrun', 'simctl', 'list', '-j'))
-        runtimes = candidates(inventory, sdk)
+        runtimes = compatible_runtimes(inventory, sdk)
     if not runtimes:
-        raise RuntimeError('No available iOS runtime after downloading. Inspect simctl list -j runtimes.')
+        raise RuntimeError('No available iOS runtime after downloading.')
 
-    udid = create_phone(runtimes, inventory, allow_duo=False) or create_phone(runtimes, inventory, allow_duo=True)
-    if not udid:
-        raise RuntimeError('Could not create an iPhone on any available iOS runtime.')
-    run('xcrun', 'simctl', 'boot', udid)
-    run('xcrun', 'simctl', 'bootstatus', udid, '-b', timeout=300)
+    device = first_iphone(inventory, runtimes)
+    if device:
+        udid = device['udid']
+        print(f"Using {device['name']}: {udid}", flush=True)
+    else:
+        udid = None
+        for runtime in runtimes:
+            device_type = first_iphone_type(runtime, inventory)
+            if not device_type:
+                continue
+            udid = run('xcrun', 'simctl', 'create', 'ShiftFree CI', device_type['identifier'], runtime['identifier'])
+            print(f"Using {device_type['name']} with iOS {runtime['version']}: {udid}", flush=True)
+            break
+        if not udid:
+            raise RuntimeError('No iPhone simulator is available for this Xcode.')
+
     destination = f'platform=iOS Simulator,id={udid}'
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as output:

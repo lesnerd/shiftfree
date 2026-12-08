@@ -19,8 +19,9 @@ jobs:
       - name: Install SwiftLint
         run: |
           curl -fsSL -o swiftlint.zip https://github.com/realm/SwiftLint/releases/download/0.65.1/swiftlint_linux_amd64.zip
-          unzip -q swiftlint.zip swiftlint
-          sudo mv swiftlint /usr/local/bin/swiftlint
+          python3 -c 'import zipfile; zipfile.ZipFile("swiftlint.zip").extract("swiftlint-static", "/tmp")'
+          sudo mv /tmp/swiftlint-static /usr/local/bin/swiftlint
+          sudo chmod +x /usr/local/bin/swiftlint
           swiftlint version
       - name: Run SwiftLint
         run: swiftlint lint --config .swiftlint.yml --reporter github-actions-logging

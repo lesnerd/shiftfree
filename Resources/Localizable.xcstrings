@@ -13251,6 +13251,236 @@
         }
       }
     },
+    "Annual income-tax planner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annual income-tax planner"
+          }
+        }
+      }
+    },
+    "Enter taxable income for the full tax year across all jobs, after applicable deductions and allowances. Gross shift earnings are not taxable income. This estimates the selected income-tax component, not payroll withholding or take-home pay.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter taxable income for the full tax year across all jobs, after applicable deductions and allowances. Gross shift earnings are not taxable income. This estimates the selected income-tax component, not payroll withholding or take-home pay."
+          }
+        }
+      }
+    },
+    "Tax rules": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax rules"
+          }
+        }
+      }
+    },
+    "Country": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Country"
+          }
+        }
+      }
+    },
+    "Choose country": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose country"
+          }
+        }
+      }
+    },
+    "Table and tax year": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Table and tax year"
+          }
+        }
+      }
+    },
+    "Choose table": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose table"
+          }
+        }
+      }
+    },
+    "Only verified source tables are listed. Other countries and scenarios can use the manual tax percentage in Jobs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only verified source tables are listed. Other countries and scenarios can use the manual tax percentage in Jobs."
+          }
+        }
+      }
+    },
+    "Coverage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coverage"
+          }
+        }
+      }
+    },
+    "Income period": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income period"
+          }
+        }
+      }
+    },
+    "Source checked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source checked"
+          }
+        }
+      }
+    },
+    "These tables need an update before you can calculate an estimate.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These tables need an update before you can calculate an estimate."
+          }
+        }
+      }
+    },
+    "Annual amounts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annual amounts"
+          }
+        }
+      }
+    },
+    "Enter only credits applicable to this tax component. Credits and allowances are not calculated automatically.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter only credits applicable to this tax component. Credits and allowances are not calculated automatically."
+          }
+        }
+      }
+    },
+    "Income-tax estimate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income-tax estimate"
+          }
+        }
+      }
+    },
+    "Before credits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before credits"
+          }
+        }
+      }
+    },
+    "After entered credit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After entered credit"
+          }
+        }
+      }
+    },
+    "Marginal bracket rate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marginal bracket rate"
+          }
+        }
+      }
+    },
+    "Planning estimate using continuous marginal brackets. Official rounding and special tax rules may differ. See the coverage above.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planning estimate using continuous marginal brackets. Official rounding and special tax rules may differ. See the coverage above."
+          }
+        }
+      }
+    },
+    "Online updates": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online updates"
+          }
+        }
+      }
+    },
+    "Refresh official-source tables": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh official-source tables"
+          }
+        }
+      }
+    },
+    "Checks for updates when you open this planner. Downloads public tax rules; your income and credits stay on this device.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks for updates when you open this planner. Downloads public tax rules; your income and credits stay on this device."
+          }
+        }
+      }
+    },
+    "Tax planner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax planner"
+          }
+        }
+      }
+    },
     "Delete": {
       "localizations": {
         "en": {
@@ -22257,6 +22487,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tidak ada sif yang cocok"
+          }
+        }
+      }
+    },
+    "Official tax authority source": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official tax authority source"
+          }
+        }
+      }
+    },
+    "Country tax planner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Country tax planner"
+          }
+        }
+      }
+    },
+    "Nonrefundable tax credit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonrefundable tax credit"
+          }
+        }
+      }
+    },
+    "Taxable income": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxable income"
           }
         }
       }

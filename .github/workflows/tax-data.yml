@@ -1,0 +1,55 @@
+name: Refresh official tax tables
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tax-data-publication
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26'
+      - name: Check source adapters against fixtures
+        run: python3 -m unittest discover -s scripts/tax -p 'test_*.py'
+      - name: Preserve the previously published catalog
+        run: |
+          mkdir -p /tmp/shiftfree-tax-publish
+          if git fetch origin tax-data; then
+            git show FETCH_HEAD:catalog.json > /tmp/shiftfree-tax-publish/catalog.json
+          else
+            cp Resources/tax-catalog.json /tmp/shiftfree-tax-publish/catalog.json
+          fi
+      - name: Download official sources
+        id: sources
+        continue-on-error: true
+        run: python3 scripts/tax/refresh.py --output /tmp/shiftfree-tax-publish/catalog.json
+      - name: Validate catalog with the app's decoder and calculation engine
+        env:
+          SHIFT_FREE_TAX_CATALOG: /tmp/shiftfree-tax-publish/catalog.json
+        run: swift test
+      - name: Keep update evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-tax-catalog
+          path: /tmp/shiftfree-tax-publish/catalog.json
+      - name: Publish validated tables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/tax/publish.py /tmp/shiftfree-tax-publish/catalog.json
+      - name: Surface source failures
+        if: steps.sources.outcome == 'failure'
+        run: |
+          echo 'One or more sources failed. Their prior verification dates were preserved; see warnings.'
+          exit 1

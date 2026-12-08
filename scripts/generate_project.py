@@ -16,10 +16,10 @@ for name, value in [('App/Info.plist',app),('Widget/Info.plist',widget),('App/Sh
     (ROOT/name).write_bytes(plistlib.dumps(value))
 privacy = {'NSPrivacyTracking':False,'NSPrivacyTrackingDomains':[],'NSPrivacyCollectedDataTypes':[], 'NSPrivacyAccessedAPITypes':[{'NSPrivacyAccessedAPIType':'NSPrivacyAccessedAPICategoryUserDefaults','NSPrivacyAccessedAPITypeReasons':['CA92.1']}]}
 (ROOT/'Resources/PrivacyInfo.xcprivacy').write_bytes(plistlib.dumps(privacy))
-files = list(sorted(ROOT.glob('Sources/ShiftFreeCore/*.swift'))) + list(sorted(ROOT.glob('App/*.swift'))) + list(sorted(ROOT.glob('Widget/*.swift'))) + list(sorted(ROOT.glob('Tests/ShiftFreeCoreTests/*.swift'))) + list(sorted(ROOT.glob('UITests/*.swift'))) + [ROOT/'Resources/Localizable.xcstrings', ROOT/'Resources/PrivacyInfo.xcprivacy', ROOT/'Resources/Assets.xcassets']
+files = list(sorted(ROOT.glob('Sources/ShiftFreeCore/*.swift'))) + list(sorted(ROOT.glob('App/*.swift'))) + list(sorted(ROOT.glob('Widget/*.swift'))) + list(sorted(ROOT.glob('Tests/ShiftFreeCoreTests/*.swift'))) + list(sorted(ROOT.glob('UITests/*.swift'))) + [ROOT/'Resources/Localizable.xcstrings', ROOT/'Resources/PrivacyInfo.xcprivacy', ROOT/'Resources/Assets.xcassets', ROOT/'Resources/tax-catalog.json']
 refs = {}
 for f in files:
-    path = str(f.relative_to(ROOT)); typ = 'sourcecode.swift' if path.endswith('.swift') else 'text.json.xcstrings' if path.endswith('.xcstrings') else 'folder.assetcatalog' if path.endswith('.xcassets') else 'text.xml'
+    path = str(f.relative_to(ROOT)); typ = 'sourcecode.swift' if path.endswith('.swift') else 'text.json.xcstrings' if path.endswith('.xcstrings') else 'folder.assetcatalog' if path.endswith('.xcassets') else 'text.json' if path.endswith('.json') else 'text.xml'
     refs[path] = obj(path, f'{{isa = PBXFileReference; lastKnownFileType = {typ}; path = {q(path)}; sourceTree = "<group>";}}')
 products=[]; targets=[]
 package=obj('gmaPackage','{isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git"; requirement = {kind = upToNextMajorVersion; minimumVersion = 12.0.0;};}')

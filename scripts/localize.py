@@ -38,7 +38,12 @@ for lang, text in extra_translations.items():
         strings.setdefault(key,{'localizations':{'en':{'stringUnit':{'state':'translated','value':key}}}})['localizations'][lang]={'stringUnit':{'state':'translated','value':value}}
 for lang in translations:
     strings.setdefault('ShiftFree',{'localizations':{}})['localizations'][lang]={'stringUnit':{'state':'translated','value':'ShiftFree'}}
+from tax_localizations import ENGLISH_FALLBACK_KEYS
+for key in ENGLISH_FALLBACK_KEYS:
+    strings.setdefault(key, {"localizations": {"en": {"stringUnit": {"state": "translated", "value": key}}}})
 for key, entry in strings.items():
+    if key in ENGLISH_FALLBACK_KEYS and len(entry["localizations"]) == 1:
+        continue
     assert len(entry['localizations']) == 17, (key,len(entry['localizations']))
 (root/'Resources/Localizable.xcstrings').write_text(json.dumps({'sourceLanguage':'en','strings':strings,'version':'1.0'},ensure_ascii=False,indent=2)+'\n')
-print(f'{len(strings)} catalog keys, all keys translated across {len(translations)+1} languages; translation drafts require human review.')
+print(f'{len(strings)} catalog keys; {sum(len(e["localizations"]) == 1 for e in strings.values())} English-only keys; translation drafts require human review.')

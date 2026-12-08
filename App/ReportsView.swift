@@ -61,6 +61,7 @@ struct ReportsView: View {
                         }
                     }
                 }
+                Section { NavigationLink("Country tax planner") { TaxPlannerView() } }
                 Section("Share report") {
                     Button("Export CSV") { export("ShiftFree-report.csv", data: Data(Exchange.csv(archive: store.archive, interval: interval).utf8)) }
                     Button("Export PDF") { export("ShiftFree-report.pdf", data: reportPDF()) }

@@ -8,6 +8,8 @@ ShiftFree is a free shift calendar and gross-pay estimator for iOS. You can use 
 
 Jobs, shifts, notes, pay rules and reminder choices are stored on your device. ShiftFree does not send those entries to our servers. When you select a roster photo, Apple's Vision framework reads it on your device. The app uses the recognized text for the review screen and does not save the selected photo to its archive.
 
+The optional country tax planner downloads public tax tables from GitHub when opened or refreshed. GitHub receives ordinary network metadata such as your IP address. Your entered taxable income, tax credits, country selection and schedule are not sent. Planner inputs remain in memory on your device; only the public tax-table cache is saved. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
 If you choose to export a calendar, report or backup, iOS shares the resulting file with the destination you select. A JSON backup contains jobs, shifts, notes and pay rules. You control where that file goes. Files saved to iCloud Drive or included in your device backup are handled according to your Apple settings and Apple's privacy terms. ShiftFree does not operate its own cloud sync service.
 
 Local notifications contain a general shift reminder. The home-screen widget receives upcoming job names and shift times through an Apple App Group; it does not receive pay rates or notes. ShiftFree stores an ad frequency record locally to limit how often full-screen ads can appear.

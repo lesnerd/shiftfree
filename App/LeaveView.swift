@@ -32,7 +32,7 @@ struct LeaveView: View {
                             }
                         }
                     }
-                    Section { Text("Leave is tracked in days you enter. Split an absence at New Year to keep each year's balance accurate. Pay estimates exclude leave pay.").font(.caption).foregroundStyle(.secondary) }
+                    Section { Text("Leave is tracked in days you enter. Split an absence at New Year to keep each year's balance accurate. Paid leave uses the job's hours per leave day and does not count toward overtime.").font(.caption).foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("Leave")

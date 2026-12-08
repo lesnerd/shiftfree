@@ -215,6 +215,21 @@ struct ShiftEditor: View {
                     Text(store.archive.jobs.first(where: { $0.id == shift.jobID })?.currency ?? "").foregroundStyle(.secondary)
                 }
                 Text("Use a negative amount for deductions. It is added to estimated pay for this shift.").font(.caption).foregroundStyle(.secondary)
+                if let job = store.archive.jobs.first(where: { $0.id == shift.jobID }), shift.isValid {
+                    let editing = store.archive.shifts.contains { $0.id == shift.id }
+                    let delta = PayEngine.marginal(job: job, shifts: store.archive.shifts, candidate: shift, replacing: editing ? shift.id : nil)
+                    if editing {
+                        Section("Pay change") {
+                            LabeledContent("Estimated pay", value: signedMoney(delta.gross, code: job.currency))
+                            LabeledContent("Estimated net", value: signedMoney(delta.net, code: job.currency))
+                        }
+                    } else {
+                        Section("If you take this shift") {
+                            LabeledContent("Estimated pay", value: signedMoney(delta.gross, code: job.currency))
+                            LabeledContent("Estimated net", value: signedMoney(delta.net, code: job.currency))
+                        }
+                    }
+                }
                 Toggle("Reminder", isOn: $reminder)
                 if reminder { Picker("Minutes before", selection: Binding(get: { shift.reminderMinutes ?? 30 }, set: { shift.reminderMinutes = $0 })) { ForEach([0, 15, 30, 60, 120], id: \.self) { Text($0, format: .number).tag($0) } } }
                 Button("Save as template") {
@@ -242,6 +257,10 @@ struct ShiftEditor: View {
                     }.disabled(templateName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || templateName.count > 120)
                 }
         }
+    }
+    func signedMoney(_ value: Decimal, code: String) -> String {
+        let text = value.formatted(.currency(code: code))
+        return value > 0 ? "+" + text : text
     }
 }
 struct TemplateManager: View {

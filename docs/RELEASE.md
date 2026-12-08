@@ -11,7 +11,7 @@
 
 - Automatic cloud sync and collaborative calendars need a conflict/identity model, CloudKit capabilities and multi-device testing. Files/iCloud Drive backup/restore works without these.
 - OCR is text recognition plus conservative line parsing. General tables, employee-name column assignment, handwriting and arbitrary date conventions require additional recognition and review design.
-- Pay is an estimate engine, not legal payroll software. Effective-dated rates, exact break timing, holidays, deductions, taxes, leave accruals, tips and jurisdiction presets are absent. Changing a job currently recalculates history. Weekend days are configurable (default Saturday/Sunday).
+- Pay is an estimate engine, not legal payroll software. Exact break timing, holidays, country payroll withholding, leave accruals, and jurisdiction presets are absent. Hourly raises, percentage deductions, optional paid leave, and a flat tax percentage are estimates only. A raise keeps earlier shifts on the earlier rate; other job edits recalculate history. Weekend days are configurable (default Saturday/Sunday).
 - Native ad cards are not implemented; the SDK-backed adaptive banner and interstitial are. Revenue is unmeasured and no profitability claim is made.
 - Apple Watch, geofencing, EventKit sync/overlays, public roster links, PDF calendar grids and automatic cloud backups are absent.
 

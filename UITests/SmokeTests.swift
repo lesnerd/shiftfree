@@ -26,6 +26,27 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Estimated pay"].waitForExistence(timeout: 5))
         let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = "English report"; attachment.lifetime = .keepAlways; add(attachment)
     }
+    func testAddPayslipFromReports() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ShiftFreeUITesting"]
+        app.launch()
+        app.tabBars.buttons["Jobs"].tap()
+        app.buttons["Add job"].tap()
+        let name = app.textFields["Name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Test hospital\n")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Reports"].tap()
+        let payslips = app.buttons["Payslips"]
+        XCTAssertTrue(payslips.waitForExistence(timeout: 5), app.debugDescription)
+        payslips.tap()
+        app.buttons["Add payslip"].tap()
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 5), app.debugDescription)
+    }
     func testArabicLaunch() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA", "-ShiftFreeUITesting"]

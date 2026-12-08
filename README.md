@@ -60,8 +60,8 @@ See `docs/COMPETITOR_FEATURE_INVENTORY.md` for the detailed competitor feature l
 
 ## Continuous integration
 
-GitHub Actions runs SwiftLint, localization consistency, core and iOS unit tests, UI smoke tests, and unsigned simulator Debug and iOS device Release builds on pushes and pull requests to `main`. Test result bundles are retained as workflow artifacts. For branch protection, require **Unit Tests**, **UI Tests**, both **Build iOS** matrix checks, and **SwiftLint** in repository settings. CI reports lint warnings; it does not currently enforce a zero-warning policy.
+GitHub Actions runs SwiftLint, localization consistency, core and iOS unit tests, UI smoke tests, and unsigned simulator Debug and iOS device Release builds on pushes and pull requests to `main`. The two builds run in the unit-test job after the tests, so the workflow asks for two Macs instead of four. Test result bundles are retained as workflow artifacts. For branch protection, require **Unit Tests**, **UI Tests**, and **SwiftLint** in repository settings. CI reports lint warnings; it does not currently enforce a zero-warning policy.
 
-Simulator tests and iOS builds use GitHub's macOS 15 image with Xcode 26. The macOS 26 image was not being assigned during runner shortages, which cancelled the UI test job before it started. Tests use any available iPhone, create one only when the runner has none, and pass that simulator id to xcodebuild. SwiftLint runs on Ubuntu from the official 0.65.1 Linux binary.
+Unit tests, UI tests, and the unsigned builds use GitHub's macOS 15 image with Xcode 26. Tests use any available iPhone, create one only when the runner has none, and pass that simulator id to xcodebuild. SwiftLint runs on Ubuntu from the official 0.65.1 Linux binary.
 
 A manually triggered TestFlight upload workflow is provided; setup and required Apple/AdMob credentials are documented in `docs/DEPLOYMENT.md`. A previous upload reached App Store Connect. It does not submit the app for public review.

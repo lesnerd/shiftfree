@@ -53,6 +53,19 @@ jobs:
           name: unit-test-results
           path: UnitTestResults.xcresult
           if-no-files-found: warn
+      - name: Build unsigned Debug simulator and Release device
+        if: success() || failure()
+        run: |
+          xcodebuild build \
+            -project ShiftFree.xcodeproj -scheme ShiftFree \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO
+          xcodebuild build \
+            -project ShiftFree.xcodeproj -scheme ShiftFree \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO
 
   ui-tests:
     name: UI Tests
@@ -82,27 +95,3 @@ jobs:
           name: ui-test-results
           path: UITestResults.xcresult
           if-no-files-found: warn
-
-  build-ios:
-    name: Build iOS
-    runs-on: macos-15
-    strategy:
-      matrix:
-        include:
-          - configuration: Debug
-            destination: generic/platform=iOS Simulator
-          - configuration: Release
-            destination: generic/platform=iOS
-    steps:
-      - uses: actions/checkout@v4
-      - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '26'
-      - name: Build app and widget
-        run: |
-          xcodebuild build \
-            -project ShiftFree.xcodeproj -scheme ShiftFree \
-            -destination '${{ matrix.destination }}' \
-            -configuration '${{ matrix.configuration }}' \
-            CODE_SIGNING_ALLOWED=NO

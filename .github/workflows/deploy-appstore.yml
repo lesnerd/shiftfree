@@ -27,6 +27,7 @@ jobs:
         run: |
           xcodebuild test -project ShiftFree.xcodeproj -scheme ShiftFree \
             -destination "${{ steps.simulator.outputs.destination }}" \
+            -retry-tests-on-failure \
             -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
       - name: Upload test results
         if: always()

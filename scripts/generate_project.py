@@ -86,7 +86,7 @@ print('Generated ShiftFree.xcodeproj')
 # Add a shared TestAction so xcodebuild test runs the core suite on iOS.
 path=scheme/'ShiftFree.xcscheme'
 xml=path.read_text()
-xml=xml.replace('<LaunchAction', '<TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES"><Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="'+uid('ShiftFreeTeststarget')+'" BuildableName="ShiftFreeTests.xctest" BlueprintName="ShiftFreeTests" ReferencedContainer="container:ShiftFree.xcodeproj"/></TestableReference></Testables></TestAction><LaunchAction',1)
+xml=xml.replace('<LaunchAction', '<TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.PosixSpawn" shouldUseLaunchSchemeArgsEnv="YES"><Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="'+uid('ShiftFreeTeststarget')+'" BuildableName="ShiftFreeTests.xctest" BlueprintName="ShiftFreeTests" ReferencedContainer="container:ShiftFree.xcodeproj"/></TestableReference></Testables></TestAction><LaunchAction',1)
 path.write_text(xml)
 
 xml=path.read_text().replace('</Testables>', '<TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="'+uid('ShiftFreeUITeststarget')+'" BuildableName="ShiftFreeUITests.xctest" BlueprintName="ShiftFreeUITests" ReferencedContainer="container:ShiftFree.xcodeproj"/></TestableReference></Testables>')

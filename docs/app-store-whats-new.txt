@@ -1,0 +1,32 @@
+This update adds a week and year calendar, a time clock, leave and payday planning, and clearer pay estimates. Your existing shifts still open. Pay figures are estimates, not payroll, withholding, or tax advice.
+
+Schedule
+• Week and year views. The year view opens the month you choose.
+• Seven colors per job, shown on the job list, shift rows, and calendar.
+• Shift templates, duplicating a shift to the next day, and search by job name or note.
+• Copy the selected week to the next week, or delete that week after you confirm.
+• Look one year ahead for the next shift, the next day off, and the next free Saturday and Sunday.
+
+Time clock
+• Clock in, see elapsed time, record breaks, and clock out into a shift.
+• Break time becomes the shift’s unpaid break.
+• Optionally round clocked start and end times to 1–30 minutes.
+
+Time off and payday
+• Vacation, sick, unpaid, and other leave, with yearly balances.
+• Optional paid leave. Leave hours do not count toward overtime.
+• Weekly, every-two-weeks, or monthly payday estimates.
+
+Pay
+• Optional monthly overtime, and an optional daily double-time tier.
+• Hourly raises on a date. Earlier shifts keep the earlier rate.
+• Tips or adjustments, a flat tax percentage, and pre-tax or post-tax deductions, shown as one estimated net.
+• See how taking or editing a shift changes estimated pay, including overtime it adds to other shifts.
+• A monthly goal, and a comparison against a payslip.
+
+Reports
+• Ranges for this week, this month, last month, this year, and payday to payday.
+• A printable monthly schedule.
+• A country tax planner with official-source tables for 11 countries. You enter taxable income. It is separate from the per-job percentage and does not turn shift earnings into net salary.
+
+Reminders are scheduled only after you allow notifications.

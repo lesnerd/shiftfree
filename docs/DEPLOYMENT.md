@@ -1,6 +1,6 @@
 # TestFlight deployment
 
-The **Deploy to TestFlight** GitHub Actions workflow is manually started from Actions. It runs the iOS unit and UI tests, then signs the app and widget with automatic provisioning, exports an App Store IPA, and uploads it to App Store Connect. An upload starts Apple's processing; it does not submit an app for public App Store review or automatically make it available to testers. No tag or ordinary push starts a deployment.
+The **Deploy to TestFlight** GitHub Actions workflow is manually started from Actions. It runs the iOS unit and UI tests, then signs the app and widget with automatic provisioning, exports an App Store IPA, and uploads it to App Store Connect. After Apple finishes processing the build, the workflow distributes it to the existing TestFlight groups and submits that App Store version for review. The version is set to release automatically after Apple approves it. No tag or ordinary push starts a deployment.
 
 ## Apple setup
 

@@ -40,7 +40,7 @@ jobs:
     name: Upload iOS build to TestFlight
     needs: tests
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
       TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
       APP_ID: ${{ vars.ADMOB_APP_ID }}
@@ -116,11 +116,21 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           # Apple places the Team ID in the certificate's OU field. The ID in
           # an Apple Development certificate's display name can be different.
+          pkcs12_subject() {
+            local certificate_path="$1" password_variable="$2"
+            # Keychain exports use RC2-40-CBC. OpenSSL 3 rejects that unless the legacy provider is enabled.
+            if openssl pkcs12 -in "$certificate_path" -clcerts -nokeys -legacy \
+                -passin "env:$password_variable" 2>/dev/null \
+                | openssl x509 -noout -subject -nameopt RFC2253; then
+              return 0
+            fi
+            openssl pkcs12 -in "$certificate_path" -clcerts -nokeys \
+              -passin "env:$password_variable" | openssl x509 -noout -subject -nameopt RFC2253
+          }
           check_certificate_team() {
             local certificate_path="$1" password_variable="$2" certificate_type="$3"
             local subject
-            subject="$(openssl pkcs12 -in "$certificate_path" -clcerts -nokeys \
-              -passin "env:$password_variable" | openssl x509 -noout -subject -nameopt RFC2253)"
+            subject="$(pkcs12_subject "$certificate_path" "$password_variable")"
             if ! printf '%s\n' "$subject" | grep -Eq "(^|,)OU=$TEAM_ID(,|$)"; then
               echo "::error::$certificate_type certificate is not for Apple team $TEAM_ID"
               exit 1
@@ -167,6 +177,14 @@ jobs:
             echo '::error::App Store Connect did not confirm a successful upload'
             exit 1
           fi
+      - name: Submit to TestFlight and App Store review
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_PATH: ${{ runner.temp }}/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}.p8
+          BUILD_NUMBER: ${{ github.run_number }}
+          MARKETING_VERSION: '1.1'
+        run: python3 scripts/publish_release.py
       - name: Remove signing material
         if: always()
         run: |

@@ -5,7 +5,8 @@ import os
 import subprocess
 
 
-def run(*args, timeout=120):
+def run(*args, timeout=600):
+    # The first simctl call on a cold Intel runner can sit for several minutes while CoreSimulator starts.
     result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
     if result.returncode != 0:
         detail = (result.stderr or result.stdout).strip()

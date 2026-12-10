@@ -9,7 +9,7 @@ objects = {}
 def obj(key, value): objects[uid(key)] = value; return uid(key)
 def arr(values): return '(' + ','.join(values) + ',)' if values else '()'
 langs = ['en','es','fr','de','it','pt-BR','ru','uk','ar','he','hi','zh-Hans','zh-Hant','ja','ko','tr','id']
-base = {'CFBundleDevelopmentRegion':'en','CFBundleExecutable':'$(EXECUTABLE_NAME)','CFBundleIdentifier':'$(PRODUCT_BUNDLE_IDENTIFIER)','CFBundleInfoDictionaryVersion':'6.0','CFBundleName':'$(PRODUCT_NAME)','CFBundleShortVersionString':'1.0','CFBundleVersion':'1','CFBundleLocalizations':langs}
+base = {'CFBundleDevelopmentRegion':'en','CFBundleExecutable':'$(EXECUTABLE_NAME)','CFBundleIdentifier':'$(PRODUCT_BUNDLE_IDENTIFIER)','CFBundleInfoDictionaryVersion':'6.0','CFBundleName':'$(PRODUCT_NAME)','CFBundleShortVersionString':'1.1','CFBundleVersion':'1','CFBundleLocalizations':langs}
 app = dict(base, CFBundlePackageType='APPL', UILaunchScreen={}, UIApplicationSupportsIndirectInputEvents=True, ITSAppUsesNonExemptEncryption=False, UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait','UIInterfaceOrientationPortraitUpsideDown','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'], GADApplicationIdentifier='ca-app-pub-3940256099942544~1458002511', SKAdNetworkItems=[{'SKAdNetworkIdentifier':'cstr6suwn9.skadnetwork'}])
 widget = dict(base, CFBundleDisplayName='ShiftFree Widgets', CFBundlePackageType='XPC!', NSExtension={'NSExtensionPointIdentifier':'com.apple.widgetkit-extension'})
 for name, value in [('App/Info.plist',app),('Widget/Info.plist',widget),('App/ShiftFree.entitlements',{'com.apple.security.application-groups':['group.app.shiftfree.shared']}),('Widget/ShiftFree.entitlements',{'com.apple.security.application-groups':['group.app.shiftfree.shared']})]:

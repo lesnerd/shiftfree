@@ -268,8 +268,11 @@ def parse_israel_text(text, year):
     require(any(re.search(pattern, text) for pattern in years),
             f'Israel PDF year missing; extracted text begins {" ".join(text.split())[:160]!r}')
     first = text.split('שווי נקודת זיכוי')[0]
+    # Rows read rate, limit, cumulative tax; some PDFKit versions emit each row right to left.
     matches = re.findall(r'(\d+)%\s*\n\s*([\d,]+|מעל)\s*\n\s*([\d,+]+)',first)
-    require(len(matches)==7 and matches[-1][1]=='מעל','Israel PDF bracket layout changed')
+    if len(matches)!=7:
+        matches = [(pct,boundary,total) for total,boundary,pct in re.findall(r'([\d,+]+)\s*\n\s*([\d,]+|מעל)\s*\n\s*(\d+)%',first)]
+    require(len(matches)==7 and matches[-1][1]=='מעל',f'Israel PDF bracket layout changed; extracted text begins {first[:700]!r}')
     brackets=[band(None if boundary=='מעל' else Decimal(boundary.replace(',',''))*12,Decimal(pct)/100) for pct,boundary,_ in matches]
     return [make('IL','ILS','Annual employment income incl. wage surtax',year,brackets,
         exclusions='Annualized official monthly wage brackets, including the wage surtax. Before credit points and pension-related credits. Excludes National Insurance, health insurance, pension contributions and additional investment-income surtax.')]

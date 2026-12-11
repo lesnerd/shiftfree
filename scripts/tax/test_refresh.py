@@ -85,6 +85,8 @@ class TaxSourceTests(unittest.TestCase):
             changed=re.sub(r'2026|6202',year,text)
             self.assertEqual(len(refresh.parse_israel_text(changed,2026)[0]['brackets']),7)
         with self.assertRaises(ValueError):refresh.parse_israel_text(re.sub(r'2026|6202','2025',text),2026)
+        mirrored=refresh.parse_israel_text((FIXTURES/'il-right-to-left.txt').read_text(),2026)[0]
+        self.assertEqual(mirrored['brackets'],refresh.parse_israel_text(text,2026)[0]['brackets'])
 
     def test_only_sources_nearing_app_expiry_fail_the_run(self):
         now=dt.datetime(2026,12,20,tzinfo=dt.timezone.utc)

@@ -19,6 +19,8 @@ import urllib.request
 import urllib.error
 
 ROOT = Path(__file__).resolve().parents[2]
+# Half of the app's 14-day estimate cutoff, leaving time to repair a broken source.
+STALE_AFTER = dt.timedelta(days=7)
 SOURCES = {
     'fr': 'https://www.service-public.gouv.fr/particuliers/vosdroits/F1419',
     'us': 'https://www.irs.gov/publications/p505',
@@ -260,7 +262,11 @@ def parse_israel(raw, year):
     return parse_israel_text(result.stdout, year)
 
 def parse_israel_text(text, year):
-    require(str(year) in text or str(year)[::-1] in text, 'Israel PDF year missing')
+    # PDFKit versions differ in how they order and space digits next to Hebrew text.
+    separator = r'[ \u200e\u200f\u202a-\u202e\u2066-\u2069]?'
+    years = [separator.join(str(year)), separator.join(str(year)[::-1])]
+    require(any(re.search(pattern, text) for pattern in years),
+            f'Israel PDF year missing; extracted text begins {" ".join(text.split())[:160]!r}')
     first = text.split('שווי נקודת זיכוי')[0]
     matches = re.findall(r'(\d+)%\s*\n\s*([\d,]+|מעל)\s*\n\s*([\d,+]+)',first)
     require(len(matches)==7 and matches[-1][1]=='מעל','Israel PDF bracket layout changed')
@@ -284,6 +290,7 @@ def fetch(key, url, fixture_dir=None):
         except (urllib.error.URLError, TimeoutError):
             if attempt == 1: raise
     require(len(raw)<=5_000_000,'Oversized source')
+    if key=='il': require(raw.startswith(b'%PDF'),f'Source did not return a PDF; received {raw[:80]!r}')
     return raw
 
 def refresh(output, fixture_dir=None, year=None, previous=None):
@@ -320,6 +327,13 @@ def refresh(output, fixture_dir=None, year=None, previous=None):
     print(f'{len(tables)} tables across {len({t["country"] for t in tables})} countries; {len(failures)} source failures')
     return failures
 
+def stale_countries(tables, now):
+    newest={}
+    for t in tables:
+        checked=dt.datetime.fromisoformat(t['verifiedAt'].replace('Z','+00:00'))
+        newest[t['country']]=max(newest.get(t['country'],checked),checked)
+    return sorted(country for country,checked in newest.items() if now-checked>STALE_AFTER)
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',type=Path,default=ROOT/'Resources/tax-catalog.json')
@@ -327,6 +341,9 @@ if __name__=='__main__':
     parser.add_argument('--year',type=int)
     parser.add_argument('--previous',type=Path)
     args=parser.parse_args()
-    failures=refresh(args.output,args.fixtures,args.year,args.previous)
-    # A failed source is visible in CI; valid updates remain available as artifacts.
-    sys.exit(bool(failures))
+    refresh(args.output,args.fixtures,args.year,args.previous)
+    # Source failures stay warnings until the app's freshness window is at risk.
+    stale=stale_countries(json.loads(args.output.read_text())['tables'],dt.datetime.now(dt.timezone.utc))
+    for country in stale:
+        print(f'::error::{country} tables were last verified over {STALE_AFTER.days} days ago; the app stops estimating after 14 days',file=sys.stderr)
+    sys.exit(bool(stale))

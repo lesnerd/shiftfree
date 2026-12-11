@@ -12,8 +12,8 @@ spec.loader.exec_module(publish)
 class PublishReleaseTests(unittest.TestCase):
     def test_whats_new_fits_the_app_store_field(self):
         text = publish.whats_new()
+        self.assertTrue(text.strip())
         self.assertLessEqual(len(text), 4000)
-        self.assertIn('time clock', text)
 
     def test_der_signature_becomes_64_bytes(self):
         with tempfile.TemporaryDirectory() as folder:

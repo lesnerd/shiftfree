@@ -1,5 +1,9 @@
+from contextlib import redirect_stderr
+import datetime as dt
+import io
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -70,9 +74,24 @@ class TaxSourceTests(unittest.TestCase):
             old=self.tables('nz')[0]
             old.update(sourceURL=refresh.SOURCES['nz'], sourceSHA256='a'*64, verifiedAt='2026-01-01T00:00:00Z')
             path.write_text(json.dumps({'schemaVersion':1,'generatedAt':'2026-01-01T00:00:00Z','tables':[old]}))
-            with patch.object(refresh,'fetch',side_effect=OSError('offline')):
+            with patch.object(refresh,'fetch',side_effect=OSError('offline')),redirect_stderr(io.StringIO()):
                 errors=refresh.refresh(path,year=2026)
             self.assertEqual(len(errors),len(refresh.SOURCES))
             self.assertEqual(json.loads(path.read_text())['tables'][0]['verifiedAt'],old['verifiedAt'])
+
+    def test_israel_year_survives_pdfkit_digit_ordering(self):
+        text=(FIXTURES/'il.txt').read_text()
+        for year in ('2026','6202','2 0 2 6','\u200f6202','6 2 0 2'):
+            changed=re.sub(r'2026|6202',year,text)
+            self.assertEqual(len(refresh.parse_israel_text(changed,2026)[0]['brackets']),7)
+        with self.assertRaises(ValueError):refresh.parse_israel_text(re.sub(r'2026|6202','2025',text),2026)
+
+    def test_only_sources_nearing_app_expiry_fail_the_run(self):
+        now=dt.datetime(2026,12,20,tzinfo=dt.timezone.utc)
+        tables=[{'country':'IL','verifiedAt':'2026-12-12T00:00:00Z'},
+                {'country':'NZ','verifiedAt':'2026-12-01T00:00:00Z'},
+                {'country':'NZ','verifiedAt':'2026-12-19T00:00:00Z'},
+                {'country':'FR','verifiedAt':'2026-12-01T00:00:00Z'}]
+        self.assertEqual(refresh.stale_countries(tables,now),['FR','IL'])
 
 if __name__=='__main__':unittest.main()

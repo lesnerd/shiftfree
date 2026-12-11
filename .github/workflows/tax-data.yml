@@ -16,7 +16,7 @@ jobs:
   refresh:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '26'
@@ -39,7 +39,7 @@ jobs:
           SHIFT_FREE_TAX_CATALOG: /tmp/shiftfree-tax-publish/catalog.json
         run: swift test
       - name: Keep update evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: official-tax-catalog
           path: /tmp/shiftfree-tax-publish/catalog.json
@@ -48,8 +48,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/tax/publish.py /tmp/shiftfree-tax-publish/catalog.json
-      - name: Surface source failures
+      - name: Surface stale sources
         if: steps.sources.outcome == 'failure'
         run: |
-          echo 'One or more sources failed. Their prior verification dates were preserved; see warnings.'
+          echo 'A country has not been verified for over 7 days; repair its source before the app stops estimating. See the warnings above.'
           exit 1

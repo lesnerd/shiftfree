@@ -184,7 +184,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
           ASC_KEY_PATH: ${{ runner.temp }}/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}.p8
           BUILD_NUMBER: ${{ github.run_number }}
-          MARKETING_VERSION: '1.1'
+          MARKETING_VERSION: '1.2'
         run: python3 scripts/publish_release.py
       - name: Remove signing material
         if: always()

@@ -72,6 +72,10 @@ def prepare():
         if not udid:
             raise RuntimeError('No iPhone simulator is available for this Xcode.')
 
+    # A simulator still booting during the test run cannot start the UI test runner or app in time.
+    print('Booting simulator and waiting for it to finish.', flush=True)
+    run('xcrun', 'simctl', 'bootstatus', udid, '-b', timeout=1200)
+
     destination = f'platform=iOS Simulator,id={udid}'
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as output:

@@ -18,14 +18,15 @@ class SimulatorTests(unittest.TestCase):
     def test_uses_any_existing_iphone(self):
         inventory = {'runtimes': [RUNTIME], 'devicetypes': [PHONE], 'devices': {
             RUNTIME['identifier']: [{'udid': 'existing', 'name': 'iPhone', 'isAvailable': True}]}}
-        with patch.object(simulator, 'run', side_effect=['26.6', json.dumps(inventory)]) as run:
+        with patch.object(simulator, 'run', side_effect=['26.6', json.dumps(inventory), '']) as run:
             self.assertEqual(simulator.prepare(), 'platform=iOS Simulator,id=existing')
-        self.assertEqual([call.args[1] for call in run.call_args_list], ['--sdk', 'simctl'])
+        self.assertEqual([call.args[1] for call in run.call_args_list], ['--sdk', 'simctl', 'simctl'])
+        self.assertEqual(run.call_args_list[-1].args, ('xcrun', 'simctl', 'bootstatus', 'existing', '-b'))
 
     @patch.dict('os.environ', {}, clear=True)
     def test_creates_one_iphone_when_the_runner_has_none(self):
         inventory = {'runtimes': [RUNTIME], 'devicetypes': [PHONE], 'devices': {}}
-        with patch.object(simulator, 'run', side_effect=['26.6', json.dumps(inventory), 'created']) as run:
+        with patch.object(simulator, 'run', side_effect=['26.6', json.dumps(inventory), 'created', '']) as run:
             self.assertEqual(simulator.prepare(), 'platform=iOS Simulator,id=created')
         self.assertEqual(run.call_args_list[2].args,
                          ('xcrun', 'simctl', 'create', 'ShiftFree CI', 'phone-type', RUNTIME['identifier']))
@@ -34,7 +35,7 @@ class SimulatorTests(unittest.TestCase):
     def test_downloads_a_runtime_before_creating_a_phone(self):
         empty = json.dumps({'runtimes': [], 'devicetypes': [], 'devices': {}})
         ready = {'runtimes': [RUNTIME], 'devicetypes': [PHONE], 'devices': {}}
-        with patch.object(simulator, 'run', side_effect=['26.6', empty, '', json.dumps(ready), 'created']) as run:
+        with patch.object(simulator, 'run', side_effect=['26.6', empty, '', json.dumps(ready), 'created', '']) as run:
             simulator.prepare()
         self.assertEqual(run.call_args_list[2].args, ('xcodebuild', '-downloadPlatform', 'iOS'))
 

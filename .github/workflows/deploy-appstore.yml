@@ -142,6 +142,10 @@ jobs:
           security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep -q 'Apple Development'
           security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep -q 'Apple Distribution'
           rm "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/development-certificate.p12"
+      - name: Reset Swift package cache
+        run: |
+          set -euo pipefail
+          xcodebuild -resolvePackageDependencies -project ShiftFree.xcodeproj -scheme ShiftFree
       - name: Archive app and widget
         run: |
           set -euo pipefail

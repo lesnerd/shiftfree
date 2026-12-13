@@ -1,1 +1,1 @@
-ShiftFree now includes privacy-conscious ads on the Reports screen and after you share a report. Ads are not personalized, and the app does not ask to track you across other companies’ apps. Your schedule and pay details are not sent with ad requests.
+All features remain free. Banners now appear on Schedule and Jobs. You may also see an ad when returning to ShiftFree, at most twice in 24 hours. You can manage ad privacy choices in Settings.

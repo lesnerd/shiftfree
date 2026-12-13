@@ -46,6 +46,7 @@ jobs:
       TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
       APP_ID: ${{ vars.ADMOB_APP_ID }}
       BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+      OPEN_ID: ${{ vars.ADMOB_APP_OPEN_ID }}
       INTERSTITIAL_ID: ${{ vars.ADMOB_INTERSTITIAL_ID }}
       API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
@@ -75,6 +76,12 @@ jobs:
               value = os.environ.get(key, '')
               if not re.fullmatch(pattern, value) or '3940256099942544' in value:
                   print(f'::error::Configure a production AdMob {key} in repository variables'); missing.append(key)
+          if not os.environ.get('OPEN_ID'):
+              missing.append('OPEN_ID')
+          else:
+              unit = os.environ['OPEN_ID']
+              if not re.fullmatch(r'ca-app-pub-[0-9]{16}/[0-9]{10}', unit) or '3940256099942544' in unit or unit in (os.environ['BANNER_ID'], os.environ['INTERSTITIAL_ID']):
+                  sys.exit('Configure a distinct production ADMOB_APP_OPEN_ID')
           if missing: sys.exit(1)
           PY
       - name: Configure production ad IDs and build number
@@ -92,7 +99,7 @@ jobs:
               p.write_bytes(plistlib.dumps(data))
           p = pathlib.Path('App/Ads.swift')
           data = p.read_text()
-          for old, new in [('ca-app-pub-3940256099942544/2435281174', os.environ['BANNER_ID']), ('ca-app-pub-3940256099942544/4411468910', os.environ['INTERSTITIAL_ID'])]:
+          for old, new in [('ca-app-pub-3940256099942544/5575463023', os.environ.get('OPEN_ID', '')), ('ca-app-pub-3940256099942544/2435281174', os.environ['BANNER_ID']), ('ca-app-pub-3940256099942544/4411468910', os.environ['INTERSTITIAL_ID'])]:
               if data.count(old) != 1: raise SystemExit('Expected test ad unit not found exactly once')
               data = data.replace(old, new)
           p.write_text(data)
@@ -188,7 +195,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
           ASC_KEY_PATH: ${{ runner.temp }}/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}.p8
           BUILD_NUMBER: ${{ github.run_number }}
-          MARKETING_VERSION: '1.2'
+          MARKETING_VERSION: '1.2.1'
         run: python3 scripts/publish_release.py
       - name: Remove signing material
         if: always()

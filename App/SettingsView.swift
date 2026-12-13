@@ -26,7 +26,9 @@ struct SettingsView: View {
                     Link("Privacy policy", destination: URL(string: "https://github.com/lesnerd/shiftfree/blob/main/PRIVACY.md")!)
                     Button("Ad privacy choices") { Task { await ads.privacyOptions() } }
                     Button("Report an ad") { ads.reportAd() }
+                    #if DEBUG
                     Text("All features are free. Ads never unlock features. Test ads only in this development build.").font(.caption)
+                    #endif
                 }
                 Section("About estimates") {
                     Text("Gross estimates, before tax. Daily, weekly and monthly overtime never stack. Monthly overtime is optional and counts regular hours only. Premiums are additive. Unpaid breaks are deducted from the end. Default weekend: Saturday and Sunday. A raise keeps earlier shifts at the earlier rate. Other rule changes recalculate history.")

@@ -7,7 +7,7 @@ import SwiftUI
         WindowGroup {
             RootView().environmentObject(store).environmentObject(ads)
                 .task { store.publishWidget(); await store.refreshReminders(); await ads.prepare() }
-                .onChange(of: phase) { _, value in if value == .active { Task { await store.refreshReminders() } } }
+                .onChange(of: phase) { _, value in ads.sceneChanged(value); if value == .active { Task { await store.refreshReminders() } } }
                 .alert("Unable to complete", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) { Button("OK") { store.error = nil } } message: { Text(store.error ?? "") }
         }
     }
@@ -43,6 +43,7 @@ struct ShiftRow: View {
 }
 struct ScheduleView: View {
     @EnvironmentObject var store: Store
+    @EnvironmentObject var ads: Ads
     @Environment(\.calendar) private var calendar
     @State private var day = Date()
     @State private var span = CalendarSpan.month
@@ -82,6 +83,9 @@ struct ScheduleView: View {
                 clockSection
                 workingSection
             }.navigationTitle("ShiftFree")
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if ads.showBanner { AdPlacement().padding(.horizontal, 8).background(.regularMaterial) }
+                }
                 .searchable(text: $query, prompt: Text("Search shifts"))
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {

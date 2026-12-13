@@ -80,7 +80,7 @@ struct ReportsView: View {
             }.navigationTitle("Reports")
                 .sheet(item: $share, onDismiss: { if completedShare { completedShare = false; ads.completedReport() } }) { file in ShareSheet(url: file.url) { completedShare = true } }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if ads.ready { AdPlacement().padding(.horizontal, 8).background(.regularMaterial) }
+                    if ads.showBanner { AdPlacement().padding(.horizontal, 8).background(.regularMaterial) }
                 }
         }
     }

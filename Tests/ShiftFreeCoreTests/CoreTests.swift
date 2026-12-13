@@ -405,6 +405,26 @@ final class CoreTests: XCTestCase {
         let csv = Exchange.csv(archive: a, interval: DateInterval(start: date("2026-12-01T00:00:00Z"), end: date("2026-12-02T00:00:00Z")))
         XCTAssertTrue(csv.contains("\"'=HYPERLINK("))
     }
+    func testAppOpenLimits() throws {
+        let start = Date()
+        var policy = AdPolicy(firstUse: start)
+        func allowed(_ seconds: Double) -> Bool {
+            policy.allowsOpen(now: start.addingTimeInterval(seconds), consent: true)
+        }
+        XCTAssertFalse(allowed(86399))
+        XCTAssertTrue(allowed(86400))
+        let first = start.addingTimeInterval(86400)
+        XCTAssertFalse(policy.allowsOpen(now: first, consent: false))
+        policy.recordOpen(now: first)
+        XCTAssertFalse(policy.eligible(now: first, consent: true, completedReport: true))
+        XCTAssertFalse(allowed(100799))
+        XCTAssertTrue(allowed(100800))
+        policy.recordOpen(now: start.addingTimeInterval(100800))
+        policy = try JSONDecoder().decode(AdPolicy.self, from: JSONEncoder().encode(policy))
+        XCTAssertFalse(allowed(172799))
+        XCTAssertTrue(allowed(172800))
+    }
+
     func testAdsRespectConsentGraceAndRollingCaps() {
         let start = date("2026-12-01T00:00:00Z"); var policy = AdPolicy(firstUse: start)
         XCTAssertFalse(policy.eligible(now: start, consent: true, completedReport: true))

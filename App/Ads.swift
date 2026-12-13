@@ -4,6 +4,61 @@ import UserMessagingPlatform
 
 @MainActor final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     @Published private(set) var ready = false
+    static let openID = "ca-app-pub-3940256099942544/5575463023"
+    private var cachedOpen: (ad: AppOpenAd, loaded: Date)?
+    private var loadingOpen = false
+    @Published private var backgrounded: Date?
+    private var showingOpen = false
+    @Published private var suppressBanners = false
+    var showBanner: Bool { ready && !suppressBanners && backgrounded == nil }
+
+    private func preloadOpen() async {
+        guard ready, ConsentInformation.shared.canRequestAds, !loadingOpen,
+              !showingOpen, cachedOpen == nil, !Self.openID.isEmpty,
+              policy.allowsOpen(now: Date(), consent: true) else { return }
+        loadingOpen = true
+        defer { loadingOpen = false }
+        let token = generation
+        guard let ad = try? await AppOpenAd.load(with: Self.openID, request: Self.request()),
+              token == generation, ready, ConsentInformation.shared.canRequestAds else { return }
+        ad.fullScreenContentDelegate = self
+        cachedOpen = (ad, Date())
+    }
+
+    func sceneChanged(_ phase: ScenePhase) {
+        if phase == .background {
+            backgrounded = Date()
+            return
+        }
+        guard phase == .active, let away = backgrounded else { return }
+        backgrounded = nil
+        let now = Date()
+        if let cachedOpen, now.timeIntervalSince(cachedOpen.loaded) >= 14400 { self.cachedOpen = nil }
+        guard now.timeIntervalSince(away) >= 60, !suppressBanners,
+              policy.allowsOpen(now: now, consent: ready && ConsentInformation.shared.canRequestAds),
+              let cachedOpen, now >= cachedOpen.loaded,
+              let root = (UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+                .first { $0.activationState == .foregroundActive })?.keyWindow?.rootViewController,
+              root.presentedViewController == nil else {
+            Task { await preloadOpen() }
+            return
+        }
+        self.cachedOpen = nil
+        showingOpen = true
+        suppressBanners = true
+        policy.recordOpen(now: now)
+        persist()
+        cachedOpen.ad.present(from: root)
+    }
+
+    private func finishOpen() {
+        showingOpen = false
+        Task {
+            try? await Task.sleep(for: .seconds(30))
+            suppressBanners = false
+        }
+    }
+
     private var interstitial: InterstitialAd?
     private var loadedAt: Date?
     private var generation = 0
@@ -35,7 +90,7 @@ import UserMessagingPlatform
         MobileAds.shared.requestConfiguration.setPublisherFirstPartyIDEnabled(false)
         await MobileAds.shared.start()
         ready = ConsentInformation.shared.canRequestAds
-        if ready { await loadInterstitial() }
+        if ready { Task { await preloadOpen() }; await loadInterstitial() }
     }
     private func loadInterstitial() async {
         guard ready, ConsentInformation.shared.canRequestAds else { return }
@@ -47,7 +102,7 @@ import UserMessagingPlatform
         } catch { interstitial = nil }
     }
     func privacyOptions() async {
-        generation += 1; ready = false; interstitial = nil
+        generation += 1; cachedOpen = nil; ready = false; interstitial = nil
         do {
             if ConsentInformation.shared.privacyOptionsRequirementStatus == .required { try await ConsentForm.presentPrivacyOptionsForm(from: nil) }
             await enableIfAllowed()
@@ -62,8 +117,12 @@ import UserMessagingPlatform
         policy.record(now: now); persist(); interstitial = nil
         ad.present(from: nil)
     }
-    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) { Task { await loadInterstitial() } }
-    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { interstitial = nil }
+    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        if ad is AppOpenAd { finishOpen() } else { Task { await loadInterstitial() } }
+    }
+    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
+        if ad is AppOpenAd { finishOpen() } else { interstitial = nil }
+    }
     func reportAd() { UIApplication.shared.open(URL(string: "https://support.google.com/ads/troubleshooter/4578507")!) }
 }
 struct AdPlacement: View {

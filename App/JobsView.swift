@@ -14,6 +14,7 @@ extension JobColor {
 }
 struct JobsView: View {
     @EnvironmentObject var store: Store
+    @EnvironmentObject var ads: Ads
     @State private var editing: Job?
     var body: some View {
         NavigationStack {
@@ -28,6 +29,9 @@ struct JobsView: View {
                     }.foregroundStyle(.primary)
                 }
             }.navigationTitle("Jobs").toolbar { Button { editing = Job(name: "", currency: Locale.current.currency?.identifier ?? "USD") } label: { Label("Add job", systemImage: "plus") } }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if ads.showBanner { AdPlacement().padding(.horizontal, 8).background(.regularMaterial) }
+                }
                 .sheet(item: $editing) { JobEditor(job: $0) }
         }
     }

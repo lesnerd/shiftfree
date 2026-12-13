@@ -121,8 +121,19 @@ public struct AdPolicy: Codable, Sendable {
     public var firstUse: Date
     public var impressions: [Date] = []
     public init(firstUse: Date = Date()) { self.firstUse = firstUse }
+    // Optional so existing installations retain their first-use date and report history.
+    private var opens: [Date]?
+    public func allowsOpen(now: Date, consent: Bool) -> Bool {
+        let recent = (opens ?? []).filter { now.timeIntervalSince($0) < 86400 }
+        return consent && now.timeIntervalSince(firstUse) >= 86400 && recent.count < 2
+            && recent.allSatisfy { now.timeIntervalSince($0) >= 14400 }
+            && impressions.allSatisfy { now.timeIntervalSince($0) >= 1800 }
+    }
+    public mutating func recordOpen(now: Date) {
+        opens = (opens ?? []).filter { now.timeIntervalSince($0) < 86400 } + [now]
+    }
     public func eligible(now: Date, consent: Bool, completedReport: Bool) -> Bool {
-        consent && completedReport && now.timeIntervalSince(firstUse) >= 86400 && impressions.filter { now.timeIntervalSince($0) < 86400 }.count < 2 && (impressions.max().map { now.timeIntervalSince($0) >= 1800 } ?? true)
+        consent && completedReport && (opens ?? []).allSatisfy { now.timeIntervalSince($0) >= 1800 } && now.timeIntervalSince(firstUse) >= 86400 && impressions.filter { now.timeIntervalSince($0) < 86400 }.count < 2 && (impressions.max().map { now.timeIntervalSince($0) >= 1800 } ?? true)
     }
     public mutating func record(now: Date) { impressions = impressions.filter { now.timeIntervalSince($0) < 86400 }; impressions.append(now) }
 }

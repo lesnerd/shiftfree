@@ -30,6 +30,7 @@ Set these repository **variables** under Settings → Secrets and variables → 
 | `APPLE_TEAM_ID` | Ten-character Apple Developer team ID |
 | `ADMOB_APP_ID` | Production iOS app ID (`ca-app-pub-…~…`) |
 | `ADMOB_BANNER_ID` | Production banner unit ID (`ca-app-pub-…/…`) |
+| `ADMOB_APP_OPEN_ID` | Production App Open unit, distinct from the banner and interstitial. |
 | `ADMOB_INTERSTITIAL_ID` | Production interstitial unit ID (`ca-app-pub-…/…`) |
 
 Configure UMP regional messages in AdMob and verify them on real devices. The deployment job rejects missing IDs and Google's sample publisher ID. It replaces test IDs in the CI checkout only; development builds keep test ads. Review the current SKAdNetwork list and SDK privacy disclosures before distributing. Set up a published privacy policy/support page, App Store privacy labels and age rating as described in RELEASE.md.

@@ -47,38 +47,47 @@ final class SmokeTests: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15), app.debugDescription)
     }
-    private func tapEarningsSwitch(_ row: XCUIElement, expecting value: String) {
-        // Some iOS versions expose the entire form row as a switch. Use the
-        // thumb area in this English fixture, independent of the row width.
-        XCTAssertTrue(row.wait(for: \.isHittable, toEqual: true, timeout: 15))
-        let inset = min(row.frame.width / 2, 44)
-        row.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
-            .withOffset(CGVector(dx: -inset, dy: 0)).tap()
-        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: row)
-        wait(for: [changed], timeout: 15)
+    private func tapEarningsSwitch(_ control: XCUIElement, expecting value: String) {
+        XCTAssertTrue(control.wait(for: \.isHittable, toEqual: true, timeout: 30))
+        // SwiftUI exposes the form row and its interactive switch separately.
+        let innerSwitch = control.switches.firstMatch
+        (innerSwitch.exists ? innerSwitch : control).tap()
+        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: control)
+        wait(for: [changed], timeout: 30)
     }
 
-    func testLiveShift() {
+    private func liveShiftApp() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-ShiftFreeUITesting", "-LiveShiftFixture"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 30))
         XCTAssertFalse(app.staticTexts["Estimated gross"].exists)
+        return app
+    }
+
+    func testHomeEarningsPrivacy() {
+        let app = liveShiftApp()
         app.buttons["Settings"].tap()
         let earnings = app.switches["showHomeEarnings"]
         XCTAssertTrue(earnings.waitForExistence(timeout: 15))
         XCTAssertEqual(earnings.value as? String, "0")
         tapEarningsSwitch(earnings, expecting: "1")
         app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 15))
         app.buttons["Settings"].tap()
         XCTAssertTrue(earnings.waitForExistence(timeout: 15))
         XCTAssertEqual(earnings.value as? String, "1")
         tapEarningsSwitch(earnings, expecting: "0")
         app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 15))
         XCTAssertFalse(app.staticTexts["Estimated gross"].exists)
+    }
+
+    func testLiveShift() {
+        let app = liveShiftApp()
         for label in ["Start", "Now", "End", "Remaining"] {
             XCTAssertTrue(app.staticTexts[label].exists, "Missing live shift label " + label)
         }
@@ -102,9 +111,10 @@ final class SmokeTests: XCTestCase {
         }
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: app.buttons["Start break"])
-        wait(for: [ready], timeout: 15)
-        app.buttons["Start break"].tap()
+        let startBreak = app.buttons["Start break"]
+        if !startBreak.isHittable { app.swipeUp() }
+        XCTAssertTrue(startBreak.wait(for: \.isHittable, toEqual: true, timeout: 30))
+        startBreak.tap()
         XCTAssertTrue(app.buttons["End break"].waitForExistence(timeout: 15))
         app.buttons["End break"].tap()
         app.buttons["Clock out"].tap()

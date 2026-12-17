@@ -1,4 +1,7 @@
 import importlib.util
+import os
+import plistlib
+from unittest.mock import Mock, patch
 from pathlib import Path
 import subprocess
 import tempfile
@@ -23,6 +26,36 @@ class PublishReleaseTests(unittest.TestCase):
             raw = publish.der_to_raw(der)
         self.assertEqual(len(raw), 64)
 
+    def test_versions_match(self):
+        def version(target):
+            return plistlib.loads((publish.ROOT / target / 'Info.plist').read_bytes())['CFBundleShortVersionString']
+        self.assertEqual(version('App'), version('Widget'))
+
+    def test_draft_stops_after_adding_review_item(self):
+        client = Mock()
+        client.request.return_value = {'data': {'id': 'draft'}}
+        version = {'id': 'version', 'attributes': {'appStoreState': 'PREPARE_FOR_SUBMISSION', 'versionString': '1.3'}}
+        build = {'id': 'build', 'attributes': {'version': '12'}}
+        with patch.object(publish, 'require_screenshots'):
+            publish.prepare_app_store(client, 'app', version, build)
+        self.assertEqual([call.args[:2] for call in client.request.call_args_list], [
+            ('PATCH', 'appStoreVersions/version/relationships/build'),
+            ('POST', 'reviewSubmissions'),
+            ('POST', 'reviewSubmissionItems'),
+        ])
+
+    def test_no_distribution_without_explicit_opt_in(self):
+        env = dict(ASC_KEY_ID='test', ASC_ISSUER_ID='test', ASC_KEY_PATH='test', BUILD_NUMBER='12')
+        with patch.dict(os.environ, env, clear=True), patch.object(publish, 'Client') as client, \
+                patch.object(publish, 'wait_for_build'), patch.object(publish, 'ensure_encryption'), \
+                patch.object(publish, 'publish_testflight') as distribute, \
+                patch.object(publish, 'ensure_version', return_value=({}, [])), \
+                patch.object(publish, 'ensure_privacy_url'), patch.object(publish, 'ensure_metadata'), \
+                patch.object(publish, 'prepare_app_store') as prepare:
+            client.return_value.request.return_value = {'data': [{'id': 'app'}]}
+            publish.main()
+            distribute.assert_not_called()
+            self.assertIs(prepare.call_args.args[-1], False)
 
 if __name__ == '__main__':
     unittest.main()

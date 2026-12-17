@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Publish an uploaded build to TestFlight and submit its App Store version for review.
-
-The workflow uploads the IPA first. This script waits until Apple finishes processing
-that build, answers export compliance, distributes it to existing TestFlight groups,
-and submits the matching App Store version. Approval still belongs to Apple. The
-version releases automatically after approval.
-"""
+"""Prepare a processed App Store build. Only submit and distribute on explicit opt-in."""
 import base64
 import json
 import os
+import plistlib
 from pathlib import Path
 import subprocess
 import time
@@ -23,7 +18,7 @@ SUPPORT_URL = 'https://lesnerd.github.io/shiftfree/'
 PRIVACY_URL = 'https://lesnerd.github.io/shiftfree/privacy.html'
 DESCRIPTION = (
     'ShiftFree is a shift calendar, time clock and pay estimator for iPhone and iPad. '
-    'Your schedule stays on your device. There is no account to create. '
+    'You can keep your schedule on your device or sync shifts to Apple Calendar. There is no account to create. '
     'Pay figures are estimates, not payroll, withholding, or tax advice.'
 )
 KEYWORDS = 'shift calendar,time clock,overtime,pay estimate,schedule,roster'
@@ -233,19 +228,7 @@ def ensure_version(client, app_id, marketing_version):
     match = next((version for version in versions if version['attributes'].get('versionString') == marketing_version), None)
     if match:
         return match, []
-    try:
-        return create_version(client, app_id, marketing_version), []
-    except APIError as error:
-        blockers = [version for version in versions if version['attributes'].get('appStoreState') == 'PREPARE_FOR_SUBMISSION']
-        if len(blockers) != 1:
-            listed = ', '.join(f"{version['attributes'].get('versionString')} {version['attributes'].get('appStoreState')}" for version in versions)
-            raise SystemExit(f'Could not create {marketing_version}. Existing versions: {listed}\n{error}') from error
-        blocker = blockers[0]
-        copied = client.get_all(f"appStoreVersions/{blocker['id']}/appStoreVersionLocalizations?limit=50")
-        label = blocker['attributes'].get('versionString')
-        print(f'Replacing unsubmitted App Store version {label} with {marketing_version}')
-        client.request('DELETE', f"appStoreVersions/{blocker['id']}")
-        return create_version(client, app_id, marketing_version), copied
+    return create_version(client, app_id, marketing_version), []
 
 
 def ensure_metadata(client, version, previous_versions, copied_localizations):
@@ -337,7 +320,7 @@ def ensure_metadata(client, version, previous_versions, copied_localizations):
                     },
                     'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version['id']}}},
                 }})
-                print('Copied the existing App Review contact onto 1.1')
+                print('Copied the existing App Review contact')
                 break
         else:
             raise SystemExit('App Review contact is missing. Add a name, email and phone on the version in App Store Connect, then rerun the workflow.')
@@ -366,11 +349,10 @@ def require_screenshots(client, version):
             raise SystemExit(f'App Store version {version["attributes"].get("versionString")} has no screenshots for {locale}. Upload them in App Store Connect, then rerun the workflow.')
 
 
-def submit_app_store(client, app_id, version, build):
+def prepare_app_store(client, app_id, version, build, submit=False):
     state = version['attributes'].get('appStoreState')
-    if state in {'WAITING_FOR_REVIEW', 'IN_REVIEW', 'READY_FOR_SALE', 'PENDING_DEVELOPER_RELEASE'}:
-        print(f'App Store version is already {state}')
-        return
+    if state not in EDITABLE:
+        raise SystemExit(f'Cannot prepare a version in state {state}')
     client.request('PATCH', f"appStoreVersions/{version['id']}/relationships/build", {
         'data': {'type': 'builds', 'id': build['id']},
     })
@@ -388,6 +370,10 @@ def submit_app_store(client, app_id, version, build):
             'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version['id']}},
         },
     }})
+    if not submit:
+        print(f'Added version {version["attributes"]["versionString"]} to the review draft without submitting it.')
+        print(f'https://appstoreconnect.apple.com/apps/{app_id}/distribution/ios/version/inflight')
+        return
     client.request('PATCH', f'reviewSubmissions/{submission_id}', {'data': {
         'type': 'reviewSubmissions', 'id': submission_id, 'attributes': {'submitted': True},
     }})
@@ -399,7 +385,8 @@ def main():
     issuer = os.environ['ASC_ISSUER_ID']
     key_path = os.environ['ASC_KEY_PATH']
     build_number = os.environ['BUILD_NUMBER']
-    marketing_version = os.environ.get('MARKETING_VERSION', '1.1')
+    marketing_version = plistlib.loads((ROOT / 'App/Info.plist').read_bytes())['CFBundleShortVersionString']
+    submit = os.environ.get('SUBMIT_FOR_REVIEW') == 'true'
     client = Client(key_path, key_id, issuer)
     apps = client.request('GET', f'apps?filter[bundleId]={BUNDLE_ID}&limit=2')
     if not apps.get('data'):
@@ -407,12 +394,13 @@ def main():
     app_id = apps['data'][0]['id']
     build = wait_for_build(client, app_id, build_number, marketing_version)
     ensure_encryption(client, build)
-    publish_testflight(client, app_id, build)
+    if submit:
+        publish_testflight(client, app_id, build)
     versions = client.get_all(f'apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20')
     version, copied = ensure_version(client, app_id, marketing_version)
     ensure_privacy_url(client, app_id)
     ensure_metadata(client, version, versions, copied)
-    submit_app_store(client, app_id, version, build)
+    prepare_app_store(client, app_id, version, build, submit)
 
 
 if __name__ == '__main__':

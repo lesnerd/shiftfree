@@ -2,6 +2,12 @@ name: Deploy to TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      submit:
+        description: 'Distribute to TestFlight groups and submit to Apple for review (unchecked prepares a draft only)'
+        type: boolean
+        default: false
+        required: false
 
 permissions:
   contents: read
@@ -189,13 +195,13 @@ jobs:
             echo '::error::App Store Connect did not confirm a successful upload'
             exit 1
           fi
-      - name: Submit to TestFlight and App Store review
+      - name: Prepare App Store version and optionally submit
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
           ASC_KEY_PATH: ${{ runner.temp }}/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}.p8
           BUILD_NUMBER: ${{ github.run_number }}
-          MARKETING_VERSION: '1.2.1'
+          SUBMIT_FOR_REVIEW: ${{ inputs.submit && 'true' || 'false' }}
         run: python3 scripts/publish_release.py
       - name: Remove signing material
         if: always()

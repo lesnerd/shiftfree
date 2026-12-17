@@ -31,19 +31,26 @@ for lang, text in translations.items():
     values=text.split('|'); assert len(values)==len(keys),(lang,len(values),len(keys))
     for key,value in zip(keys,values):
         strings.setdefault(key,{'localizations':{'en':{'stringUnit':{'state':'translated','value':key}}}})['localizations'][lang]={'stringUnit':{'state':'translated','value':value}}
-from extra_localizations import keys as extra_keys, translations as extra_translations
+from extra_localizations import keys as extra_keys, translations as extra_translations, ENGLISH_FALLBACK_KEYS as ui_fallbacks
 for lang, text in extra_translations.items():
     values=text.split('|'); assert len(values)==len(extra_keys),(lang,len(values),len(extra_keys))
     for key,value in zip(extra_keys,values):
         strings.setdefault(key,{'localizations':{'en':{'stringUnit':{'state':'translated','value':key}}}})['localizations'][lang]={'stringUnit':{'state':'translated','value':value}}
 for lang in translations:
     strings.setdefault('ShiftFree',{'localizations':{}})['localizations'][lang]={'stringUnit':{'state':'translated','value':'ShiftFree'}}
-from tax_localizations import ENGLISH_FALLBACK_KEYS
+from tax_localizations import ENGLISH_FALLBACK_KEYS as tax_fallbacks
+ENGLISH_FALLBACK_KEYS = tax_fallbacks + ui_fallbacks
 for key in ENGLISH_FALLBACK_KEYS:
     strings.setdefault(key, {"localizations": {"en": {"stringUnit": {"state": "translated", "value": key}}}})
 for key, entry in strings.items():
     if key in ENGLISH_FALLBACK_KEYS and len(entry["localizations"]) == 1:
         continue
     assert len(entry['localizations']) == 17, (key,len(entry['localizations']))
-(root/'Resources/Localizable.xcstrings').write_text(json.dumps({'sourceLanguage':'en','strings':strings,'version':'1.0'},ensure_ascii=False,indent=2)+'\n')
+# Keep the published order stable across filesystems. Only reuse key order,
+# never catalog values, so CI still detects missing or changed translations.
+catalog = root / 'Resources/Localizable.xcstrings'
+previous = json.loads(catalog.read_text())['strings'] if catalog.exists() else {}
+order = [key for key in previous if key in strings] + sorted(strings.keys() - previous.keys())
+strings = {key: strings[key] for key in order}
+catalog.write_text(json.dumps({'sourceLanguage':'en','strings':strings,'version':'1.0'},ensure_ascii=False,indent=2)+'\n')
 print(f'{len(strings)} catalog keys; {sum(len(e["localizations"]) == 1 for e in strings.values())} English-only keys; translation drafts require human review.')

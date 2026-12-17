@@ -25876,6 +25876,556 @@
           }
         }
       }
+    },
+    "Actual hours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actual hours"
+          }
+        }
+      }
+    },
+    "Actual minus scheduled (hours)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actual minus scheduled (hours)"
+          }
+        }
+      }
+    },
+    "Add a job and hourly rate to see live earnings, breaks and time left in your shift.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a job and hourly rate to see live earnings, breaks and time left in your shift."
+          }
+        }
+      }
+    },
+    "Allow full calendar access in iOS Settings to sync shifts.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow full calendar access in iOS Settings to sync shifts."
+          }
+        }
+      }
+    },
+    "Apple Calendar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Calendar"
+          }
+        }
+      }
+    },
+    "Applies to all scheduled shifts. These are notifications and may be silenced by Focus or device settings.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies to all scheduled shifts. These are notifications and may be silenced by Focus or device settings."
+          }
+        }
+      }
+    },
+    "Breaks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breaks"
+          }
+        }
+      }
+    },
+    "Calendar unavailable. Check your default calendar account and the ShiftFree calendar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar unavailable. Check your default calendar account and the ShiftFree calendar."
+          }
+        }
+      }
+    },
+    "Clock in to track your hours and watch your estimated earnings grow.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clock in to track your hours and watch your estimated earnings grow."
+          }
+        }
+      }
+    },
+    "Clock-in reminder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clock-in reminder"
+          }
+        }
+      }
+    },
+    "Clock-out reminder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clock-out reminder"
+          }
+        }
+      }
+    },
+    "Clocked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clocked"
+          }
+        }
+      }
+    },
+    "Earnings dashboard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earnings dashboard"
+          }
+        }
+      }
+    },
+    "Edit expected end": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit expected end"
+          }
+        }
+      }
+    },
+    "End": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        }
+      }
+    },
+    "Estimate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate"
+          }
+        }
+      }
+    },
+    "Estimated gross": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated gross"
+          }
+        }
+      }
+    },
+    "Estimated gross including scheduled shifts and paid leave": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated gross including scheduled shifts and paid leave"
+          }
+        }
+      }
+    },
+    "Expected end": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected end"
+          }
+        }
+      }
+    },
+    "Gross change from last month": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gross change from last month"
+          }
+        }
+      }
+    },
+    "Gross estimate before tax, adjustments and clock rounding. Unpaid breaks pause earnings.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gross estimate before tax, adjustments and clock rounding. Unpaid breaks pause earnings."
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      }
+    },
+    "Keep timer running": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep timer running"
+          }
+        }
+      }
+    },
+    "Leave for work": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave for work"
+          }
+        }
+      }
+    },
+    "Live Activity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activity"
+          }
+        }
+      }
+    },
+    "No account. Schedules stay on-device unless exported or synced to Calendar. Roster photos are processed locally and not saved.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account. Schedules stay on-device unless exported or synced to Calendar. Roster photos are processed locally and not saved."
+          }
+        }
+      }
+    },
+    "No end time set": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No end time set"
+          }
+        }
+      }
+    },
+    "Now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
+          }
+        }
+      }
+    },
+    "One-way sync for the next year. Job names and scheduled times go to a ShiftFree calendar in your default account. Changes here replace calendar edits. Turning sync off leaves existing events.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-way sync for the next year. Job names and scheduled times go to a ShiftFree calendar in your default account. Changes here replace calendar edits. Turning sync off leaves existing events."
+          }
+        }
+      }
+    },
+    "Overtime including double time": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overtime including double time"
+          }
+        }
+      }
+    },
+    "Paid time": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid time"
+          }
+        }
+      }
+    },
+    "Past end": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past end"
+          }
+        }
+      }
+    },
+    "Ready to work?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to work?"
+          }
+        }
+      }
+    },
+    "Remaining": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remaining"
+          }
+        }
+      }
+    },
+    "Scheduled hours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled hours"
+          }
+        }
+      }
+    },
+    "Scheduled now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled now"
+          }
+        }
+      }
+    },
+    "Set expected end": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set expected end"
+          }
+        }
+      }
+    },
+    "Shift progress": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift progress"
+          }
+        }
+      }
+    },
+    "Show estimated earnings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show estimated earnings"
+          }
+        }
+      }
+    },
+    "Shows estimated gross pay on the Lock Screen and Dynamic Island. Open ShiftFree to refresh the amount.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows estimated gross pay on the Lock Screen and Dynamic Island. Open ShiftFree to refresh the amount."
+          }
+        }
+      }
+    },
+    "Six-month trend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Six-month trend"
+          }
+        }
+      }
+    },
+    "Smart shift alerts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart shift alerts"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "Sync scheduled shifts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync scheduled shifts"
+          }
+        }
+      }
+    },
+    "This only sets the progress indicator. Clock out when you finish.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This only sets the progress indicator. Clock out when you finish."
+          }
+        }
+      }
+    },
+    "Time to leave for work.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time to leave for work."
+          }
+        }
+      }
+    },
+    "Time to wake up for your shift.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time to wake up for your shift."
+          }
+        }
+      }
+    },
+    "Use actual hours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use actual hours"
+          }
+        }
+      }
+    },
+    "Use clocked hours for pay?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use clocked hours for pay?"
+          }
+        }
+      }
+    },
+    "Wake up": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake up"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Working"
+          }
+        }
+      }
+    },
+    "Your scheduled shift is ending. Check your time clock.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your scheduled shift is ending. Check your time clock."
+          }
+        }
+      }
+    },
+    "Your shift at a glance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shift at a glance"
+          }
+        }
+      }
+    },
+    "Your shift is starting. Remember to clock in.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shift is starting. Remember to clock in."
+          }
+        }
+      }
+    },
+    "—": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "—"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

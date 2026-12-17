@@ -47,6 +47,15 @@ final class SmokeTests: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15), app.debugDescription)
     }
+    private func tapEarningsSwitch(_ row: XCUIElement, expecting value: String) {
+        // SwiftUI can expose the whole form row as a switch with a separate
+        // interactive switch inside it. Tapping the row's center misses it.
+        let control = row.switches.firstMatch
+        (control.exists ? control : row).tap()
+        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: row)
+        wait(for: [changed], timeout: 10)
+    }
+
     func testLiveShift() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-ShiftFreeUITesting", "-LiveShiftFixture"]
@@ -57,13 +66,13 @@ final class SmokeTests: XCTestCase {
         let earnings = app.switches["showHomeEarnings"]
         XCTAssertTrue(earnings.waitForExistence(timeout: 5))
         XCTAssertEqual(earnings.value as? String, "0")
-        earnings.tap()
+        tapEarningsSwitch(earnings, expecting: "1")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 5))
         app.buttons["Settings"].tap()
         XCTAssertTrue(earnings.waitForExistence(timeout: 5))
         XCTAssertEqual(earnings.value as? String, "1")
-        earnings.tap()
+        tapEarningsSwitch(earnings, expecting: "0")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Estimated gross"].exists)

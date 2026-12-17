@@ -210,6 +210,17 @@ public struct PaydaySchedule: Codable, Equatable, Sendable {
         }
     }
 }
+public struct ScheduledHours: Codable, Equatable, Sendable {
+    public let start: Date
+    public let end: Date
+    public let breakMinutes: Int
+    public var paidHours: Double { end.timeIntervalSince(start) / 3600 - Double(breakMinutes) / 60 }
+    var valid: Bool {
+        start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 &&
+        end.timeIntervalSince(start) <= 7 * 86400 && breakMinutes >= 0 && paidHours > 0
+    }
+}
+
 public struct Shift: Identifiable, Codable, Equatable, Sendable {
     public var id = UUID()
     public var jobID: UUID
@@ -218,12 +229,14 @@ public struct Shift: Identifiable, Codable, Equatable, Sendable {
     public var unpaidBreakMinutes: Int
     public var note: String
     public var reminderMinutes: Int?
+    public var scheduled: ScheduledHours?
+    public var clocked = false
     /// Tips, bonuses or deductions in the job currency, added to that shift's gross estimate.
     public var adjustment: Decimal = 0
     public init(jobID: UUID, start: Date, end: Date, unpaidBreakMinutes: Int = 0, note: String = "", reminderMinutes: Int? = nil, adjustment: Decimal = 0) {
         self.jobID = jobID; self.start = start; self.end = end; self.unpaidBreakMinutes = unpaidBreakMinutes; self.note = note; self.reminderMinutes = reminderMinutes; self.adjustment = adjustment
     }
-    private enum CodingKeys: String, CodingKey { case id, jobID, start, end, unpaidBreakMinutes, note, reminderMinutes, adjustment }
+    private enum CodingKeys: String, CodingKey { case id, jobID, start, end, unpaidBreakMinutes, note, reminderMinutes, adjustment, scheduled, clocked }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = try values.decode(UUID.self, forKey: .id)
@@ -232,11 +245,13 @@ public struct Shift: Identifiable, Codable, Equatable, Sendable {
         end = try values.decode(Date.self, forKey: .end)
         unpaidBreakMinutes = try values.decode(Int.self, forKey: .unpaidBreakMinutes)
         note = try values.decode(String.self, forKey: .note)
+        scheduled = try values.decodeIfPresent(ScheduledHours.self, forKey: .scheduled)
+        clocked = try values.decodeIfPresent(Bool.self, forKey: .clocked) ?? false
         reminderMinutes = try values.decodeIfPresent(Int.self, forKey: .reminderMinutes)
         adjustment = try values.decodeIfPresent(Decimal.self, forKey: .adjustment) ?? 0
     }
     public var paidHours: Double { max(0, end.timeIntervalSince(start) / 3600 - Double(unpaidBreakMinutes) / 60) }
-    public var isValid: Bool { start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 && note.count <= 2000 && end > start && end.timeIntervalSince(start) <= 7 * 86400 && unpaidBreakMinutes >= 0 && Double(unpaidBreakMinutes) * 60 < end.timeIntervalSince(start) && (reminderMinutes == nil || (0...10080).contains(reminderMinutes!)) && adjustment >= -1_000_000 && adjustment <= 1_000_000 }
+    public var isValid: Bool { (scheduled == nil || (clocked && scheduled?.valid == true)) && start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 && note.count <= 2000 && end > start && end.timeIntervalSince(start) <= 7 * 86400 && unpaidBreakMinutes >= 0 && Double(unpaidBreakMinutes) * 60 < end.timeIntervalSince(start) && (reminderMinutes == nil || (0...10080).contains(reminderMinutes!)) && adjustment >= -1_000_000 && adjustment <= 1_000_000 }
 }
 public enum TimeRounding {
     /// Rounds to the nearest multiple of `minutes` past the local hour, so half-hour time zones round on their own clock.
@@ -270,19 +285,22 @@ public struct ShiftTemplate: Identifiable, Codable, Equatable, Sendable {
 public struct ClockSession: Codable, Equatable, Sendable {
     public var jobID: UUID
     public var startedAt: Date
+    public var expectedEnd: Date?
     public var breakStartedAt: Date?
     public var breakSeconds: Double = 0
     public init(jobID: UUID, startedAt: Date) { self.jobID = jobID; self.startedAt = startedAt }
-    private enum CodingKeys: String, CodingKey { case jobID, startedAt, breakStartedAt, breakSeconds }
+    private enum CodingKeys: String, CodingKey { case jobID, startedAt, breakStartedAt, breakSeconds, expectedEnd }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         jobID = try values.decode(UUID.self, forKey: .jobID)
         startedAt = try values.decode(Date.self, forKey: .startedAt)
+        expectedEnd = try values.decodeIfPresent(Date.self, forKey: .expectedEnd)
         breakStartedAt = try values.decodeIfPresent(Date.self, forKey: .breakStartedAt)
         breakSeconds = try values.decodeIfPresent(Double.self, forKey: .breakSeconds) ?? 0
     }
     public func totalBreak(at date: Date) -> Double { breakSeconds + (breakStartedAt.map { max(0, date.timeIntervalSince($0)) } ?? 0) }
     var isValid: Bool {
+        (expectedEnd.map { $0 > startedAt && $0.timeIntervalSince(startedAt) <= 7 * 86400 } ?? true) &&
         startedAt.timeIntervalSince1970 >= -2208988800 && startedAt.timeIntervalSince1970 <= 7258118400 && breakSeconds.isFinite && breakSeconds >= 0 && breakSeconds <= 7 * 86400 && (breakStartedAt.map { $0 >= startedAt && $0.timeIntervalSince1970 <= 7258118400 } ?? true)
     }
 }
@@ -333,7 +351,7 @@ public struct Archive: Codable, Equatable, Sendable {
         clock = session
     }
     /// Break time recorded on the clock becomes the shift's unpaid break. Job rounding moves only the start and end.
-    @discardableResult public mutating func clockOut(at date: Date) throws -> Shift {
+    func clockEntry(at date: Date) throws -> Shift {
         guard let clock, let job = jobs.first(where: { $0.id == clock.jobID }) else { throw DataError.invalid }
         var start = clock.startedAt, end = date
         if let zone = TimeZone(identifier: job.timeZone), job.rules.roundingMinutes > 0 {
@@ -344,7 +362,28 @@ public struct Archive: Codable, Equatable, Sendable {
         let breakMinutes = Int((clock.totalBreak(at: date) / 60).rounded())
         let shift = Shift(jobID: clock.jobID, start: start, end: end, unpaidBreakMinutes: breakMinutes)
         guard shift.isValid else { throw DataError.invalid }
+        return shift
+    }
+
+    public func matchingPlan(at date: Date) throws -> Shift? {
+        let entry = try clockEntry(at: date)
+        let matches = shifts.filter { $0.jobID == entry.jobID && $0.start < entry.end && entry.start < $0.end }
+        guard matches.count <= 1, matches.first?.clocked != true else { throw DataError.overlapping }
+        return matches.first
+    }
+
+    @discardableResult public mutating func clockOut(at date: Date, replacing plan: Shift? = nil) throws -> Shift {
+        var shift = try clockEntry(at: date)
+        shift.clocked = true
         var candidate = self
+        if let plan {
+            guard try matchingPlan(at: date) == plan else { throw DataError.invalid }
+            shift.id = plan.id
+            shift.note = plan.note
+            shift.adjustment = plan.adjustment
+            shift.scheduled = ScheduledHours(start: plan.start, end: plan.end, breakMinutes: plan.unpaidBreakMinutes)
+            candidate.shifts.removeAll { $0.id == plan.id }
+        }
         candidate.clock = nil
         candidate.shifts.append(shift)
         _ = try candidate.validated()

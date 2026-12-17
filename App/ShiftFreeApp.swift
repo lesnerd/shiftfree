@@ -6,8 +6,25 @@ import SwiftUI
     var body: some Scene {
         WindowGroup {
             RootView().environmentObject(store).environmentObject(ads)
-                .task { store.publishWidget(); await store.refreshReminders(); await ads.prepare() }
-                .onChange(of: phase) { _, value in ads.sceneChanged(value); if value == .active { Task { await store.refreshReminders() } } }
+                .task { store.publishWidget(); await store.refreshIntegrations(); await store.refreshReminders(); await ads.prepare() }
+                .task(id: store.archive) {
+                    await store.prepareLiveEarnings()
+                    if !Task.isCancelled && store.archive.clock != nil { await store.refreshActivity() }
+                }
+                .task(id: phase == .active && store.archive.clock != nil && store.archive.clock?.breakStartedAt == nil) {
+                    while phase == .active && store.archive.clock != nil && store.archive.clock?.breakStartedAt == nil && !Task.isCancelled {
+                        do { try await Task.sleep(for: .seconds(15)) } catch { return }
+                        await store.refreshActivity(periodic: true)
+                    }
+                }
+                .onChange(of: phase) { _, value in
+                    ads.sceneChanged(value)
+                    if value == .active {
+                        Task { await store.refreshIntegrations(); await store.refreshReminders() }
+                    } else if value == .inactive && store.archive.clock != nil {
+                        Task { await store.refreshActivity(periodic: true) }
+                    }
+                }
                 .alert("Unable to complete", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) { Button("OK") { store.error = nil } } message: { Text(store.error ?? "") }
         }
     }
@@ -15,11 +32,11 @@ import SwiftUI
 struct RootView: View {
     var body: some View {
         TabView {
+            HomeView().tabItem { Label("Home", systemImage: "house.fill") }
             ScheduleView().tabItem { Label("Schedule", systemImage: "calendar") }
             JobsView().tabItem { Label("Jobs", systemImage: "briefcase") }
             LeaveView().tabItem { Label("Leave", systemImage: "sun.max") }
             ReportsView().tabItem { Label("Reports", systemImage: "chart.bar.xaxis") }
-            SettingsView().tabItem { Label("Settings", systemImage: "gearshape") }
         }.tint(.teal)
     }
 }
@@ -33,6 +50,9 @@ struct ShiftRow: View {
                 Text(store.archive.jobs.first { $0.id == shift.jobID }?.name ?? "ShiftFree").font(.headline)
                 Text(shift.start.formatted(date: .abbreviated, time: .shortened))
                 Text(shift.end.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
+                if let plan = shift.scheduled {
+                    Text("Scheduled \(plan.paidHours, specifier: "%.2f") h · Actual \(shift.paidHours, specifier: "%.2f") h").font(.caption).foregroundStyle(.teal)
+                } else if shift.clocked { Text("Clocked").font(.caption) }
                 if !shift.note.isEmpty { Text(shift.note).font(.caption).lineLimit(2) }
             }
             Spacer()
@@ -151,7 +171,7 @@ struct ScheduleView: View {
                         }
                         Button("Start break") { _ = store.startClockBreak() }
                     }
-                    Button("Clock out") { _ = store.clockOut() }
+                    ClockOutButton(clock: clock)
                     Button("Discard timer", role: .destructive) { confirmDiscardClock = true }
                 } else {
                     Picker("Job", selection: Binding(get: { clockJobID ?? store.archive.jobs[0].id }, set: { clockJobID = $0 })) {
@@ -208,6 +228,16 @@ struct ShiftEditor: View {
         NavigationStack {
             Form {
                 Picker("Job", selection: $shift.jobID) { ForEach(store.archive.jobs) { Text($0.name).tag($0.id) } }
+                if let plan = shift.scheduled {
+                    Section("Scheduled hours") {
+                        LabeledContent("Starts", value: plan.start.formatted())
+                        LabeledContent("Ends", value: plan.end.formatted())
+                        LabeledContent("Unpaid break (minutes)", value: plan.breakMinutes.formatted())
+                        LabeledContent("Paid hours", value: plan.paidHours.formatted(.number.precision(.fractionLength(2))))
+                        LabeledContent("Actual minus scheduled (hours)", value: (shift.paidHours - plan.paidHours).formatted(.number.precision(.fractionLength(2))))
+                    }
+                    Text("Actual hours").font(.headline)
+                }
                 DatePicker("Starts", selection: $shift.start)
                 DatePicker("Ends", selection: $shift.end)
                 Stepper(value: $shift.unpaidBreakMinutes, in: 0...720, step: 5) { LabeledContent("Unpaid break (minutes)", value: shift.unpaidBreakMinutes.formatted()) }
@@ -283,6 +313,30 @@ struct TemplateManager: View {
                 }
             }.navigationTitle("Templates")
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+}
+
+
+struct ClockOutButton: View {
+    @EnvironmentObject var store: Store
+    let clock: ClockSession
+    @State private var match: Shift?
+    @State private var stopped = Date()
+
+    var body: some View {
+        Button("Clock out") {
+            stopped = Date()
+            do {
+                match = try store.archive.matchingPlan(at: stopped)
+                if match == nil { _ = store.clockOut(at: stopped) }
+            } catch { store.error = error.localizedDescription }
+        }
+        .alert("Use clocked hours for pay?", isPresented: Binding(get: { match != nil }, set: { if !$0 { match = nil } }), presenting: match) { plan in
+            Button("Use actual hours") { _ = store.clockOut(at: stopped, replacing: plan) }
+            Button("Keep timer running", role: .cancel) {}
+        } message: { plan in
+            Text("Scheduled \(plan.start.formatted()) – \(plan.end.formatted()). Clocked \(clock.startedAt.formatted()) – \(stopped.formatted()). The original schedule will stay available for comparison.")
         }
     }
 }

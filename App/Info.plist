@@ -42,6 +42,10 @@
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>ShiftFree needs access to find, update and remove its own shift events in a dedicated calendar.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

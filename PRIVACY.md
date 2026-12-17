@@ -12,7 +12,9 @@ The optional country tax planner downloads public tax tables from GitHub when op
 
 If you choose to export a calendar, report or backup, iOS shares the resulting file with the destination you select. A JSON backup contains jobs, shifts, notes and pay rules. You control where that file goes. Files saved to iCloud Drive or included in your device backup are handled according to your Apple settings and Apple's privacy terms. ShiftFree does not operate its own cloud sync service.
 
-Local notifications contain a general shift reminder. The home-screen widget receives upcoming job names and shift times through an Apple App Group; it does not receive pay rates or notes. ShiftFree stores an ad frequency record locally to limit how often full-screen ads can appear.
+If you enable Apple Calendar sync, ShiftFree requests full calendar access to find, update and remove its own events in a dedicated calendar. Events include job names, scheduled times and shift identifiers. Your default calendar provider may sync them to other devices. Turning sync off leaves existing events in Calendar.
+
+A Live Activity can display your work or break timer on the Lock Screen and Dynamic Island. It uses the job identifier, timing information and, by default, your estimated gross earnings so far. Anyone who can see your screen may see this amount. You can hide it in Home → Settings → Live Activity. The activity receives no notes or pay rules. Local notifications contain general shift reminders. The home-screen widget receives upcoming job names and shift times through an Apple App Group; it does not receive pay rates or notes. ShiftFree stores an ad frequency record locally to limit how often full-screen ads can appear.
 
 ## Advertising and consent
 

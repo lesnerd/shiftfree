@@ -439,3 +439,105 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(policy.eligible(now: next.addingTimeInterval(86401), consent: true, completedReport: true))
     }
 }
+
+extension CoreTests {
+    func testClockOutReconcilesScheduledShiftOnce() throws {
+        let job = job()
+        var archive = Archive()
+        archive.jobs = [job]
+        var plan = shift(job, "2026-12-01T22:00:00Z", "2026-12-02T06:00:00Z", breakMinutes: 30)
+        plan.adjustment = 15
+        plan.note = "Night"
+        archive.shifts = [plan]
+        try archive.clockIn(jobID: job.id, at: date("2026-12-01T21:55:00Z"))
+        try archive.startClockBreak(at: date("2026-12-02T01:00:00Z"))
+        try archive.endClockBreak(at: date("2026-12-02T01:15:00Z"))
+        let end = date("2026-12-02T06:10:00Z")
+        XCTAssertEqual(try archive.matchingPlan(at: end), plan)
+        let recorded = try archive.clockOut(at: end, replacing: plan)
+        XCTAssertEqual(archive.shifts, [recorded])
+        XCTAssertNil(archive.clock)
+        XCTAssertEqual(recorded.id, plan.id)
+        XCTAssertEqual(recorded.note, plan.note)
+        XCTAssertEqual(recorded.adjustment, 15)
+        XCTAssertEqual(recorded.scheduled?.paidHours, 7.5)
+        XCTAssertEqual(recorded.paidHours, 8)
+        XCTAssertEqual(try Archive.decode(archive.encoded()), archive)
+        try archive.clockIn(jobID: job.id, at: plan.start)
+        XCTAssertThrowsError(try archive.clockOut(at: end, replacing: recorded))
+        XCTAssertNotNil(archive.clock)
+    }
+
+    func testAmbiguousClockMatchKeepsBothPlans() throws {
+        let job = job()
+        var archive = Archive()
+        archive.jobs = [job]
+        archive.shifts = [shift(job, "2026-12-01T08:00:00Z", "2026-12-01T11:00:00Z"),
+                          shift(job, "2026-12-01T12:00:00Z", "2026-12-01T16:00:00Z")]
+        try archive.clockIn(jobID: job.id, at: archive.shifts[0].start)
+        let before = archive
+        XCTAssertThrowsError(try archive.clockOut(at: date("2026-12-01T14:00:00Z"), replacing: before.shifts[0]))
+        XCTAssertEqual(archive, before)
+    }
+
+    func testAlertOrderDeduplicationAndClockState() throws {
+        let job = job()
+        var archive = Archive()
+        archive.jobs = [job]
+        var plan = shift(job, "2026-12-01T22:00:00Z", "2026-12-02T06:00:00Z")
+        plan.reminderMinutes = 30
+        archive.shifts = [plan]
+        func alerts(_ now: Date) -> [ShiftAlert] {
+            ShiftAlert.upcoming(in: archive, now: now, wake: 90, leave: 30, begin: true, finish: true)
+        }
+        let early = date("2026-12-01T20:00:00Z")
+        XCTAssertEqual(alerts(early).map(\.kind), [.wake, .leave, .begin, .finish])
+        XCTAssertEqual(alerts(early).first?.date, date("2026-12-01T20:30:00Z"))
+        let start = date("2026-12-01T21:58:00Z")
+        try archive.clockIn(jobID: job.id, at: start)
+        XCTAssertEqual(alerts(start).map(\.kind), [.finish])
+        try archive.clockOut(at: date("2026-12-02T05:55:00Z"), replacing: plan)
+        XCTAssertTrue(alerts(early).isEmpty)
+    }
+}
+
+extension CoreTests {
+    func testLiveEarningsMatchesPayEngineAndExcludesPlannedDuplicate() throws {
+        var job = job()
+        job.rules.hourlyRate = 36
+        job.rules.dailyThreshold = 8
+        job.rules.overtimeMultiplier = 1.5
+        job.rules.nightPremium = 4
+        job.rules.nightStart = 22
+        job.rules.nightEnd = 6
+        let prior = shift(job, "2026-12-01T10:00:00Z", "2026-12-01T17:00:00Z")
+        let plan = shift(job, "2026-12-01T21:00:00Z", "2026-12-02T05:00:00Z")
+        let live = LiveEarnings(job: job, shifts: [prior, plan], start: plan.start)
+        var clock = ClockSession(jobID: job.id, startedAt: plan.start)
+        XCTAssertEqual(live.gross(for: clock, at: plan.start), 0)
+        let seconds = try XCTUnwrap(live.gross(for: clock, at: plan.start.addingTimeInterval(15)))
+        XCTAssertEqual(NSDecimalNumber(decimal: seconds).doubleValue, 0.15, accuracy: 0.001)
+        clock.breakStartedAt = date("2026-12-01T23:00:00Z")
+        let paused = try XCTUnwrap(live.gross(for: clock, at: date("2026-12-01T23:25:00Z")))
+        XCTAssertEqual(NSDecimalNumber(decimal: paused).doubleValue, 94, accuracy: 0.001)
+        clock.breakStartedAt = nil
+        clock.breakSeconds = 1800
+        var actual = plan
+        actual.unpaidBreakMinutes = 30
+        let final = try XCTUnwrap(PayEngine.calculate(job: job, shifts: [prior, actual]).last)
+        XCTAssertEqual(live.gross(for: clock, at: actual.end), final.gross)
+    }
+
+    func testLiveEndIsOnlyAProgressTarget() throws {
+        var archive = Archive()
+        let job = job()
+        archive.jobs = [job]
+        let start = date("2026-12-01T20:00:00Z")
+        try archive.clockIn(jobID: job.id, at: start)
+        archive.clock?.expectedEnd = start.addingTimeInterval(28800)
+        archive = try Archive.decode(archive.encoded())
+        XCTAssertEqual(archive.clock?.expectedEnd, date("2026-12-02T04:00:00Z"))
+        let actual = try archive.clockOut(at: start.addingTimeInterval(3600))
+        XCTAssertEqual(actual.paidHours, 1)
+    }
+}

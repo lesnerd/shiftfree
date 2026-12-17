@@ -1,8 +1,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var store: Store
     @EnvironmentObject var ads: Ads
+    @AppStorage("showActivityPay") private var showActivityPay = true
     @State private var share: SharedFile?
     @State private var importing = false
     @State private var pending: Archive?
@@ -10,6 +12,12 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Live Activity") {
+                    Toggle("Show estimated earnings", isOn: $showActivityPay)
+                        .onChange(of: showActivityPay) { _, _ in Task { await store.refreshActivity() } }
+                    Text("Shows estimated gross pay on the Lock Screen and Dynamic Island. Open ShiftFree to refresh the amount.").font(.caption)
+                }
+                IntegrationSettings()
                 Section("Your data") {
                     Button("Export calendar (.ics)") { export("ShiftFree.ics", data: Data(Exchange.calendar(archive: store.archive).utf8)) }
                     Button("Export backup") { do { export("ShiftFree-backup.json", data: try store.backupData()) } catch { store.error = error.localizedDescription } }
@@ -21,7 +29,7 @@ struct SettingsView: View {
                     Text("Uses your iPhone language, region, number format and calendar preferences.").font(.caption)
                 }
                 Section("Privacy") {
-                    Text("No account. Data stays on-device unless exported. Roster photos are processed locally and not saved.")
+                    Text("No account. Schedules stay on-device unless exported or synced to Calendar. Roster photos are processed locally and not saved.")
                     Text("Google ads may process device and interaction data.").font(.caption)
                     Link("Privacy policy", destination: URL(string: "https://github.com/lesnerd/shiftfree/blob/main/PRIVACY.md")!)
                     Button("Ad privacy choices") { Task { await ads.privacyOptions() } }
@@ -35,6 +43,7 @@ struct SettingsView: View {
                     Text("Reminders depend on iOS permissions and Focus. Up to 60 upcoming reminders are refreshed when the app opens or data changes.").font(.caption)
                 }
             }.navigationTitle("Settings")
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 .sheet(item: $share) { ShareSheet(url: $0.url) }
                 .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                     do {

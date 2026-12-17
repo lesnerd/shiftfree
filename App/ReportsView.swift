@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Charts
 struct ReportsView: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var ads: Ads
@@ -20,6 +21,7 @@ struct ReportsView: View {
     var body: some View {
         NavigationStack {
             List {
+                NavigationLink { EarningsDashboard() } label: { Label("Earnings dashboard", systemImage: "chart.bar.fill") }
                 Section {
                     Menu("Quick range") {
                         Button("This week") { apply(Calendar.current.dateInterval(of: .weekOfYear, for: Date())) }
@@ -148,5 +150,90 @@ struct ReportsView: View {
                 y += height
             }
         }
+    }
+}
+
+
+private struct MonthEstimate: Identifiable, Sendable {
+    let id: Date
+    let summary: EarningsSummary
+
+    static func history(job: Job, archive: Archive, now: Date) async -> [Self] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: job.timeZone) ?? .gmt
+        guard let current = calendar.dateInterval(of: .month, for: now) else { return [] }
+        var result: [Self] = []
+        for offset in -5...0 {
+            guard !Task.isCancelled,
+                  let start = calendar.date(byAdding: .month, value: offset, to: current.start),
+                  let month = calendar.dateInterval(of: .month, for: start) else { return [] }
+            let summary = Earnings.summary(job: job, archive: archive, interval: month)
+            result.append(Self(id: start, summary: summary))
+        }
+        return result
+    }
+}
+
+private struct EarningsDashboard: View {
+    @EnvironmentObject var store: Store
+    @State private var selection: UUID?
+    @State private var months: [MonthEstimate] = []
+    @State private var net = false
+
+    var body: some View {
+        List {
+            if let job = store.archive.jobs.first(where: { $0.id == selection }) ?? store.archive.jobs.first {
+                Picker("Job", selection: Binding(get: { job.id }, set: { selection = $0 })) {
+                    ForEach(store.archive.jobs) { Text($0.name).tag($0.id) }
+                }
+                if let latest = months.last {
+                    Section("This month") {
+                        Text(latest.summary.gross, format: .currency(code: job.currency))
+                            .font(.largeTitle.bold()).minimumScaleFactor(0.6).lineLimit(1)
+                        Text("Estimated gross including scheduled shifts and paid leave").font(.caption).foregroundStyle(.secondary)
+                        LabeledContent("Estimated net", value: latest.summary.net.net.formatted(.currency(code: job.currency)))
+                        if let previous = months.dropLast().last {
+                            LabeledContent("Gross change from last month", value: (latest.summary.gross - previous.summary.gross).formatted(.currency(code: job.currency).sign(strategy: .always())))
+                        }
+                        LabeledContent("Regular hours", value: latest.summary.regularHours.formatted(.number.precision(.fractionLength(2))))
+                        LabeledContent("Overtime including double time", value: (latest.summary.overtimeHours + latest.summary.doubleTimeHours).formatted(.number.precision(.fractionLength(2))))
+                    }
+                    Section("Six-month trend") {
+                        Picker("Estimate", selection: $net) {
+                            Text("Gross").tag(false)
+                            Text("Net").tag(true)
+                        }.pickerStyle(.segmented)
+                        Chart(months) { month in
+                            BarMark(x: .value("Month", month.id, unit: .month),
+                                    y: .value(job.currency, NSDecimalNumber(decimal: amount(month)).doubleValue))
+                                .foregroundStyle(job.color.tint.gradient).cornerRadius(4)
+                        }.chartXAxis { AxisMarks(values: .stride(by: .month)) { _ in
+                            AxisValueLabel(format: .dateTime.month(.abbreviated))
+                        } }.frame(height: 190)
+                        ForEach(months.reversed()) { month in
+                            LabeledContent { Text(amount(month), format: .currency(code: job.currency)) }
+                                label: { Text(month.id, format: .dateTime.month(.wide).year()) }
+                        }
+                    }.environment(\.timeZone, TimeZone(identifier: job.timeZone) ?? .gmt)
+                } else { ProgressView() }
+            } else { ContentUnavailableView("Add a job first", systemImage: "briefcase") }
+        }
+        .navigationTitle("Earnings dashboard")
+        .task(id: DashboardInput(job: selection, archive: store.archive)) {
+            months = []
+            let archive = store.archive
+            guard let job = archive.jobs.first(where: { $0.id == selection }) ?? archive.jobs.first else { return }
+            let history = await MonthEstimate.history(job: job, archive: archive, now: Date())
+            if !Task.isCancelled { months = history }
+        }
+    }
+
+    private struct DashboardInput: Equatable {
+        let job: UUID?
+        let archive: Archive
+    }
+
+    func amount(_ month: MonthEstimate) -> Decimal {
+        net ? month.summary.net.net : month.summary.gross
     }
 }

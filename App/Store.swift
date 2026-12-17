@@ -5,10 +5,24 @@ import UniformTypeIdentifiers
 
 @MainActor final class Store: ObservableObject {
     @Published private(set) var archive = Archive()
+    @Published private(set) var liveEarnings: LiveEarnings?
+
+    func prepareLiveEarnings() async {
+        liveEarnings = nil
+        guard let clock = archive.clock, let job = archive.jobs.first(where: { $0.id == clock.jobID }) else { return }
+        let shifts = archive.shifts
+        let estimate = await Task.detached(priority: .userInitiated) {
+            LiveEarnings(job: job, shifts: shifts, start: clock.startedAt)
+        }.value
+        guard !Task.isCancelled, archive.clock == clock else { return }
+        liveEarnings = estimate
+    }
+
     @Published var error: String?
     @Published var readOnly = false
     static let group = "group.app.shiftfree.shared"
     private let url: URL
+    let shiftCalendar = ShiftCalendar()
     init() {
         let fm = FileManager.default
         let directoryName = ProcessInfo.processInfo.arguments.contains("-ShiftFreeUITesting") ? "UITests-\(UUID().uuidString)" : "ShiftFree"
@@ -17,6 +31,17 @@ import UniformTypeIdentifiers
         do {
             try fm.createDirectory(at: directory, withIntermediateDirectories: true)
             if fm.fileExists(atPath: url.path) { archive = try Archive.decode(Data(contentsOf: url)) }
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-ShiftFreeUITesting"),
+               ProcessInfo.processInfo.arguments.contains("-LiveShiftFixture") {
+                let job = Job(name: "City Hospital", currency: "USD")
+                let start = Date().addingTimeInterval(-15300)
+                archive.jobs = [job]
+                archive.shifts = [Shift(jobID: job.id, start: start, end: start.addingTimeInterval(28800))]
+                try archive.clockIn(jobID: job.id, at: start)
+                archive.clock?.breakSeconds = 900
+            }
+            #endif
         } catch { self.error = error.localizedDescription; readOnly = true }
     }
     @discardableResult func commit(_ value: Archive, recovering: Bool = false) -> Bool {
@@ -30,7 +55,7 @@ import UniformTypeIdentifiers
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             archive = value; readOnly = false
             publishWidget()
-            Task { await refreshReminders() }
+            Task { await refreshIntegrations(); await refreshReminders() }
             return true
         } catch { self.error = error.localizedDescription; return false }
     }
@@ -63,9 +88,9 @@ import UniformTypeIdentifiers
         do { try value.clockIn(jobID: jobID, at: Date()); return commit(value) }
         catch { self.error = error.localizedDescription; return false }
     }
-    func clockOut() -> Bool {
+    func clockOut(at date: Date, replacing plan: Shift? = nil) -> Bool {
         var value = archive
-        do { try value.clockOut(at: Date()); return commit(value) }
+        do { try value.clockOut(at: date, replacing: plan); return commit(value) }
         catch { self.error = error.localizedDescription; return false }
     }
     func startClockBreak() -> Bool {
@@ -112,16 +137,28 @@ import UniformTypeIdentifiers
         center.removeAllPendingNotificationRequests()
         let status = await center.notificationSettings().authorizationStatus
         guard status == .authorized || status == .provisional || status == .ephemeral else { return }
-        let upcoming = archive.shifts.filter { $0.reminderMinutes != nil && $0.start.addingTimeInterval(-Double($0.reminderMinutes!) * 60) > Date() }.sorted { $0.start < $1.start }.prefix(60)
-        for shift in upcoming {
+        let defaults = UserDefaults.standard
+        let alerts = ShiftAlert.upcoming(in: archive, now: Date(),
+            wake: defaults.object(forKey: "wakeLead") as? Int,
+            leave: defaults.object(forKey: "leaveLead") as? Int,
+            begin: defaults.bool(forKey: "beginAlert"), finish: defaults.bool(forKey: "finishAlert"))
+        for alert in alerts {
             let content = UNMutableNotificationContent()
             content.title = "ShiftFree"
-            content.body = String(localized: "Your shift starts soon.")
+            switch alert.kind {
+            case .wake: content.body = String(localized: "Time to wake up for your shift.")
+            case .leave: content.body = String(localized: "Time to leave for work.")
+            case .begin: content.body = String(localized: "Your shift is starting. Remember to clock in.")
+            case .finish: content.body = String(localized: "Your scheduled shift is ending. Check your time clock.")
+            case .reminder: content.body = String(localized: "Your shift starts soon.")
+            }
             content.sound = .default
-            let date = shift.start.addingTimeInterval(-Double(shift.reminderMinutes!) * 60)
-            var components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-            components.timeZone = .current
-            let request = UNNotificationRequest(identifier: shift.id.uuidString, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = .gmt
+            var components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: alert.date)
+            components.calendar = calendar
+            components.timeZone = .gmt
+            let request = UNNotificationRequest(identifier: alert.shiftID.uuidString + alert.kind.rawValue, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
             do { try await center.add(request) } catch { self.error = error.localizedDescription }
         }
     }

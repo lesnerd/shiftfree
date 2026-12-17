@@ -16,6 +16,11 @@ public enum PayEngine {
     /// A shift's tip or adjustment counts once, in the report containing the shift's start.
     /// Each worked minute uses the rate in effect on that job-local day. Leave hours are paid separately and do not count toward overtime.
     public static func calculate(job: Job, shifts: [Shift], interval: DateInterval? = nil) -> [PayLine] {
+        calculate(job: job, shifts: shifts, interval: interval, onSegment: nil)
+    }
+
+    static func calculate(job: Job, shifts: [Shift], interval: DateInterval?,
+                          onSegment: ((UUID, Date, Decimal) -> Void)?) -> [PayLine] {
         guard job.rules.isValid else { return [] }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: job.timeZone) ?? .gmt
@@ -62,6 +67,7 @@ public enum PayEngine {
                     line.regularHours += regular; line.overtimeHours += overtime; line.doubleTimeHours += doubleTime
                     line.gross += Decimal(regular) * rate + Decimal(overtime) * rate * rules.overtimeMultiplier + Decimal(doubleTime) * rate * rules.doubleTimeMultiplier + Decimal(hours) * premium
                 }
+                onSegment?(shift.id, end, line.gross)
                 cursor = end
             }
             return line

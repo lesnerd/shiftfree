@@ -10,7 +10,7 @@ def obj(key, value): objects[uid(key)] = value; return uid(key)
 def arr(values): return '(' + ','.join(values) + ',)' if values else '()'
 langs = ['en','es','fr','de','it','pt-BR','ru','uk','ar','he','hi','zh-Hans','zh-Hant','ja','ko','tr','id']
 base = {'CFBundleDevelopmentRegion':'en','CFBundleExecutable':'$(EXECUTABLE_NAME)','CFBundleIdentifier':'$(PRODUCT_BUNDLE_IDENTIFIER)','CFBundleInfoDictionaryVersion':'6.0','CFBundleName':'$(PRODUCT_NAME)','CFBundleShortVersionString':'1.2.1','CFBundleVersion':'1','CFBundleLocalizations':langs}
-app = dict(base, CFBundlePackageType='APPL', UILaunchScreen={}, UIApplicationSupportsIndirectInputEvents=True, ITSAppUsesNonExemptEncryption=False, UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait','UIInterfaceOrientationPortraitUpsideDown','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'], GADApplicationIdentifier='ca-app-pub-3940256099942544~1458002511', SKAdNetworkItems=[{'SKAdNetworkIdentifier':'cstr6suwn9.skadnetwork'}])
+app = dict(base, NSSupportsLiveActivities=True, NSCalendarsFullAccessUsageDescription='ShiftFree needs access to find, update and remove its own shift events in a dedicated calendar.', CFBundlePackageType='APPL', UILaunchScreen={}, UIApplicationSupportsIndirectInputEvents=True, ITSAppUsesNonExemptEncryption=False, UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait','UIInterfaceOrientationPortraitUpsideDown','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'], GADApplicationIdentifier='ca-app-pub-3940256099942544~1458002511', SKAdNetworkItems=[{'SKAdNetworkIdentifier':'cstr6suwn9.skadnetwork'}])
 widget = dict(base, CFBundleDisplayName='ShiftFree Widgets', CFBundlePackageType='XPC!', NSExtension={'NSExtensionPointIdentifier':'com.apple.widgetkit-extension'})
 for name, value in [('App/Info.plist',app),('Widget/Info.plist',widget),('App/ShiftFree.entitlements',{'com.apple.security.application-groups':['group.app.shiftfree.shared']}),('Widget/ShiftFree.entitlements',{'com.apple.security.application-groups':['group.app.shiftfree.shared']})]:
     (ROOT/name).write_bytes(plistlib.dumps(value))
@@ -28,6 +28,7 @@ def configs(name, extra):
     ids=[]
     for config in ['Debug','Release']:
         settings={'ONLY_ACTIVE_ARCH':'YES' if config=='Debug' else 'NO','SWIFT_VERSION':'5.0','IPHONEOS_DEPLOYMENT_TARGET':'17.0','SDKROOT':'iphoneos','TARGETED_DEVICE_FAMILY':'1,2','CODE_SIGN_STYLE':'Automatic','SWIFT_OPTIMIZATION_LEVEL':'-Onone' if config=='Debug' else '-O','DEBUG_INFORMATION_FORMAT':'dwarf' if config=='Debug' else 'dwarf-with-dsym','ENABLE_TESTABILITY':'YES','CLANG_ENABLE_MODULES':'YES','SWIFT_EMIT_LOC_STRINGS':'YES'}
+        if config == "Debug": settings["SWIFT_ACTIVE_COMPILATION_CONDITIONS"] = "DEBUG"
         settings.update(extra)
         ids.append(obj(name+config,'{isa = XCBuildConfiguration; name = '+q(config)+'; buildSettings = {'+''.join(q(k)+' = '+q(v)+';' for k,v in settings.items())+'};}'))
     return obj(name+'configs','{isa = XCConfigurationList; buildConfigurations = '+arr(ids)+'; defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;}')

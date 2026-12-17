@@ -14,7 +14,7 @@ If you choose to export a calendar, report or backup, iOS shares the resulting f
 
 If you enable Apple Calendar sync, ShiftFree requests full calendar access to find, update and remove its own events in a dedicated calendar. Events include job names, scheduled times and shift identifiers. Your default calendar provider may sync them to other devices. Turning sync off leaves existing events in Calendar.
 
-A Live Activity can display your work or break timer on the Lock Screen and Dynamic Island. It uses the job identifier, timing information and, by default, your estimated gross earnings so far. Anyone who can see your screen may see this amount. You can hide it in Home → Settings → Live Activity. The activity receives no notes or pay rules. Local notifications contain general shift reminders. The home-screen widget receives upcoming job names and shift times through an Apple App Group; it does not receive pay rates or notes. ShiftFree stores an ad frequency record locally to limit how often full-screen ads can appear.
+A Live Activity can display your work or break timer on the Lock Screen and Dynamic Island. It uses the job identifier and timing information, but does not receive estimated earnings, notes or pay rules. You can choose whether to show estimated earnings in the app under Home → Settings → Home. Local notifications contain general shift reminders. The home-screen widget receives upcoming job names and shift times through an Apple App Group; it does not receive pay rates or notes. ShiftFree stores an ad frequency record locally to limit how often full-screen ads can appear.
 
 ## Advertising and consent
 

@@ -51,7 +51,22 @@ final class SmokeTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-ShiftFreeUITesting", "-LiveShiftFixture"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 12))
+        XCTAssertFalse(app.staticTexts["Estimated gross"].exists)
+        app.buttons["Settings"].tap()
+        let earnings = app.switches["showHomeEarnings"]
+        XCTAssertTrue(earnings.waitForExistence(timeout: 5))
+        XCTAssertEqual(earnings.value as? String, "0")
+        earnings.tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(earnings.waitForExistence(timeout: 5))
+        XCTAssertEqual(earnings.value as? String, "1")
+        earnings.tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Estimated gross"].exists)
         for label in ["Start", "Now", "End", "Remaining"] {
             XCTAssertTrue(app.staticTexts[label].exists, "Missing live shift label " + label)
         }

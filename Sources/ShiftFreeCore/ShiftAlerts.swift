@@ -6,6 +6,7 @@ struct ClockAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var breakStart: Date?
         var breakSeconds: Double
+        // Decode older activities so refresh can replace their pay-bearing state.
         var estimatedPay: String?
         var estimatedAt: Date?
         var scheduledEnd: Date?

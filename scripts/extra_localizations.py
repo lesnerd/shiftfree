@@ -356,6 +356,20 @@ for lang in translations:
     assert len(values) == len(pay_keys), (lang, len(values), len(pay_keys))
     translations[lang] += '|' + pay_translations[lang]
 
+keys.append('Show earnings on Home')
+home_earnings_translations = {
+    'es': 'Mostrar ingresos en Inicio', 'fr': 'Afficher les gains sur l’accueil',
+    'de': 'Verdienst auf der Startseite anzeigen', 'it': 'Mostra i guadagni nella schermata Home',
+    'pt-BR': 'Mostrar ganhos na tela inicial', 'ru': 'Показывать заработок на главном экране',
+    'uk': 'Показувати заробіток на головному екрані', 'ar': 'إظهار الأرباح في الشاشة الرئيسية',
+    'he': 'הצגת שכר במסך הבית', 'hi': 'होम स्क्रीन पर कमाई दिखाएँ',
+    'zh-Hans': '在首页显示收入', 'zh-Hant': '在首頁顯示收入',
+    'ja': 'ホームに給与を表示', 'ko': '홈에 수입 표시',
+    'tr': 'Ana ekranda kazancı göster', 'id': 'Tampilkan penghasilan di Beranda',
+}
+for lang in translations:
+    translations[lang] += '|' + home_earnings_translations[lang]
+
 # Home, Live Activity, reports and calendar integration pending translation review.
 ENGLISH_FALLBACK_KEYS = [
     'Actual hours',
@@ -396,8 +410,6 @@ ENGLISH_FALLBACK_KEYS = [
     'Scheduled now',
     'Set expected end',
     'Shift progress',
-    'Show estimated earnings',
-    'Shows estimated gross pay on the Lock Screen and Dynamic Island. Open ShiftFree to refresh the amount.',
     'Six-month trend',
     'Smart shift alerts',
     'Start',

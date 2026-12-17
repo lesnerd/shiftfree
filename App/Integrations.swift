@@ -91,7 +91,7 @@ extension Store {
         await refreshActivity()
     }
 
-    func refreshActivity(periodic: Bool = false) async {
+    func refreshActivity() async {
         guard !readOnly else { return }
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-ShiftFreeUITesting") && !args.contains("-LiveShiftFixture") { return }
@@ -101,19 +101,13 @@ extension Store {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
         guard let clock, archive.clock == clock, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        let now = Date()
-        let show = UserDefaults.standard.object(forKey: "showActivityPay") as? Bool ?? true
+        // A persistent Live Activity has no app-controlled unlock gate. Never send pay.
         var state = ClockAttributes.ContentState(breakStart: clock.breakStartedAt, breakSeconds: clock.breakSeconds)
         state.scheduledEnd = archive.livePlan(for: clock)?.end ?? clock.expectedEnd
-        if show, let liveEarnings, let gross = liveEarnings.gross(for: clock, at: now) {
-            state.estimatedPay = gross.formatted(.currency(code: liveEarnings.currency))
-            state.estimatedAt = clock.breakStartedAt ?? now
-        }
-        let expires = state.estimatedPay != nil && clock.breakStartedAt == nil ? now.addingTimeInterval(60) : nil
-        let content = ActivityContent(state: state, staleDate: expires)
+        let content = ActivityContent(state: state, staleDate: nil)
         if let current = Activity<ClockAttributes>.activities.first(where: { $0.attributes.start == clock.startedAt && $0.attributes.jobID == clock.jobID }) {
             if current.content.state != state { await current.update(content) }
-        } else if !periodic && UIApplication.shared.applicationState == .active {
+        } else if UIApplication.shared.applicationState == .active {
             do {
                 _ = try Activity.request(attributes: ClockAttributes(start: clock.startedAt, jobID: clock.jobID), content: content)
             } catch { self.error = error.localizedDescription }

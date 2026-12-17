@@ -54,12 +54,7 @@ struct ClockWidget: Widget {
             } compactLeading: {
                 dial(context)
             } compactTrailing: {
-                if let pay = context.state.estimatedPay, !context.isStale {
-                    Text(pay).monospacedDigit().foregroundStyle(accent(context)).lineLimit(1)
-                        .minimumScaleFactor(0.55).frame(maxWidth: 76).privacySensitive()
-                } else {
-                    timer(context).frame(width: 68).minimumScaleFactor(0.7)
-                }
+                timer(context).frame(width: 68).minimumScaleFactor(0.7)
             } minimal: {
                 dial(context)
             }.keylineTint(accent(context))
@@ -67,13 +62,6 @@ struct ClockWidget: Widget {
     }
 
     @ViewBuilder func details(_ context: ActivityViewContext<ClockAttributes>) -> some View {
-        if let pay = context.state.estimatedPay, let date = context.state.estimatedAt {
-            HStack {
-                Text(pay).bold().foregroundStyle(accent(context)).privacySensitive()
-                Spacer()
-                Text("Est. at \(date, style: .time)").font(.caption).foregroundStyle(.secondary)
-            }
-        }
         VStack(spacing: 10) {
             if let end = context.state.scheduledEnd, end > context.attributes.start {
                 ProgressView(timerInterval: context.attributes.start...end, countsDown: false) {

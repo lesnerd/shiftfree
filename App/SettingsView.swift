@@ -4,7 +4,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var store: Store
     @EnvironmentObject var ads: Ads
-    @AppStorage("showActivityPay") private var showActivityPay = true
+    @AppStorage("showHomeEarnings") private var showHomeEarnings = false
     @State private var share: SharedFile?
     @State private var importing = false
     @State private var pending: Archive?
@@ -12,10 +12,9 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Live Activity") {
-                    Toggle("Show estimated earnings", isOn: $showActivityPay)
-                        .onChange(of: showActivityPay) { _, _ in Task { await store.refreshActivity() } }
-                    Text("Shows estimated gross pay on the Lock Screen and Dynamic Island. Open ShiftFree to refresh the amount.").font(.caption)
+                Section("Home") {
+                    Toggle("Show earnings on Home", isOn: $showHomeEarnings)
+                        .accessibilityIdentifier("showHomeEarnings")
                 }
                 IntegrationSettings()
                 Section("Your data") {

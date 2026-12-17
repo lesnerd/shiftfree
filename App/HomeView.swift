@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var store: Store
+    @AppStorage("showHomeEarnings") private var showHomeEarnings = false
     @State private var selected: UUID?
     @State private var settings = false
     @State private var adding: Job?
@@ -14,7 +15,7 @@ struct HomeView: View {
                 VStack(spacing: 20) {
                     if let clock = store.archive.clock, let job = store.archive.jobs.first(where: { $0.id == clock.jobID }) {
                         let plan = store.archive.livePlan(for: clock)
-                        LiveShiftCard(clock: clock, job: job, end: plan?.end ?? clock.expectedEnd, estimate: store.liveEarnings)
+                        LiveShiftCard(clock: clock, job: job, end: plan?.end ?? clock.expectedEnd, estimate: store.liveEarnings, showEarnings: showHomeEarnings)
                         HStack(spacing: 12) {
                             if clock.breakStartedAt == nil {
                                 Button("Start break", systemImage: "pause.fill") { _ = store.startClockBreak() }
@@ -47,8 +48,10 @@ struct HomeView: View {
                                 }.presentationDetents([.medium, .large])
                             }
                         }
-                        Text("Gross estimate before tax, adjustments and clock rounding. Unpaid breaks pause earnings.")
-                            .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        if showHomeEarnings {
+                            Text("Gross estimate before tax, adjustments and clock rounding. Unpaid breaks pause earnings.")
+                                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        }
                     } else {
                         TimelineView(.everyMinute) { tick in ready(at: tick.date) }
                     }
@@ -123,6 +126,7 @@ private struct LiveShiftCard: View {
     let job: Job
     let end: Date?
     let estimate: LiveEarnings?
+    let showEarnings: Bool
 
     var body: some View {
         TimelineView(.periodic(from: clock.startedAt, by: 1)) { tick in
@@ -141,14 +145,20 @@ private struct LiveShiftCard: View {
                 }
                 ShiftDial(progress: progress, accent: accent, working: working, entered: entered) {
                     VStack(spacing: 6) {
-                        Text("Estimated gross").font(.subheadline)
-                        if let gross = estimate?.gross(for: clock, at: now) {
-                            Text(gross, format: .currency(code: job.currency))
-                                .font(.system(size: 43, weight: .bold, design: .rounded)).monospacedDigit()
-                                .lineLimit(1).minimumScaleFactor(0.4)
-                                .contentTransition(.numericText())
-                                .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: gross)
-                        } else { Text("—").font(.largeTitle) }
+                        if showEarnings {
+                            Text("Estimated gross").font(.subheadline)
+                            if let gross = estimate?.gross(for: clock, at: now) {
+                                Text(gross, format: .currency(code: job.currency))
+                                    .font(.system(size: 43, weight: .bold, design: .rounded)).monospacedDigit()
+                                    .lineLimit(1).minimumScaleFactor(0.4)
+                                    .contentTransition(.numericText())
+                                    .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: gross)
+                            } else { Text("—").font(.largeTitle) }
+                        } else {
+                            Text(Duration.seconds(max(0, (elapsed - breaks).rounded(.down))), format: .time(pattern: .hourMinuteSecond))
+                                .font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.5)
+                        }
                         if let progress {
                             Text("\(Int(progress * 100))% of shift").foregroundStyle(accent).font(.subheadline.bold())
                         } else {

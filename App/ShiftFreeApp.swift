@@ -7,22 +7,11 @@ import SwiftUI
         WindowGroup {
             RootView().environmentObject(store).environmentObject(ads)
                 .task { store.publishWidget(); await store.refreshIntegrations(); await store.refreshReminders(); await ads.prepare() }
-                .task(id: store.archive) {
-                    await store.prepareLiveEarnings()
-                    if !Task.isCancelled && store.archive.clock != nil { await store.refreshActivity() }
-                }
-                .task(id: phase == .active && store.archive.clock != nil && store.archive.clock?.breakStartedAt == nil) {
-                    while phase == .active && store.archive.clock != nil && store.archive.clock?.breakStartedAt == nil && !Task.isCancelled {
-                        do { try await Task.sleep(for: .seconds(15)) } catch { return }
-                        await store.refreshActivity(periodic: true)
-                    }
-                }
+                .task(id: store.archive) { await store.prepareLiveEarnings() }
                 .onChange(of: phase) { _, value in
                     ads.sceneChanged(value)
                     if value == .active {
                         Task { await store.refreshIntegrations(); await store.refreshReminders() }
-                    } else if value == .inactive && store.archive.clock != nil {
-                        Task { await store.refreshActivity(periodic: true) }
                     }
                 }
                 .alert("Unable to complete", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) { Button("OK") { store.error = nil } } message: { Text(store.error ?? "") }

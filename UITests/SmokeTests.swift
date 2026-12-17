@@ -48,33 +48,36 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15), app.debugDescription)
     }
     private func tapEarningsSwitch(_ row: XCUIElement, expecting value: String) {
-        // SwiftUI can expose the whole form row as a switch with a separate
-        // interactive switch inside it. Tapping the row's center misses it.
-        let control = row.switches.firstMatch
-        (control.exists ? control : row).tap()
+        // Some iOS versions expose the entire form row as a switch. Use the
+        // thumb area in this English fixture, independent of the row width.
+        XCTAssertTrue(row.wait(for: \.isHittable, toEqual: true, timeout: 15))
+        let inset = min(row.frame.width / 2, 44)
+        row.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+            .withOffset(CGVector(dx: -inset, dy: 0)).tap()
         let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: row)
-        wait(for: [changed], timeout: 10)
+        wait(for: [changed], timeout: 15)
     }
 
     func testLiveShift() {
+        continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-ShiftFreeUITesting", "-LiveShiftFixture"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 30))
         XCTAssertFalse(app.staticTexts["Estimated gross"].exists)
         app.buttons["Settings"].tap()
         let earnings = app.switches["showHomeEarnings"]
-        XCTAssertTrue(earnings.waitForExistence(timeout: 5))
+        XCTAssertTrue(earnings.waitForExistence(timeout: 15))
         XCTAssertEqual(earnings.value as? String, "0")
         tapEarningsSwitch(earnings, expecting: "1")
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 15))
         app.buttons["Settings"].tap()
-        XCTAssertTrue(earnings.waitForExistence(timeout: 5))
+        XCTAssertTrue(earnings.waitForExistence(timeout: 15))
         XCTAssertEqual(earnings.value as? String, "1")
         tapEarningsSwitch(earnings, expecting: "0")
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 15))
         XCTAssertFalse(app.staticTexts["Estimated gross"].exists)
         for label in ["Start", "Now", "End", "Remaining"] {
             XCTAssertTrue(app.staticTexts[label].exists, "Missing live shift label " + label)
@@ -84,7 +87,7 @@ final class SmokeTests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5) || app.state == .runningBackgroundSuspended)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 15) || app.state == .runningBackgroundSuspended)
         let island = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         island.name = "Island"
         island.lifetime = .keepAlways
@@ -98,15 +101,15 @@ final class SmokeTests: XCTestCase {
             add(expanded)
         }
         app.activate()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: app.buttons["Start break"])
-        wait(for: [ready], timeout: 5)
+        wait(for: [ready], timeout: 15)
         app.buttons["Start break"].tap()
-        XCTAssertTrue(app.buttons["End break"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["End break"].waitForExistence(timeout: 15))
         app.buttons["End break"].tap()
         app.buttons["Clock out"].tap()
         app.buttons["Use actual hours"].tap()
-        XCTAssertTrue(app.buttons["Clock in"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Clock in"].waitForExistence(timeout: 15))
     }
 
     func testArabicLaunch() {

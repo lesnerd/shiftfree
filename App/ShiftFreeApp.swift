@@ -3,9 +3,19 @@ import SwiftUI
     @StateObject private var store = Store()
     @StateObject private var ads = Ads()
     @Environment(\.scenePhase) private var phase
+    #if DEBUG
+    // Match the per-launch archive isolation so a failed UI run cannot
+    // leave earnings enabled for a retry or change the user's preference.
+    private let preferences = ProcessInfo.processInfo.arguments.contains("-ShiftFreeUITesting")
+        ? UserDefaults(suiteName: "ShiftFree-UITests-\(UUID().uuidString)")!
+        : UserDefaults.standard
+    #endif
     var body: some Scene {
         WindowGroup {
             RootView().environmentObject(store).environmentObject(ads)
+                #if DEBUG
+                .defaultAppStorage(preferences)
+                #endif
                 .task { store.publishWidget(); await store.refreshIntegrations(); await store.refreshReminders(); await ads.prepare() }
                 .task(id: store.archive) { await store.prepareLiveEarnings() }
                 .onChange(of: phase) { _, value in

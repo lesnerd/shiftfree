@@ -2,7 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var store: Store
-    @AppStorage("showHomeEarnings") private var showHomeEarnings = false
+    @AppStorage("showHomeEarnings") private var showHomeEarnings = true
     @State private var selected: UUID?
     @State private var settings = false
     @State private var adding: Job?

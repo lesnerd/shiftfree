@@ -62,21 +62,14 @@ final class SmokeTests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(en)", "-ShiftFreeUITesting", "-LiveShiftFixture"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 30))
-        XCTAssertFalse(app.staticTexts["Estimated gross"].exists)
         return app
     }
 
     func testHomeEarningsPrivacy() {
         let app = liveShiftApp()
-        app.buttons["Settings"].tap()
-        let earnings = app.switches["showHomeEarnings"]
-        XCTAssertTrue(earnings.waitForExistence(timeout: 15))
-        XCTAssertEqual(earnings.value as? String, "0")
-        tapEarningsSwitch(earnings, expecting: "1")
-        app.buttons["Done"].tap()
-        XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 15))
         app.buttons["Settings"].tap()
+        let earnings = app.switches["showHomeEarnings"]
         XCTAssertTrue(earnings.waitForExistence(timeout: 15))
         XCTAssertEqual(earnings.value as? String, "1")
         tapEarningsSwitch(earnings, expecting: "0")
@@ -84,6 +77,13 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 15))
         XCTAssertFalse(app.staticTexts["Estimated gross"].exists)
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(earnings.waitForExistence(timeout: 15))
+        XCTAssertEqual(earnings.value as? String, "0")
+        tapEarningsSwitch(earnings, expecting: "1")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 15))
     }
 
     func testLiveShift() {

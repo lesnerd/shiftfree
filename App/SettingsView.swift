@@ -4,7 +4,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var store: Store
     @EnvironmentObject var ads: Ads
-    @AppStorage("showHomeEarnings") private var showHomeEarnings = false
+    @AppStorage("showHomeEarnings") private var showHomeEarnings = true
     @State private var share: SharedFile?
     @State private var importing = false
     @State private var pending: Archive?

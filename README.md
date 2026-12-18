@@ -22,6 +22,10 @@ xcodebuild -project ShiftFree.xcodeproj -scheme ShiftFree \
 
 No project generator needs installing. If files/targets change, run `python3 scripts/generate_project.py`. To regenerate the complete localization catalog, run `python3 scripts/localize.py`. Both scripts use only the Python standard library.
 
+## Assistants
+
+Ask Siri “When is my next shift in ShiftFree?” or look up a date in Shortcuts. To use a local MCP client or bot, open Home → Settings → Assistants → Live assistants and pair over Wi-Fi. Agents can read live shifts and request additions, edits, clock-ins and clock-outs. Each change requires approval in ShiftFree. [See setup and examples](docs/ASSISTANTS.md).
+
 ## What is implemented
 
 - Local month, week, and year calendar with shift dots, selected-day or selected-week agenda, add/edit/delete, notes, overnight shifts, unpaid breaks and overlap validation. The year view opens the chosen month. Week columns follow the device calendar’s first weekday.

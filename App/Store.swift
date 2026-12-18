@@ -23,11 +23,16 @@ import UniformTypeIdentifiers
     static let group = "group.app.shiftfree.shared"
     private let url: URL
     let shiftCalendar = ShiftCalendar()
-    init() {
+    nonisolated static let archiveURL: URL = {
         let fm = FileManager.default
         let directoryName = ProcessInfo.processInfo.arguments.contains("-ShiftFreeUITesting") ? "UITests-\(UUID().uuidString)" : "ShiftFree"
         let directory = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(directoryName, isDirectory: true)
-        url = directory.appendingPathComponent("archive.json")
+        return directory.appendingPathComponent("archive.json")
+    }()
+    init() {
+        let fm = FileManager.default
+        url = Self.archiveURL
+        let directory = url.deletingLastPathComponent()
         do {
             try fm.createDirectory(at: directory, withIntermediateDirectories: true)
             if fm.fileExists(atPath: url.path) { archive = try Archive.decode(Data(contentsOf: url)) }

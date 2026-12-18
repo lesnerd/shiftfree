@@ -541,3 +541,85 @@ extension CoreTests {
         XCTAssertEqual(actual.paidHours, 1)
     }
 }
+
+extension CoreTests {
+    private func proposal(_ request: AgentRequest, _ archive: Archive, _ now: Date) throws -> AgentRequest.Review {
+        guard case .review(let review) = try request.prepare(archive, now: now, zone: .gmt) else {
+            XCTFail("Mutation did not prompt for review")
+            throw DataError.invalid
+        }
+        return review
+    }
+
+    func testLiveAddAndEditReview() throws {
+        let job = job()
+        var archive = Archive()
+        archive.jobs = [job]
+        let now = date("2026-01-01T00:00:00Z")
+        let add = AgentRequest(name: .add_shift, arguments: .init(jobID: job.id, start: "2026-01-01T08:00:00+01:00",
+            end: "2026-01-01T16:00:00+01:00", breakMinutes: 30))
+        let review = try proposal(add, archive, now)
+        XCTAssertTrue(archive.shifts.isEmpty)
+        XCTAssertThrowsError(try review.approved(current: archive, uptime: review.expires))
+        archive = try review.approved(current: archive)
+        XCTAssertThrowsError(try review.approved(current: archive))
+        XCTAssertThrowsError(try add.prepare(archive))
+        XCTAssertEqual(archive.shifts.first?.start, date("2026-01-01T07:00:00Z"))
+        archive.shifts[0].note = "private"
+        archive.shifts[0].adjustment = 42
+        let id = archive.shifts[0].id
+        let edit = AgentRequest(name: .edit_shift, arguments: .init(shiftID: id, start: "2026-01-01T08:00:00Z",
+            end: "2026-01-01T16:00:00Z", breakMinutes: 15))
+        let change = try proposal(edit, archive, now)
+        XCTAssertTrue(change.summary.contains("Before"))
+        XCTAssertFalse(String(decoding: change.result, as: UTF8.self).contains("private"))
+        let updated = try change.approved(current: archive)
+        XCTAssertEqual(updated.shifts[0].id, id)
+        XCTAssertEqual(updated.shifts[0].note, "private")
+        XCTAssertEqual(updated.shifts[0].adjustment, 42)
+        XCTAssertEqual(updated.shifts[0].unpaidBreakMinutes, 15)
+        archive.shifts[0].clocked = true
+        XCTAssertThrowsError(try edit.prepare(archive))
+    }
+
+    func testLiveClockReviewMatchesPlan() throws {
+        let job = job()
+        var archive = Archive()
+        archive.jobs = [job]
+        let now = date("2026-01-01T00:00:00Z")
+        let planned = Shift(jobID: job.id, start: now, end: now.addingTimeInterval(3600), note: "private")
+        archive.shifts = [planned]
+        let start = AgentRequest(name: .clock_in, arguments: .init(jobID: job.id))
+        let stop = AgentRequest(name: .clock_out, arguments: .init())
+        XCTAssertThrowsError(try stop.prepare(archive))
+        let checkIn = try proposal(start, archive, now)
+        XCTAssertNil(archive.clock)
+        archive = try checkIn.approved(current: archive)
+        XCTAssertThrowsError(try start.prepare(archive))
+        let checkOut = try proposal(stop, archive, now.addingTimeInterval(3700))
+        XCTAssertTrue(checkOut.summary.contains("Replace planned hours"))
+        XCTAssertNotNil(archive.clock)
+        archive = try checkOut.approved(current: archive)
+        XCTAssertNil(archive.clock)
+        XCTAssertEqual(archive.shifts.count, 1)
+        XCTAssertEqual(archive.shifts[0].scheduled?.end, planned.end)
+        XCTAssertEqual(archive.shifts[0].note, "private")
+    }
+
+    func testLiveDayAndPrivacy() throws {
+        var archive = Archive()
+        let job = job()
+        archive.jobs = [job]
+        archive.shifts = [Shift(jobID: job.id, start: date("2026-03-08T04:00:00Z"),
+                                end: date("2026-03-08T08:00:00Z"), note: "private")]
+        let query = AgentRequest(name: .shifts_on, arguments: .init(date: "2026-03-08"))
+        guard case .reply(let data) = try query.prepare(archive, zone: TimeZone(identifier: "America/New_York")!) else {
+            return XCTFail()
+        }
+        let text = String(decoding: data, as: UTF8.self)
+        XCTAssertTrue(text.contains("2026-03-07T23:00:00-05:00"))
+        XCTAssertTrue(text.contains("2026-03-08T04:00:00-04:00"))
+        XCTAssertFalse(text.contains("private"))
+        XCTAssertFalse(text.contains("hourlyRate"))
+    }
+}

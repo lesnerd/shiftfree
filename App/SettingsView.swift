@@ -17,6 +17,10 @@ struct SettingsView: View {
                         .accessibilityIdentifier("showHomeEarnings")
                 }
                 IntegrationSettings()
+                Section("Assistants") {
+                    Text("Ask Siri “When is my next shift in ShiftFree?” or use Shortcuts.")
+                    NavigationLink("Live assistants") { AgentSessionView() }
+                }
                 Section("Your data") {
                     Button("Export calendar (.ics)") { export("ShiftFree.ics", data: Data(Exchange.calendar(archive: store.archive).utf8)) }
                     Button("Export backup") { do { export("ShiftFree-backup.json", data: try store.backupData()) } catch { store.error = error.localizedDescription } }
@@ -28,7 +32,7 @@ struct SettingsView: View {
                     Text("Uses your iPhone language, region, number format and calendar preferences.").font(.caption)
                 }
                 Section("Privacy") {
-                    Text("No account. Schedules stay on-device unless exported or synced to Calendar. Roster photos are processed locally and not saved.")
+                    Text("No account. Schedules stay on-device unless shared with an assistant, exported or synced to Calendar. Roster photos are processed locally and not saved.")
                     Text("Google ads may process device and interaction data.").font(.caption)
                     Link("Privacy policy", destination: URL(string: "https://github.com/lesnerd/shiftfree/blob/main/PRIVACY.md")!)
                     Button("Ad privacy choices") { Task { await ads.privacyOptions() } }

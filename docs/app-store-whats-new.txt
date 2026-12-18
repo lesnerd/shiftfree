@@ -1,5 +1,1 @@
-• Follow your shift on the new Home screen. See your start time, progress, breaks and time remaining. Turn on estimated earnings in Settings if you’d like to see them as you work.
-• Check shift progress on the Lock Screen and Dynamic Island without showing your pay.
-• Compare scheduled and clocked hours when you clock out, and choose whether to use actual hours for pay estimates.
-• Explore six months of estimated gross and net earnings by job in Reports.
-• Optionally sync scheduled shifts to Apple Calendar and set reminders to wake up, leave for work, clock in and clock out.
+Estimated earnings now appear on Home by default if you haven’t already chosen a setting. You can hide them under Settings → Home. Your saved preference is kept, and estimated pay still never appears on the Lock Screen or Dynamic Island.

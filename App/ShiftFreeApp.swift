@@ -43,6 +43,29 @@ struct RootView: View {
         }.tint(.teal)
     }
 }
+/// Use the available window, including after a fold, rotation or split-view resize.
+struct AdaptiveList<Leading: View, Detail: View>: View {
+    @ScaledMetric(relativeTo: .body) private var columnWidth: CGFloat = 360
+    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let detail: () -> Detail
+
+    var body: some View {
+        GeometryReader { geometry in
+            if geometry.size.width >= 2 * max(350, columnWidth) + 16 {
+                HStack(spacing: 16) {
+                    List { leading() }
+                    List { detail() }
+                }.background(Color(uiColor: .systemGroupedBackground))
+            } else {
+                List {
+                    leading()
+                    detail()
+                }
+            }
+        }
+    }
+}
+
 struct ShiftRow: View {
     @EnvironmentObject var store: Store
     let shift: Shift
@@ -97,11 +120,12 @@ struct ScheduleView: View {
     var lookup: Availability { Availability.lookup(shifts: store.archive.shifts, leave: store.archive.leave, from: LocalDay(day, calendar: calendar), timeZone: calendar.timeZone) }
     var body: some View {
         NavigationStack {
-            List {
+            AdaptiveList {
                 Section {
                     CalendarGrid(selected: $day, span: $span, shifts: store.archive.shifts, leave: store.archive.leave, jobs: store.archive.jobs)
                     Toggle("All shifts", isOn: $all)
                 }
+            } detail: {
                 shiftsSection
                 clockSection
                 workingSection

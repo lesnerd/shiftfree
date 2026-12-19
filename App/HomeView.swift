@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var store: Store
     @AppStorage("showHomeEarnings") private var showHomeEarnings = true
+    @ScaledMetric(relativeTo: .body) private var wideWidth: CGFloat = 700
     @State private var selected: UUID?
     @State private var settings = false
     @State private var adding: Job?
@@ -11,51 +12,53 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    if let clock = store.archive.clock, let job = store.archive.jobs.first(where: { $0.id == clock.jobID }) {
-                        let plan = store.archive.livePlan(for: clock)
-                        LiveShiftCard(clock: clock, job: job, end: plan?.end ?? clock.expectedEnd, estimate: store.liveEarnings, showEarnings: showHomeEarnings)
-                        HStack(spacing: 12) {
-                            if clock.breakStartedAt == nil {
-                                Button("Start break", systemImage: "pause.fill") { _ = store.startClockBreak() }
-                            } else {
-                                Button("End break", systemImage: "play.fill") { _ = store.endClockBreak() }
-                            }
-                            ClockOutButton(clock: clock).buttonStyle(.borderedProminent)
-                        }.buttonStyle(.bordered).controlSize(.large).buttonBorderShape(.capsule)
-                        if plan == nil {
-                            Button {
-                                target = clock.expectedEnd ?? max(Date().addingTimeInterval(3600), clock.startedAt.addingTimeInterval(8 * 3600))
-                                editingEnd = true
-                            } label: { Label(clock.expectedEnd == nil ? "Set expected end" : "Edit expected end", systemImage: "clock.badge.checkmark") }
-                            .sheet(isPresented: $editingEnd) {
-                                NavigationStack {
-                                    Form {
-                                        DatePicker("Expected end", selection: $target, in: clock.startedAt.addingTimeInterval(1)...clock.startedAt.addingTimeInterval(604800))
-                                        Text("This only sets the progress indicator. Clock out when you finish.").font(.footnote)
-                                    }.navigationTitle("Expected end").navigationBarTitleDisplayMode(.inline)
-                                        .toolbar {
-                                            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editingEnd = false } }
-                                            ToolbarItem(placement: .confirmationAction) {
-                                                Button("Save") {
-                                                    var updated = store.archive
-                                                    updated.clock?.expectedEnd = target
-                                                    if store.commit(updated) { editingEnd = false }
+            GeometryReader { geometry in
+                let wide = geometry.size.width >= max(680, wideWidth)
+                let short = geometry.size.height < 650
+                ScrollView {
+                    VStack(spacing: short ? 12 : 20) {
+                        if let clock = store.archive.clock, let job = store.archive.jobs.first(where: { $0.id == clock.jobID }) {
+                            let plan = store.archive.livePlan(for: clock)
+                            LiveShiftCard(clock: clock, job: job, end: plan?.end ?? clock.expectedEnd, estimate: store.liveEarnings, showEarnings: showHomeEarnings, wide: wide, short: short)
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 12) { actions(for: clock) }
+                                VStack(spacing: 12) { actions(for: clock) }
+                            }.buttonStyle(.bordered).controlSize(.large).buttonBorderShape(.capsule)
+                            if plan == nil {
+                                Button {
+                                    target = clock.expectedEnd ?? max(Date().addingTimeInterval(3600), clock.startedAt.addingTimeInterval(8 * 3600))
+                                    editingEnd = true
+                                } label: { Label(clock.expectedEnd == nil ? "Set expected end" : "Edit expected end", systemImage: "clock.badge.checkmark") }
+                                .sheet(isPresented: $editingEnd) {
+                                    NavigationStack {
+                                        Form {
+                                            DatePicker("Expected end", selection: $target, in: clock.startedAt.addingTimeInterval(1)...clock.startedAt.addingTimeInterval(604800))
+                                            Text("This only sets the progress indicator. Clock out when you finish.").font(.footnote)
+                                        }.navigationTitle("Expected end").navigationBarTitleDisplayMode(.inline)
+                                            .toolbar {
+                                                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editingEnd = false } }
+                                                ToolbarItem(placement: .confirmationAction) {
+                                                    Button("Save") {
+                                                        var updated = store.archive
+                                                        updated.clock?.expectedEnd = target
+                                                        if store.commit(updated) { editingEnd = false }
+                                                    }
                                                 }
                                             }
-                                        }
-                                }.presentationDetents([.medium, .large])
+                                    }.presentationDetents([.medium, .large])
+                                }
                             }
+                            if showHomeEarnings {
+                                Text("Gross estimate before tax, adjustments and clock rounding. Unpaid breaks pause earnings.")
+                                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            }
+                        } else {
+                            TimelineView(.everyMinute) { tick in ready(at: tick.date) }
                         }
-                        if showHomeEarnings {
-                            Text("Gross estimate before tax, adjustments and clock rounding. Unpaid breaks pause earnings.")
-                                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                        }
-                    } else {
-                        TimelineView(.everyMinute) { tick in ready(at: tick.date) }
-                    }
-                }.padding().frame(maxWidth: 620).frame(maxWidth: .infinity)
+                    }.padding(.horizontal).padding(.vertical, short ? 8 : 16)
+                        .frame(maxWidth: wide && store.archive.clock != nil ? 840 : 620)
+                        .frame(maxWidth: .infinity, minHeight: wide ? geometry.size.height : nil)
+                }
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Home")
@@ -67,6 +70,16 @@ struct HomeView: View {
             .sheet(isPresented: $settings) { SettingsView() }
             .sheet(item: $adding) { JobEditor(job: $0) }
         }
+    }
+
+    @ViewBuilder private func actions(for clock: ClockSession) -> some View {
+
+        if clock.breakStartedAt == nil {
+            Button("Start break", systemImage: "pause.fill") { _ = store.startClockBreak() }
+        } else {
+            Button("End break", systemImage: "play.fill") { _ = store.endClockBreak() }
+        }
+        ClockOutButton(clock: clock).buttonStyle(.borderedProminent)
     }
 
     @ViewBuilder func ready(at now: Date) -> some View {
@@ -127,6 +140,8 @@ private struct LiveShiftCard: View {
     let end: Date?
     let estimate: LiveEarnings?
     let showEarnings: Bool
+    let wide: Bool
+    let short: Bool
 
     var body: some View {
         TimelineView(.periodic(from: clock.startedAt, by: 1)) { tick in
@@ -136,48 +151,54 @@ private struct LiveShiftCard: View {
             let working = clock.breakStartedAt == nil
             let progress = end.map { min(1, elapsed / max(1, $0.timeIntervalSince(clock.startedAt))) }
             let accent: Color = working ? .mint : .orange
-            VStack(spacing: 22) {
+            let spacing: CGFloat = short && !wide ? 14 : 22
+            let layout = wide ? AnyLayout(HStackLayout(spacing: 32)) : AnyLayout(VStackLayout(spacing: spacing))
+            VStack(spacing: spacing) {
                 HStack {
                     Text(job.name).font(.headline).lineLimit(2)
                     Spacer()
                     Label(working ? "Working" : "On break", systemImage: working ? "waveform" : "pause.fill")
                         .font(.subheadline.bold()).foregroundStyle(accent)
                 }
-                ShiftDial(progress: progress, accent: accent, working: working, entered: entered) {
-                    VStack(spacing: 6) {
-                        if showEarnings {
-                            Text("Estimated gross").font(.subheadline)
-                            if let gross = estimate?.gross(for: clock, at: now) {
-                                Text(gross, format: .currency(code: job.currency))
-                                    .font(.system(size: 43, weight: .bold, design: .rounded)).monospacedDigit()
-                                    .lineLimit(1).minimumScaleFactor(0.4)
-                                    .contentTransition(.numericText())
-                                    .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: gross)
-                            } else { Text("—").font(.largeTitle) }
-                        } else {
-                            Text(Duration.seconds(max(0, (elapsed - breaks).rounded(.down))), format: .time(pattern: .hourMinuteSecond))
-                                .font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit()
-                                .lineLimit(1).minimumScaleFactor(0.5)
+                layout {
+                    ShiftDial(progress: progress, accent: accent, working: working, entered: entered) {
+                        VStack(spacing: 6) {
+                            if showEarnings {
+                                Text("Estimated gross").font(.subheadline)
+                                if let gross = estimate?.gross(for: clock, at: now) {
+                                    Text(gross, format: .currency(code: job.currency))
+                                        .font(.system(size: 43, weight: .bold, design: .rounded)).monospacedDigit()
+                                        .lineLimit(1).minimumScaleFactor(0.4)
+                                        .contentTransition(.numericText())
+                                        .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: gross)
+                                } else { Text("—").font(.largeTitle) }
+                            } else {
+                                Text(Duration.seconds(max(0, (elapsed - breaks).rounded(.down))), format: .time(pattern: .hourMinuteSecond))
+                                    .font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit()
+                                    .lineLimit(1).minimumScaleFactor(0.5)
+                            }
+                            if let progress {
+                                Text("\(Int(progress * 100))% of shift").foregroundStyle(accent).font(.subheadline.bold())
+                            } else {
+                                Text("No end time set").font(.caption.bold()).foregroundStyle(accent)
+                            }
+                        }.padding(.horizontal, 23)
+                    }.frame(maxWidth: short && !wide ? 235 : 278).onAppear {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.9)) { entered = true }
+                    }
+                    VStack(spacing: spacing) {
+                        ShiftTimes(start: clock.startedAt, end: end, accent: accent, now: now)
+                        Divider().overlay(.white.opacity(0.2))
+                        HStack(alignment: .top) {
+                            metric("Paid time", seconds: elapsed - breaks)
+                            Spacer()
+                            metric("Breaks", seconds: breaks)
+                            if let end {
+                                Spacer()
+                                metric(now < end ? "Remaining" : "Past end", seconds: abs(end.timeIntervalSince(now)))
+                                    .foregroundStyle(accent)
+                            }
                         }
-                        if let progress {
-                            Text("\(Int(progress * 100))% of shift").foregroundStyle(accent).font(.subheadline.bold())
-                        } else {
-                            Text("No end time set").font(.caption.bold()).foregroundStyle(accent)
-                        }
-                    }.padding(.horizontal, 23)
-                }.onAppear {
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.9)) { entered = true }
-                }
-                ShiftTimes(start: clock.startedAt, end: end, accent: accent, now: now)
-                Divider().overlay(.white.opacity(0.2))
-                HStack(alignment: .top) {
-                    metric("Paid time", seconds: elapsed - breaks)
-                    Spacer()
-                    metric("Breaks", seconds: breaks)
-                    if let end {
-                        Spacer()
-                        metric(now < end ? "Remaining" : "Past end", seconds: abs(end.timeIntervalSince(now)))
-                            .foregroundStyle(accent)
                     }
                 }
             }.shiftPanel()

@@ -4,7 +4,7 @@ final class SmokeTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ShiftFreeUITesting"]
         app.launch()
-        app.tabBars.buttons["Jobs"].tap()
+        app.buttons["Jobs"].tap()
         app.buttons["Add job"].tap()
         let name = app.textFields["Name"]
         XCTAssertTrue(name.waitForExistence(timeout: 15))
@@ -14,15 +14,15 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(saveJob.isEnabled, app.debugDescription)
         saveJob.tap()
         XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15), app.debugDescription)
-        app.tabBars.buttons["Leave"].tap()
+        app.buttons["Leave"].tap()
         app.buttons["Add leave"].tap()
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Vacation"].waitForExistence(timeout: 15))
-        app.tabBars.buttons["Schedule"].tap()
+        app.buttons["Schedule"].tap()
         app.buttons["Add shift"].tap()
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15))
-        app.tabBars.buttons["Reports"].tap()
+        app.buttons["Reports"].tap()
         XCTAssertTrue(app.staticTexts["Estimated pay"].waitForExistence(timeout: 15))
         let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = "English report"; attachment.lifetime = .keepAlways; add(attachment)
     }
@@ -30,7 +30,7 @@ final class SmokeTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ShiftFreeUITesting"]
         app.launch()
-        app.tabBars.buttons["Jobs"].tap()
+        app.buttons["Jobs"].tap()
         app.buttons["Add job"].tap()
         let name = app.textFields["Name"]
         XCTAssertTrue(name.waitForExistence(timeout: 15))
@@ -38,7 +38,7 @@ final class SmokeTests: XCTestCase {
         name.typeText("Test hospital\n")
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15))
-        app.tabBars.buttons["Reports"].tap()
+        app.buttons["Reports"].tap()
         let payslips = app.buttons["Payslips"]
         XCTAssertTrue(payslips.waitForExistence(timeout: 15), app.debugDescription)
         payslips.tap()
@@ -63,6 +63,23 @@ final class SmokeTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 30))
         return app
+    }
+
+    func testAdaptiveShiftAndReports() {
+        let app = liveShiftApp()
+        XCTAssertTrue(app.buttons["Start break"].wait(for: \.isHittable, toEqual: true, timeout: 10))
+        app.buttons["Schedule"].tap()
+        let week = app.buttons["Week"].firstMatch
+        XCTAssertTrue(week.waitForExistence(timeout: 10))
+        week.tap()
+        XCTAssertTrue(app.staticTexts["City Hospital"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Reports"].tap()
+        let dashboard = app.staticTexts["Earnings dashboard"].firstMatch
+        XCTAssertTrue(dashboard.waitForExistence(timeout: 10))
+        dashboard.tap()
+        XCTAssertTrue(app.buttons["Net"].firstMatch.waitForExistence(timeout: 15))
+        app.buttons["Schedule"].tap()
+        XCTAssertTrue(week.wait(for: \.isSelected, toEqual: true, timeout: 10))
     }
 
     func testHomeEarningsPrivacy() {
@@ -126,7 +143,7 @@ final class SmokeTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA", "-ShiftFreeUITesting"]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["الوظائف"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["الوظائف"].waitForExistence(timeout: 15))
         let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = "Arabic schedule"; attachment.lifetime = .keepAlways; add(attachment)
     }
 }

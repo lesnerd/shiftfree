@@ -1,1 +1,5 @@
 ShiftFree adapts when you fold or unfold your iPhone Duo. Open it to see your live earnings beside your shift times, your calendar beside your shifts, and your pay totals beside your report filters. Fold it to return to a compact view with your timer still running.
+
+ShiftFree now pauses ads while you’re clocked in, on a break or in a scheduled shift. Full-screen ads are limited to two in any 24 hours across the app.
+
+We also improved recovery after connection problems and updated how ad privacy choices are handled. Every feature remains free.

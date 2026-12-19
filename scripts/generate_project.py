@@ -9,7 +9,7 @@ objects = {}
 def obj(key, value): objects[uid(key)] = value; return uid(key)
 def arr(values): return '(' + ','.join(values) + ',)' if values else '()'
 langs = ['en','es','fr','de','it','pt-BR','ru','uk','ar','he','hi','zh-Hans','zh-Hant','ja','ko','tr','id']
-base = {'CFBundleDevelopmentRegion':'en','CFBundleExecutable':'$(EXECUTABLE_NAME)','CFBundleIdentifier':'$(PRODUCT_BUNDLE_IDENTIFIER)','CFBundleInfoDictionaryVersion':'6.0','CFBundleName':'$(PRODUCT_NAME)','CFBundleShortVersionString':'1.4.2','CFBundleVersion':'1','CFBundleLocalizations':langs}
+base = {'CFBundleDevelopmentRegion':'en','CFBundleExecutable':'$(EXECUTABLE_NAME)','CFBundleIdentifier':'$(PRODUCT_BUNDLE_IDENTIFIER)','CFBundleInfoDictionaryVersion':'6.0','CFBundleName':'$(PRODUCT_NAME)','CFBundleShortVersionString':'1.4.1','CFBundleVersion':'1','CFBundleLocalizations':langs}
 # https://developers.google.com/admob/ios/privacy/strategies (reviewed Dec 19, 2026)
 networks = (ROOT/'Resources/SKAdNetworkIDs.txt').read_text().splitlines()
 if (len(set(networks)) != len(networks) or 'cstr6suwn9.skadnetwork' not in networks

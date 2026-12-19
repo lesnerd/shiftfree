@@ -3,6 +3,10 @@ name: Deploy to TestFlight
 on:
   workflow_dispatch:
     inputs:
+      upload_only:
+        description: 'Upload only when Submit is off (skip draft preparation)'
+        type: boolean
+        default: true
       submit:
         description: 'Distribute to TestFlight groups and submit to Apple for review (unchecked prepares a draft only)'
         type: boolean
@@ -200,6 +204,7 @@ jobs:
             exit 1
           fi
       - name: Prepare App Store version and optionally submit
+        if: ${{ inputs.submit || !inputs.upload_only }}
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}

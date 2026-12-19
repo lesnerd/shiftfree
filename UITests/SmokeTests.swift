@@ -23,7 +23,11 @@ final class SmokeTests: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15))
         app.buttons["Reports"].tap()
-        XCTAssertTrue(app.staticTexts["Estimated pay"].waitForExistence(timeout: 15))
+        let pay = app.staticTexts["Estimated pay"]
+        // The folded Duo only shows the first few report rows.
+        XCTAssertTrue(app.staticTexts["Earnings dashboard"].firstMatch.waitForExistence(timeout: 15))
+        if !pay.exists { app.swipeUp() }
+        XCTAssertTrue(pay.waitForExistence(timeout: 15))
         let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = "English report"; attachment.lifetime = .keepAlways; add(attachment)
     }
     func testAddPayslipFromReports() {
@@ -113,12 +117,17 @@ final class SmokeTests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         XCUIDevice.shared.press(.home)
+        // On the Duo, Home can leave the current window active.
+        let switchApps = !app.wait(for: .runningBackground, timeout: 3) && app.state == .runningForeground
+        if switchApps {
+            XCUIApplication(bundleIdentifier: "com.apple.Preferences").activate()
+        }
         XCTAssertTrue(app.wait(for: .runningBackground, timeout: 15) || app.state == .runningBackgroundSuspended)
         let island = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         island.name = "Island"
         island.lifetime = .keepAlways
         add(island)
-        if UIDevice.current.userInterfaceIdiom == .phone {
+        if !switchApps && UIDevice.current.userInterfaceIdiom == .phone {
             let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
             springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.038)).press(forDuration: 1.1)
             let expanded = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

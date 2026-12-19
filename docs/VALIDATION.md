@@ -1,6 +1,14 @@
-# Verification — 6 December 2026
+# Verification
 
-## Local checks
+## 1.4.1 monetization checks · 19 December 2026
+
+- SwiftPM and the iOS simulator each passed 78 unit tests. The shared full-screen limit was checked in both format orders across relaunch and at the rolling 24-hour boundary. Other cases covered scheduled and restored shifts, break protection, stale cache callbacks, age limits and consent retry delays.
+- Five UI tests passed on the iPhone 18 Pro simulator running iOS 27.2 with ad startup disabled. A separate temporary simulator app loaded one sample interstitial after UMP permission. With presentation disabled, it checked that clock-in immediately blocked requests, cleared the cache and kept ads blocked on a break through a simulated background and return.
+- A temporary simulator layout test with ad requests disabled measured the empty banner at 330 × 52 and 390 × 61 points after resizing. This covers reserved space only. SDK refresh still needs device verification.
+- The unsigned iOS Release build contained version 1.4.1 for both targets, the Google sample app ID, all three test units and 50 distinct SKAdNetwork identifiers matching the source list. The project generator and localization script reproduced the checked-in outputs.
+- Before distribution, verify regional UMP forms, denial and withdrawal, real connectivity loss, visible banner refresh, rotation and share sheet completion on physical devices with test units. Inspect the signed build separately without launching live ads.
+
+## Local checks · 6 December 2026
 
 - Xcode 27.2 simulator build: passed for the app and widget.
 - `swift test --disable-sandbox`: 45 core tests passed. These cover pay calculations, including optional monthly overtime, per-shift adjustments, daylight saving changes, rotations, leave, payday planning, free-day lookup, shift search, week copy, backups and migration of older backups, OCR parsing, export safety, ad caps, and the persistent time clock with breaks and rounding.
@@ -14,4 +22,4 @@ GitHub Actions runs localization consistency, core and iOS unit tests, UI smoke 
 
 ## Still to verify before public release
 
-Production AdMob/UMP behavior, consent denial and revocation, signed widget App Group sharing, notification delivery across reboot and Focus, third-party calendar imports, roster OCR on diverse layouts, physical iPhone/iPad accessibility, large archives, and real App Store submission. There are no production ad IDs in the app.
+Production AdMob/UMP behavior, consent denial and revocation, signed widget App Group sharing, notification delivery across reboot and Focus, third-party calendar imports, roster OCR on diverse layouts, physical iPhone/iPad accessibility, large archives, and real App Store submission. Local builds use sample ad IDs. The deployment workflow substitutes production values in its release checkout.

@@ -183,6 +183,10 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/private_keys/AuthKey_$API_KEY_ID.p8" \
             -authenticationKeyID "$API_KEY_ID" -authenticationKeyIssuerID "$API_ISSUER_ID"
           test -f "$RUNNER_TEMP/export/ShiftFree.ipa"
+      - name: Verify signed archive and exported IPA
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: python3 scripts/verify_signed_release.py "$RUNNER_TEMP/ShiftFree.xcarchive" "$RUNNER_TEMP/export/ShiftFree.ipa"
       - name: Upload to App Store Connect
         run: |
           set -euo pipefail

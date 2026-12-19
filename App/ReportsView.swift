@@ -7,6 +7,7 @@ struct ReportsView: View {
     @State private var from = Calendar.current.dateInterval(of: .month, for: Date())!.start
     @State private var through = Date()
     @State private var share: SharedFile?
+    @State private var shareID: UUID?
     @State private var completedShare = false
     @State private var periodJobID: UUID?
     var interval: DateInterval {
@@ -80,7 +81,17 @@ struct ReportsView: View {
                 }
                 if ads.ready { Section { Button("Report an ad") { ads.reportAd() }.font(.caption) } }
             }.navigationTitle("Reports")
-                .sheet(item: $share, onDismiss: { if completedShare { completedShare = false; ads.completedReport() } }) { file in ShareSheet(url: file.url) { completedShare = true } }
+                .onAppear { ads.reportsChanged(visible: true) }
+                .onDisappear { ads.reportsChanged(visible: false) }
+                .sheet(item: $share, onDismiss: {
+                    shareID = nil
+                    ads.endedReportShare(completed: completedShare)
+                    completedShare = false
+                }) { file in
+                    ShareSheet(url: file.url) {
+                        if shareID == file.id { completedShare = true }
+                    }
+                }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if ads.showBanner { AdPlacement().padding(.horizontal, 8).background(.regularMaterial) }
                 }
@@ -114,7 +125,15 @@ struct ReportsView: View {
             Text("This estimate ignores overtime on extra shifts.").font(.caption).foregroundStyle(.secondary)
         }
     }
-    func export(_ name: String, data: Data) { do { share = SharedFile(url: try store.exported(name, data: data)) } catch { store.error = error.localizedDescription } }
+    func export(_ name: String, data: Data) {
+        do {
+            let file = SharedFile(url: try store.exported(name, data: data))
+            completedShare = false
+            shareID = file.id
+            ads.beganReportShare()
+            share = file
+        } catch { store.error = error.localizedDescription }
+    }
     func displayDate(_ day: LocalDay) -> String {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .current
         return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))?.formatted(date: .abbreviated, time: .omitted) ?? ""

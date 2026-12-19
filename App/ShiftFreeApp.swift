@@ -16,11 +16,15 @@ import SwiftUI
                 #if DEBUG
                 .defaultAppStorage(preferences)
                 #endif
-                .task { store.publishWidget(); await store.refreshIntegrations(); await store.refreshReminders(); await ads.prepare() }
+                .task { store.publishWidget(); await store.refreshIntegrations(); await store.refreshReminders() }
                 .task(id: store.archive) { await store.prepareLiveEarnings() }
-                .onChange(of: phase) { _, value in
-                    ads.sceneChanged(value)
-                    if value == .active {
+                .onChange(of: store.archive) { ads.scheduleChanged() }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                    ads.scheduleChanged()
+                }
+                .onChange(of: phase, initial: true) { previous, value in
+                    ads.sceneChanged(value, store: store)
+                    if value == .active, previous != value {
                         Task { await store.refreshIntegrations(); await store.refreshReminders() }
                     }
                 }

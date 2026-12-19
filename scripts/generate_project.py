@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free, deterministic Xcode project generation. Run from repository root."""
 from pathlib import Path
-import hashlib, json, plistlib
+import hashlib, json, plistlib, re
 ROOT = Path(__file__).resolve().parents[1]
 def uid(s): return hashlib.sha1(s.encode()).hexdigest()[:24].upper()
 def q(s): return json.dumps(str(s))
@@ -9,8 +9,13 @@ objects = {}
 def obj(key, value): objects[uid(key)] = value; return uid(key)
 def arr(values): return '(' + ','.join(values) + ',)' if values else '()'
 langs = ['en','es','fr','de','it','pt-BR','ru','uk','ar','he','hi','zh-Hans','zh-Hant','ja','ko','tr','id']
-base = {'CFBundleDevelopmentRegion':'en','CFBundleExecutable':'$(EXECUTABLE_NAME)','CFBundleIdentifier':'$(PRODUCT_BUNDLE_IDENTIFIER)','CFBundleInfoDictionaryVersion':'6.0','CFBundleName':'$(PRODUCT_NAME)','CFBundleShortVersionString':'1.4','CFBundleVersion':'1','CFBundleLocalizations':langs}
-app = dict(base, NSFaceIDUsageDescription="Authenticate to start a live assistant session.", NSLocalNetworkUsageDescription="Connect to a paired assistant on your Wi-Fi network while the session is open.", NSSupportsLiveActivities=True, NSCalendarsFullAccessUsageDescription='ShiftFree needs access to find, update and remove its own shift events in a dedicated calendar.', CFBundlePackageType='APPL', UILaunchScreen={}, UIApplicationSupportsIndirectInputEvents=True, ITSAppUsesNonExemptEncryption=False, UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait','UIInterfaceOrientationPortraitUpsideDown','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'], GADApplicationIdentifier='ca-app-pub-3940256099942544~1458002511', SKAdNetworkItems=[{'SKAdNetworkIdentifier':'cstr6suwn9.skadnetwork'}])
+base = {'CFBundleDevelopmentRegion':'en','CFBundleExecutable':'$(EXECUTABLE_NAME)','CFBundleIdentifier':'$(PRODUCT_BUNDLE_IDENTIFIER)','CFBundleInfoDictionaryVersion':'6.0','CFBundleName':'$(PRODUCT_NAME)','CFBundleShortVersionString':'1.4.1','CFBundleVersion':'1','CFBundleLocalizations':langs}
+# https://developers.google.com/admob/ios/privacy/strategies (reviewed Dec 19, 2026)
+networks = (ROOT/'Resources/SKAdNetworkIDs.txt').read_text().splitlines()
+if (len(set(networks)) != len(networks) or 'cstr6suwn9.skadnetwork' not in networks
+        or any(not re.fullmatch(r'[a-z0-9]{10}\.skadnetwork', n) for n in networks)):
+    raise ValueError("Invalid SKAdNetwork list")
+app = dict(base, NSFaceIDUsageDescription="Authenticate to start a live assistant session.", NSLocalNetworkUsageDescription="Connect to a paired assistant on your Wi-Fi network while the session is open.", NSSupportsLiveActivities=True, NSCalendarsFullAccessUsageDescription='ShiftFree needs access to find, update and remove its own shift events in a dedicated calendar.', CFBundlePackageType='APPL', UILaunchScreen={}, UIApplicationSupportsIndirectInputEvents=True, ITSAppUsesNonExemptEncryption=False, UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait','UIInterfaceOrientationPortraitUpsideDown','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'], GADApplicationIdentifier='ca-app-pub-3940256099942544~1458002511', SKAdNetworkItems=[{'SKAdNetworkIdentifier':n} for n in networks])
 widget = dict(base, CFBundleDisplayName='ShiftFree Widgets', CFBundlePackageType='XPC!', NSExtension={'NSExtensionPointIdentifier':'com.apple.widgetkit-extension'})
 for name, value in [('App/Info.plist',app),('Widget/Info.plist',widget),('App/ShiftFree.entitlements',{'com.apple.security.application-groups':['group.app.shiftfree.shared']}),('Widget/ShiftFree.entitlements',{'com.apple.security.application-groups':['group.app.shiftfree.shared']})]:
     (ROOT/name).write_bytes(plistlib.dumps(value))

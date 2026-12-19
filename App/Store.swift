@@ -192,7 +192,9 @@ struct ShareSheet: UIViewControllerRepresentable {
     var completion: (() -> Void)? = nil
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-        controller.completionWithItemsHandler = { _, completed, _, _ in if completed { DispatchQueue.main.async { completion?() } } }
+        controller.completionWithItemsHandler = { _, completed, _, error in
+            if completed, error == nil { completion?() }
+        }
         return controller
     }
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}

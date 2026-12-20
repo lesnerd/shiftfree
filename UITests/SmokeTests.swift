@@ -1,5 +1,92 @@
 import XCTest
 final class SmokeTests: XCTestCase {
+    private func arrivalApp() -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-ShiftFreeUITesting", "-ArrivalFixture"]
+        app.launch()
+        XCTAssertTrue(app.alerts["Clock in for this shift?"].waitForExistence(timeout: 15))
+        return app
+    }
+
+    func testDepartureConfirmsClockOut() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-ShiftFreeUITesting", "-ArrivalFixture", "-DepartureFixture"]
+        app.launch()
+        XCTAssertTrue(app.alerts["Clock out now?"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.alerts.buttons["Snooze 10 min"].exists)
+        app.alerts.buttons["Clock out"].tap()
+        XCTAssertTrue(app.buttons["Clock in"].waitForExistence(timeout: 15))
+    }
+
+    func testRecoverMissedStart() {
+        let app = arrivalApp()
+        XCTAssertTrue(app.alerts.buttons["Use scheduled start"].exists)
+        app.alerts.buttons["Cancel"].tap()
+        app.buttons["Forgot to clock in?"].tap()
+        XCTAssertTrue(app.navigationBars["Correct clock-in"].waitForExistence(timeout: 10))
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Clock out"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["Correct late clock-in"].exists)
+    }
+
+    func testArrivalRequiresConfirmation() {
+        let app = arrivalApp()
+        app.alerts.buttons["Clock in"].tap()
+        XCTAssertTrue(app.buttons["Clock out"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["City Hospital"].exists)
+        XCTAssertTrue(app.buttons["Correct late clock-in"].exists)
+    }
+
+    func testCancelArrivalAndRemoveWorkplace() {
+        let app = arrivalApp()
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Clock in"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Jobs"].tap()
+        app.staticTexts["City Hospital"].tap()
+        let remove = app.buttons["Remove location"]
+        if !remove.isHittable { app.swipeUp() }
+        remove.tap()
+        // Removing a tall site section can leave the form scrolled into pay rules.
+        app.swipeDown()
+        XCTAssertTrue(app.buttons["Add location"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Remove location"].exists)
+        app.buttons["Save"].tap()
+        app.staticTexts["City Hospital"].tap()
+        XCTAssertTrue(app.buttons["Add location"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.textFields["Location name"].exists)
+    }
+
+    func testMarkWorkplaceWithoutEnablingReminders() {
+        let app = arrivalApp()
+        app.alerts.buttons["Cancel"].tap()
+        app.tabBars.buttons["Jobs"].tap()
+        app.staticTexts["Other job"].tap()
+        app.buttons["Add location"].tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10))
+        XCTAssertFalse(done.isEnabled)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(done.wait(for: \.isEnabled, toEqual: true, timeout: 10))
+        done.tap()
+        app.buttons["Save"].tap()
+        app.staticTexts["Other job"].tap()
+        let reminders = app.switches["Remind me when I arrive"].firstMatch
+        XCTAssertTrue(reminders.waitForExistence(timeout: 10))
+        XCTAssertEqual(reminders.value as? String, "0")
+        let travel = app.switches["Travel time alert"].firstMatch
+        if !travel.isHittable { app.swipeUp() }
+        tapFormSwitch(travel, expecting: "1")
+        if !app.buttons["Estimate from current location"].exists { app.swipeUp() }
+        XCTAssertTrue(app.buttons["Estimate from current location"].waitForExistence(timeout: 10), app.debugDescription)
+        app.buttons["Save"].tap()
+        app.staticTexts["Other job"].tap()
+        XCTAssertTrue(travel.waitForExistence(timeout: 10))
+        XCTAssertEqual(travel.value as? String, "1")
+        XCTAssertEqual(reminders.value as? String, "0")
+    }
+
     func testCreateJobShiftAndReport() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ShiftFreeUITesting"]
@@ -47,7 +134,7 @@ final class SmokeTests: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15), app.debugDescription)
     }
-    private func tapEarningsSwitch(_ control: XCUIElement, expecting value: String) {
+    private func tapFormSwitch(_ control: XCUIElement, expecting value: String) {
         XCTAssertTrue(control.wait(for: \.isHittable, toEqual: true, timeout: 30))
         // SwiftUI exposes the form row and its interactive switch separately.
         let innerSwitch = control.switches.firstMatch
@@ -72,7 +159,7 @@ final class SmokeTests: XCTestCase {
         let earnings = app.switches["showHomeEarnings"]
         XCTAssertTrue(earnings.waitForExistence(timeout: 15))
         XCTAssertEqual(earnings.value as? String, "1")
-        tapEarningsSwitch(earnings, expecting: "0")
+        tapFormSwitch(earnings, expecting: "0")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Remaining"].waitForExistence(timeout: 15))
@@ -80,7 +167,7 @@ final class SmokeTests: XCTestCase {
         app.buttons["Settings"].tap()
         XCTAssertTrue(earnings.waitForExistence(timeout: 15))
         XCTAssertEqual(earnings.value as? String, "0")
-        tapEarningsSwitch(earnings, expecting: "1")
+        tapFormSwitch(earnings, expecting: "1")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 15))

@@ -1,6 +1,6 @@
 # ShiftFree Privacy Policy
 
-Effective 5 December 2026
+Effective 20 December 2026
 
 ShiftFree is a free shift calendar and gross-pay estimator for iOS. You can use its schedule, reports and backup features without creating an account.
 
@@ -8,9 +8,19 @@ ShiftFree is a free shift calendar and gross-pay estimator for iOS. You can use 
 
 Jobs, shifts, notes, pay rules and reminder choices are stored on your device. ShiftFree does not send those entries to our servers. When you select a roster photo, Apple's Vision framework reads it on your device. The app uses the recognized text for the review screen and does not save the selected photo to its archive.
 
+## Optional workplace locations
+
+You can save multiple workplace pins per job and select one for a shift. The pin coordinates and any selected place name are stored with the job on your device. Apple Maps handles the map and place searches. Choosing **Use current location** requests a location fix to place the pin. You can also search or tap the map without granting access to your location.
+
+You can enter a commute duration manually. Choosing **Estimate from current location** sends the route endpoints and travel mode to Apple Maps to calculate a one-time estimate. ShiftFree saves the travel duration and any extra time with the workplace. It does not save your route or starting location for commute estimates.
+
+If you enable arrival or departure reminders, ShiftFree asks iOS to monitor a region around that workplace, including in the background. ShiftFree checks your schedule or running timer on your device and asks before starting or stopping the clock. It keeps the current reminder’s workplace and shift or timer identifiers locally to avoid duplicate reminders and support snoozing. It does not record your movements or include workplace coordinates in ads, notifications, calendar events, widgets, reports or assistant responses. You can disable reminders or remove the pin in Jobs and manage location access in iOS Settings.
+
+## Sharing and online services
+
 The optional country tax planner downloads public tax tables from GitHub when opened or refreshed. GitHub receives ordinary network metadata such as your IP address. Your entered taxable income, tax credits, country selection and schedule are not sent. Planner inputs remain in memory on your device; only the public tax-table cache is saved. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-If you choose to export a calendar, report or backup, iOS shares the resulting file with the destination you select. A JSON backup contains jobs, shifts, notes and pay rules. You control where that file goes. Files saved to iCloud Drive or included in your device backup are handled according to your Apple settings and Apple's privacy terms. ShiftFree does not operate its own cloud sync service.
+If you choose to export a calendar, report or backup, iOS shares the resulting file with the destination you select. A JSON backup contains jobs, saved workplace locations and commute durations, shifts, notes and pay rules. Restoring a backup leaves arrival and departure reminders off until you enable them again. You control where that file goes. Files saved to iCloud Drive or included in your device backup are handled according to your Apple settings and Apple's privacy terms. ShiftFree does not operate its own cloud sync service.
 
 Siri and Shortcuts can retrieve job names and shift times after local device authentication. You can also authenticate to start a live assistant session over Wi-Fi. Anyone with the current session code and network access can read job names, identifiers, time zones, shift times, unpaid breaks and clock status. Pay, notes and leave are excluded. Each change requires approval on your device. Leaving the session screen or putting ShiftFree in the background ends access. The paired computer keeps the session code until replaced or removed. A chat client or bot can share results with its provider and may retain them after the session ends.
 

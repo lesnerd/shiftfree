@@ -26682,6 +26682,476 @@
           }
         }
       }
+    },
+    "Add location": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add location"
+          }
+        }
+      }
+    },
+    "Back to map": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to map"
+          }
+        }
+      }
+    },
+    "Clock in for this shift?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clock in for this shift?"
+          }
+        }
+      }
+    },
+    "Current location unavailable. Search or tap the map instead.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current location unavailable. Search or tap the map instead."
+          }
+        }
+      }
+    },
+    "No results. Try another search or tap the map.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results. Try another search or tap the map."
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "Remind me when I arrive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me when I arrive"
+          }
+        }
+      }
+    },
+    "Remove location": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove location"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        }
+      }
+    },
+    "Search for a place or address": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for a place or address"
+          }
+        }
+      }
+    },
+    "Tap the map to place or move the pin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the map to place or move the pin."
+          }
+        }
+      }
+    },
+    "Use current location": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use current location"
+          }
+        }
+      }
+    },
+    "Workplace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workplace"
+          }
+        }
+      }
+    },
+    "Workplace (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workplace (optional)"
+          }
+        }
+      }
+    },
+    "You’ve arrived for a scheduled shift. Clock in?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ve arrived for a scheduled shift. Clock in?"
+          }
+        }
+      }
+    },
+    "Actual start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actual start"
+          }
+        }
+      }
+    },
+    "Allow notifications and set Location to Always with Precise Location on.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow notifications and set Location to Always with Precise Location on."
+          }
+        }
+      }
+    },
+    "Apple Maps uses your current location and workplace for a one-time estimate. The saved time plus extra time replaces the general leave reminder for this site.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Maps uses your current location and workplace for a one-time estimate. The saved time plus extra time replaces the general leave reminder for this site."
+          }
+        }
+      }
+    },
+    "Arrival reminders require a scheduled shift. Departure reminders require a running timer and pause during breaks.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrival reminders require a scheduled shift. Departure reminders require a running timer and pause during breaks."
+          }
+        }
+      }
+    },
+    "Choose a workplace when editing a shift. Shifts without a selection use the first location, including when you remove a site.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a workplace when editing a shift. Shifts without a selection use the first location, including when you remove a site."
+          }
+        }
+      }
+    },
+    "Choose when you actually started. The timer and estimated earnings will include this time.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose when you actually started. The timer and estimated earnings will include this time."
+          }
+        }
+      }
+    },
+    "Clock out now?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clock out now?"
+          }
+        }
+      }
+    },
+    "Correct clock-in": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correct clock-in"
+          }
+        }
+      }
+    },
+    "Correct late clock-in": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correct late clock-in"
+          }
+        }
+      }
+    },
+    "Default workplace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default workplace"
+          }
+        }
+      }
+    },
+    "Driving": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Driving"
+          }
+        }
+      }
+    },
+    "Earliest arrival": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earliest arrival"
+          }
+        }
+      }
+    },
+    "Estimate from current location": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate from current location"
+          }
+        }
+      }
+    },
+    "Extra time": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra time"
+          }
+        }
+      }
+    },
+    "Forgot to clock in?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgot to clock in?"
+          }
+        }
+      }
+    },
+    "Leave by": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave by"
+          }
+        }
+      }
+    },
+    "Location name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location name"
+          }
+        }
+      }
+    },
+    "No estimate available. Set the travel time manually.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No estimate available. Set the travel time manually."
+          }
+        }
+      }
+    },
+    "Radius": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radius"
+          }
+        }
+      }
+    },
+    "Remind me to clock out when I leave": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me to clock out when I leave"
+          }
+        }
+      }
+    },
+    "Reminder settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder settings"
+          }
+        }
+      }
+    },
+    "Scheduled start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled start"
+          }
+        }
+      }
+    },
+    "Shift start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift start"
+          }
+        }
+      }
+    },
+    "Snooze": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snooze"
+          }
+        }
+      }
+    },
+    "Transit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transit"
+          }
+        }
+      }
+    },
+    "Travel time": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel time"
+          }
+        }
+      }
+    },
+    "Travel time alert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel time alert"
+          }
+        }
+      }
+    },
+    "Turn off location reminders at another site to enable them here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off location reminders at another site to enable them here."
+          }
+        }
+      }
+    },
+    "Use scheduled start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use scheduled start"
+          }
+        }
+      }
+    },
+    "Walking": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walking"
+          }
+        }
+      }
+    },
+    "You left work with a timer running. Clock out?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You left work with a timer running. Clock out?"
+          }
+        }
+      }
+    },
+    "Backups include workplace locations and travel times. After restoring, turn arrival and departure reminders back on in Jobs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backups include workplace locations and travel times. After restoring, turn arrival and departure reminders back on in Jobs."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

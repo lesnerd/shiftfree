@@ -1,6 +1,29 @@
 import SwiftUI
 @main struct ShiftFreeApp: App {
-    @StateObject private var store = Store()
+    @StateObject private var store: Store
+
+    init() {
+        // A region event can launch the app in the background without a scene.
+        let store = Store()
+        _store = StateObject(wrappedValue: store)
+        _ = store.arrivals
+    }
+
+    private var showingWorkplacePrompt: Binding<Bool> {
+        Binding(get: { store.workplacePrompt != nil }, set: { showing in
+            guard !showing, let prompt = store.workplacePrompt else { return }
+            // SwiftUI dismisses the alert during a view update.
+            Task { @MainActor in
+                if store.workplacePrompt?.event == prompt.event { store.workplacePrompt = nil }
+            }
+        })
+    }
+
+    private var workplaceTitle: LocalizedStringKey {
+        if case .departure = store.workplacePrompt?.event { return "Clock out now?" }
+        return "Clock in for this shift?"
+    }
+
     @StateObject private var ads = Ads()
     @Environment(\.scenePhase) private var phase
     #if DEBUG
@@ -21,11 +44,41 @@ import SwiftUI
                 .onChange(of: store.archive) { ads.scheduleChanged() }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
                     ads.scheduleChanged()
+                    store.arrivals.reconcile()
                 }
                 .onChange(of: phase, initial: true) { previous, value in
                     ads.sceneChanged(value, store: store)
                     if value == .active, previous != value {
+                        store.arrivals.refresh()
                         Task { await store.refreshIntegrations(); await store.refreshReminders() }
+                    }
+                }
+                .alert(workplaceTitle, isPresented: showingWorkplacePrompt, presenting: store.workplacePrompt) { prompt in
+                    switch prompt.event {
+                    case .arrival(let plan):
+                        Button("Clock in") {
+                            guard store.arrivals.isCurrent(prompt) else { return }
+                            _ = store.clockIn(jobID: plan.jobID)
+                        }
+                        if store.archive.missedStart(for: plan.jobID, now: Date()) == plan {
+                            Button("Use scheduled start") {
+                                guard store.arrivals.isCurrent(prompt) else { return }
+                                _ = store.recoverStart(for: plan, at: plan.start, expectedClock: nil)
+                            }
+                        }
+                    case .departure:
+                        Button("Clock out") { store.confirmDeparture(prompt) }
+                    }
+                    if prompt.canSnooze {
+                        Button("Snooze \(prompt.site.snoozeMinutes) min") { Task { await store.arrivals.snooze(prompt) } }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: { prompt in
+                    switch prompt.event {
+                    case .arrival(let shift):
+                        Text("\(prompt.jobName) · \(prompt.site.displayName)\n\(shift.start.formatted(date: .abbreviated, time: .shortened)) – \(shift.end.formatted(date: .abbreviated, time: .shortened))")
+                    case .departure(let clock):
+                        Text("\(prompt.jobName) · \(prompt.site.displayName)\nClocked in \(clock.startedAt.formatted()). Clocking out now uses actual hours for pay and keeps the original schedule.")
                     }
                 }
                 .alert("Unable to complete", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) { Button("OK") { store.error = nil } } message: { Text(store.error ?? "") }
@@ -51,6 +104,9 @@ struct ShiftRow: View {
             RoundedRectangle(cornerRadius: 3).fill(store.archive.jobs.first(where: { $0.id == shift.jobID })?.color.tint ?? .teal).frame(width: 5)
             VStack(alignment: .leading, spacing: 5) {
                 Text(store.archive.jobs.first { $0.id == shift.jobID }?.name ?? "ShiftFree").font(.headline)
+                if let site = store.archive.workplace(for: shift) {
+                    Label(site.displayName, systemImage: "mappin").font(.caption).foregroundStyle(.secondary)
+                }
                 Text(shift.start.formatted(date: .abbreviated, time: .shortened))
                 Text(shift.end.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
                 if let plan = shift.scheduled {
@@ -198,7 +254,7 @@ struct ScheduleView: View {
                     let zone = job.flatMap { TimeZone(identifier: $0.timeZone) } ?? .current
                     var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
                     guard let start = calendar.date(byAdding: .day, value: 1, to: shift.start), let end = calendar.date(byAdding: .day, value: 1, to: shift.end) else { return }
-                    addingShift = Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes)
+                    addingShift = Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes, workplaceID: shift.workplaceID)
                 }.tint(.teal)
             } }
         } header: { Text(searching ? LocalizedStringKey("Search results") : span == .week && !all ? LocalizedStringKey("This week") : LocalizedStringKey("Shifts")) }
@@ -231,6 +287,16 @@ struct ShiftEditor: View {
         NavigationStack {
             Form {
                 Picker("Job", selection: $shift.jobID) { ForEach(store.archive.jobs) { Text($0.name).tag($0.id) } }
+                    .onChange(of: shift.jobID) { shift.workplaceID = nil }
+                if let job = store.archive.jobs.first(where: { $0.id == shift.jobID }), !job.workplaces.isEmpty {
+                    Picker("Workplace", selection: $shift.workplaceID) {
+                        Text("Default · \(job.workplaces[0].displayName)").tag(UUID?.none)
+                        ForEach(job.workplaces) { Text($0.displayName).tag(Optional($0.id)) }
+                    }
+                    if !shift.clocked, let lead = job.workplace(for: shift.workplaceID)?.travelLead {
+                        LabeledContent("Leave by", value: shift.start.addingTimeInterval(-60 * Double(lead)).formatted(date: .abbreviated, time: .shortened))
+                    }
+                }
                 if let plan = shift.scheduled {
                     Section("Scheduled hours") {
                         LabeledContent("Starts", value: plan.start.formatted())

@@ -25,6 +25,11 @@ struct JobsView: View {
                         HStack {
                             Circle().fill(job.color.tint).frame(width: 12, height: 12)
                             VStack(alignment: .leading) { Text(job.name).font(.headline); Text(currentRate(for: job), format: .currency(code: job.currency)).foregroundStyle(.secondary) }
+                            if !job.workplaces.isEmpty {
+                                Spacer()
+                                Image(systemName: "mappin.circle.fill").foregroundStyle(job.color.tint)
+                                    .accessibilityLabel("Workplace")
+                            }
                         }
                     }.foregroundStyle(.primary)
                 }
@@ -62,6 +67,7 @@ struct JobEditor: View {
                     decimal("Hourly rate", value: $job.rules.hourlyRate)
                     Text("Rate before any raise.").font(.caption).foregroundStyle(.secondary)
                 }
+                WorkplaceSection(arrivals: store.arrivals, jobID: job.id, workplaces: $job.workplaces)
                 Section("Pay raises") {
                     ForEach($job.rules.rateChanges) { $change in
                         VStack {

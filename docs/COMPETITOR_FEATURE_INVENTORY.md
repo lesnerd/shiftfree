@@ -29,7 +29,7 @@ Sources: publisher [feature page][S1], [iOS App Store description][S2], and [hel
 | Apple Watch app and countdown complications | Unclear | No | No Watch target | [S2] |
 | Optional cloud sync and device restore | Unclear | Partial | Manual file backup/restore; no automatic sync | [S2], [S3] |
 | Direct export into Apple, Google, or Outlook device calendars | **Pro** | Partial | Share an ICS file for manual import; no live write-through | [S2] |
-| Printable monthly schedule PDF with times, breaks, notes, location, and hours | **Pro** | Partial | Printable month grid and paginated shift details include times, breaks, notes, and hours; no shift location field | [S2] |
+| Printable monthly schedule PDF with times, breaks, notes, location, and hours | **Pro** | Partial | Printable month grid and paginated shift details include times, breaks, notes, and hours; the PDF omits workplace locations | [S2] |
 | Display external calendar appointments beside shifts | **Pro** | No | No EventKit calendar overlay | [S2], [S3] |
 
 ## MyShiftPlanner
@@ -88,8 +88,8 @@ Sources: publisher-maintained [iOS App Store listing][H1] and its version histor
 | Day/week/month and pay-period reports | Unclear | Partial | Any custom date range, but no saved pay-period grouping | [H1] |
 | Search entries and pay periods, including filters by tag and year | Unclear | Partial | Search shifts by job name or note; date-range report filtering. No tags or year filter | [H1] |
 | Target-hours reminder | Unclear | No | No worked-hours threshold alert | [H1] |
-| Scheduled-workday clock-in reminders | Unclear | Partial | Shift-start notifications, not clock-in prompts | [H1] |
-| Location arrival/departure reminders and automatic geofenced tracking | Unclear | No | No location permission or automation | [H1] |
+| Scheduled-workday clock-in reminders | Unclear | Partial | Shift-start notifications and optional clock-in prompts on arrival | [H1] |
+| Location arrival/departure reminders and automatic geofenced tracking | Unclear | Partial | Optional workplace arrival and departure reminders. Clock changes require confirmation. | [H1] |
 | Automatic time rounding, including six-minute increments | Unclear | Yes | Per-job rounding of time-clock start and end to 1, 5, 6, 10, 15, or 30 minutes; manual entries are not rounded | [H1] |
 | Copy an existing job or time entry | Unclear | Partial | Duplicate a shift to the next day or copy a whole week; no job copy | [H1] |
 | Inline edit of entry times/duration with end-time calculation | Unclear | Partial | Shift editor changes start/end, but has no duration field or inline list edit | [H1] |
@@ -112,7 +112,7 @@ These are the largest distinct capabilities in the inventory that ShiftFree does
 2. **Sharing and sync:** automatic multi-device backup/sync, live family calendars, and conflict handling.
 3. **Time and pay:** concurrent clocks, mileage and time adjustments, paid breaks, TOIL, leave pay, and effective-dated rates. Optional monthly overtime, time-clock breaks, time-clock rounding, per-shift money adjustments, and a flat tax estimate are available.
 4. **Discovery and output:** common days off across two calendars, tagged filters, detailed pay-period reports, XLSX export, and image sharing. A one-year next-shift, day-off, and free-weekend lookup and shift search by job or note are available.
-5. **Device features:** Apple Watch, Live Activities, location reminders, stronger shift alarms, and optional app lock.
+5. **Device features:** Apple Watch, Live Activities, stronger shift alarms, and optional app lock.
 6. **Employer workflows:** open-shift requests, approvals, availability and submitted timesheets are separate multi-user systems, not simply local calendar additions.
 
 The existing free ShiftFree features and known limits are documented in [README.md](../README.md). Source labels below are direct product pages, not third-party feature comparisons.

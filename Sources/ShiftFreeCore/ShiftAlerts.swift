@@ -24,6 +24,7 @@ struct ShiftAlert {
 
     static func upcoming(in archive: Archive, now: Date, wake: Int?, leave: Int?, begin: Bool, finish: Bool) -> [Self] {
         var alerts: [Self] = []
+        let jobs = Dictionary(uniqueKeysWithValues: archive.jobs.map { ($0.id, $0) })
         for shift in archive.shifts where !shift.clocked && shift.end > now {
             var times = Set<Date>()
             func add(_ kind: Kind, _ date: Date) {
@@ -33,7 +34,9 @@ struct ShiftAlert {
             let running = archive.clock.map { $0.jobID == shift.jobID && $0.startedAt < shift.end && shift.start <= now.addingTimeInterval(3600) } ?? false
             if !running {
                 if let wake { add(.wake, shift.start.addingTimeInterval(-60 * Double(wake))) }
-                if let leave { add(.leave, shift.start.addingTimeInterval(-60 * Double(leave))) }
+                if let minutes = jobs[shift.jobID]?.workplace(for: shift.workplaceID)?.travelLead ?? leave {
+                    add(.leave, shift.start.addingTimeInterval(-60 * Double(minutes)))
+                }
                 if begin { add(.begin, shift.start) }
                 if let minutes = shift.reminderMinutes { add(.reminder, shift.start.addingTimeInterval(-60 * Double(minutes))) }
             }

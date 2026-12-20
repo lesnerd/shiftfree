@@ -5,6 +5,7 @@ struct HomeView: View {
     @AppStorage("showHomeEarnings") private var showHomeEarnings = true
     @State private var selected: UUID?
     @State private var settings = false
+    @State private var recovery: StartRecovery?
     @State private var adding: Job?
     @State private var editingEnd = false
     @State private var target = Date()
@@ -24,6 +25,12 @@ struct HomeView: View {
                             }
                             ClockOutButton(clock: clock).buttonStyle(.borderedProminent)
                         }.buttonStyle(.bordered).controlSize(.large).buttonBorderShape(.capsule)
+                        if let site = job.workplace(for: clock.workplaceID), clock.workplaceID != nil {
+                            Label(site.displayName, systemImage: "mappin").font(.subheadline)
+                        }
+                        if let missed = store.archive.missedStart(for: job.id, now: Date()) {
+                            Button("Correct late clock-in") { recovery = StartRecovery(plan: missed, clock: clock) }
+                        }
                         if plan == nil {
                             Button {
                                 target = clock.expectedEnd ?? max(Date().addingTimeInterval(3600), clock.startedAt.addingTimeInterval(8 * 3600))
@@ -65,6 +72,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $settings) { SettingsView() }
+            .sheet(item: $recovery) { StartRecoveryView(request: $0) }
             .sheet(item: $adding) { JobEditor(job: $0) }
         }
     }
@@ -84,6 +92,13 @@ struct HomeView: View {
                 }
                 if let next {
                     Text(next.start <= now ? "Scheduled now" : "Next shift").foregroundStyle(.mint)
+                    if let site = job.workplace(for: next.workplaceID) {
+                        Label(site.displayName, systemImage: "mappin")
+                        if next.start > now, let minutes = site.travelLead {
+                            LabeledContent("Leave by", value: next.start.addingTimeInterval(-Double(minutes * 60)).formatted(date: .abbreviated, time: .shortened))
+                                .foregroundStyle(.mint)
+                        }
+                    }
                     Text(next.start, format: .dateTime.weekday(.wide).month().day()).font(.title.bold())
                     HStack {
                         Text(next.start, style: .time)
@@ -95,6 +110,10 @@ struct HomeView: View {
                 } else {
                     Text("Ready to work?").font(.largeTitle.bold())
                     Text("Clock in to track your hours and watch your estimated earnings grow.")
+                }
+                if let missed = store.archive.missedStart(for: job.id, now: now) {
+                    Button("Forgot to clock in?") { recovery = StartRecovery(plan: missed, clock: nil) }
+                        .foregroundStyle(.mint)
                 }
                 Button { _ = store.clockIn(jobID: job.id) } label: {
                     Label("Clock in", systemImage: "play.fill").font(.headline).frame(maxWidth: .infinity)
@@ -240,5 +259,47 @@ private struct ShiftDial<Content: View>: View {
                 .accessibilityHidden(true)
             content().frame(width: size, height: size)
         }.aspectRatio(1 / 0.82, contentMode: .fit).frame(maxWidth: 278)
+    }
+}
+
+private struct StartRecovery: Identifiable {
+    let plan: Shift
+    let clock: ClockSession?
+    var id: UUID { plan.id }
+}
+
+private struct StartRecoveryView: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.dismiss) private var dismiss
+    let request: StartRecovery
+    @State private var start: Date
+
+    init(request: StartRecovery) {
+        self.request = request
+        _start = State(initialValue: request.plan.start)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Job", value: store.archive.jobs.first { $0.id == request.plan.jobID }?.name ?? "")
+                    LabeledContent("Scheduled start", value: request.plan.start.formatted())
+                    DatePicker("Actual start", selection: $start, in: request.plan.start...max(request.plan.start, request.clock?.startedAt ?? Date()))
+                } footer: {
+                    Text("Choose when you actually started. The timer and estimated earnings will include this time.")
+                }
+            }
+            .navigationTitle("Correct clock-in").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        _ = store.recoverStart(for: request.plan, at: start, expectedClock: request.clock)
+                        dismiss()
+                    }
+                }
+            }
+        }.presentationDetents([.medium, .large])
     }
 }

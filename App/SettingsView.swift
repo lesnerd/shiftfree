@@ -26,6 +26,9 @@ struct SettingsView: View {
                     Button("Export backup") { do { export("ShiftFree-backup.json", data: try store.backupData()) } catch { store.error = error.localizedDescription } }
                     Button("Restore backup") { importing = true }
                     Text("Back up to Files or iCloud Drive; restore on another device. No automatic sync. Backups include private pay and schedule data.").font(.caption)
+                    if store.archive.jobs.contains(where: { !$0.workplaces.isEmpty }) {
+                        Text("Backups include workplace locations and travel times. After restoring, turn arrival and departure reminders back on in Jobs.").font(.caption)
+                    }
                 }
                 Section("Language") {
                     Button("Language and notifications") { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
@@ -53,7 +56,16 @@ struct SettingsView: View {
                         let url = try result.get(); let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
                         let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
                         guard size <= 30_000_000 else { throw DataError.invalid }
-                        pending = try Archive.decode(Data(contentsOf: url)); restore = true
+                        var restored = try Archive.decode(Data(contentsOf: url))
+                        // Importing a file must never opt this device into monitoring.
+                        for index in restored.jobs.indices {
+                            for site in restored.jobs[index].workplaces.indices {
+                                restored.jobs[index].workplaces[site].remindOnArrival = false
+                                restored.jobs[index].workplaces[site].remindOnDeparture = false
+                            }
+                        }
+                        pending = restored
+                        restore = true
                     } catch { store.error = error.localizedDescription }
                 }
                 .confirmationDialog("Replace current data with this backup?", isPresented: $restore, titleVisibility: .visible) {

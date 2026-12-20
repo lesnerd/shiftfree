@@ -1,3 +1,7 @@
-ShiftFree now pauses ads while you’re clocked in, on a break or in a scheduled shift. Full-screen ads are limited to two in any 24 hours across the app.
+Save multiple workplaces for a job and choose where each shift takes place.
 
-We also improved recovery after connection problems and updated how ad privacy choices are handled. Every feature remains free.
+Turn on optional reminders to clock in when you arrive for a scheduled shift and clock out when you leave. Choose the distance, timing and snooze interval. You always confirm before the timer changes.
+
+See when to leave for work using your usual travel time or a one-time Apple Maps estimate. Add extra time for parking or getting ready.
+
+Forgot to clock in? You can now enter your actual start time from Home while your shift is underway.

@@ -18,6 +18,8 @@ import UniformTypeIdentifiers
         liveEarnings = estimate
     }
 
+    lazy var arrivals = ArrivalMonitor(store: self)
+    @Published var workplacePrompt: WorkplacePrompt?
     @Published var error: String?
     @Published var readOnly = false
     static let group = "group.app.shiftfree.shared"
@@ -46,6 +48,23 @@ import UniformTypeIdentifiers
                 try archive.clockIn(jobID: job.id, at: start)
                 archive.clock?.breakSeconds = 900
             }
+            if ProcessInfo.processInfo.arguments.contains("-ShiftFreeUITesting"),
+               ProcessInfo.processInfo.arguments.contains("-ArrivalFixture") {
+                var job = Job(name: "City Hospital")
+                job.workplaces = [Workplace(latitude: 32, longitude: 34, name: "Main entrance")]
+                job.workplaces[0].remindOnArrival = true
+                let start = Date().addingTimeInterval(-900)
+                let shift = Shift(jobID: job.id, start: start, end: start.addingTimeInterval(28800))
+                archive.jobs = [Job(name: "Other job"), job]
+                archive.shifts = [shift]
+                if let place = job.workplaces.first {
+                    if ProcessInfo.processInfo.arguments.contains("-DepartureFixture") {
+                        archive.jobs[1].workplaces[0].remindOnDeparture = true
+                        try archive.clockIn(jobID: job.id, at: start)
+                    }
+                    arrivals.simulateEvent(at: place.id)
+                }
+            }
             #endif
         } catch { self.error = error.localizedDescription; readOnly = true }
     }
@@ -59,6 +78,7 @@ import UniformTypeIdentifiers
             }
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             archive = value; readOnly = false
+            arrivals.reconcile()
             publishWidget()
             Task { await refreshIntegrations(); await refreshReminders() }
             return true
@@ -66,7 +86,7 @@ import UniformTypeIdentifiers
     }
     func save(job: Job) -> Bool {
         var value = archive
-        if let i = value.jobs.firstIndex(where: { $0.id == job.id }) { value.jobs[i] = job } else { value.jobs.append(job) }
+        value.updateJob(job)
         return commit(value)
     }
     func save(shifts: [Shift]) -> Bool {
@@ -88,6 +108,24 @@ import UniformTypeIdentifiers
         if let index = value.leave.firstIndex(where: { $0.id == entry.id }) { value.leave[index] = entry } else { value.leave.append(entry) }
         return commit(value)
     }
+    func recoverStart(for plan: Shift, at start: Date, expectedClock: ClockSession?) -> Bool {
+        var value = archive
+        do {
+            try value.recoverStart(for: plan, at: start, now: Date(), expectedClock: expectedClock)
+            return commit(value)
+        } catch { self.error = error.localizedDescription; return false }
+    }
+
+    func confirmDeparture(_ prompt: WorkplacePrompt) {
+        guard case .departure = prompt.event, arrivals.isCurrent(prompt) else { return }
+        do {
+            let now = Date()
+            let match = try archive.matchingPlan(at: now)
+            guard match == nil || match == prompt.plan else { throw DataError.overlapping }
+            _ = clockOut(at: now, replacing: match)
+        } catch { self.error = error.localizedDescription }
+    }
+
     func clockIn(jobID: UUID) -> Bool {
         var value = archive
         do { try value.clockIn(jobID: jobID, at: Date()); return commit(value) }
@@ -138,8 +176,10 @@ import UniformTypeIdentifiers
         refreshingReminders = false
     }
     private func scheduleReminders() async {
+        guard !ProcessInfo.processInfo.arguments.contains("-ShiftFreeUITesting") else { return }
         let center = UNUserNotificationCenter.current()
-        center.removeAllPendingNotificationRequests()
+        let pending = await center.pendingNotificationRequests()
+        center.removePendingNotificationRequests(withIdentifiers: pending.filter { $0.trigger is UNCalendarNotificationTrigger }.map(\.identifier))
         let status = await center.notificationSettings().authorizationStatus
         guard status == .authorized || status == .provisional || status == .ephemeral else { return }
         let defaults = UserDefaults.standard
@@ -168,6 +208,9 @@ import UniformTypeIdentifiers
         }
     }
     func enableReminders() async -> Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-ShiftFreeUITesting") { return true }
+        #endif
         do {
             let allowed = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
             if !allowed { error = String(localized: "Enable notifications in iOS Settings to receive reminders.") }

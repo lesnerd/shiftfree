@@ -1,5 +1,11 @@
 # Verification
 
+## 1.5 workplace checks · 20 December 2026
+
+- SwiftPM and the iOS simulator each passed 90 unit tests. The workplace cases cover older backups, site assignment and removal, shift timing, duplicate and invalid pins, travel-time overrides, snooze expiry, breaks, late clock-ins and clock-out after the scheduled end.
+- All ten simulator UI scenarios passed across the main run and focused reruns on iOS 27.2. The reruns verified saving a travel alert separately from location reminders, removing a workplace and reopening the job after a fix for stale row bindings. Simulated workplace events drive the confirmation tests.
+- Physical-device checks remain for region crossings, background delivery, snoozing from the Lock Screen, permissions and route estimates. See the manual checks in RELEASE.md.
+
 ## 1.4.1 monetization checks · 19 December 2026
 
 - SwiftPM and the iOS simulator each passed 78 unit tests. The shared full-screen limit was checked in both format orders across relaunch and at the rolling 24-hour boundary. Other cases covered scheduled and restored shifts, break protection, stale cache callbacks, age limits and consent retry delays.

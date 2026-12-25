@@ -108,7 +108,12 @@ final class SmokeTests: XCTestCase {
         app.tabBars.buttons["Schedule"].tap()
         app.buttons["Add shift"].tap()
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15))
+        // A six-row month can put the agenda below the visible list on iOS 26.
+        // Week shows the saved shift without relying on offscreen accessibility nodes.
+        let week = app.buttons["Week"]
+        XCTAssertTrue(week.wait(for: \.isHittable, toEqual: true, timeout: 15))
+        week.tap()
+        XCTAssertTrue(app.staticTexts["Test hospital"].waitForExistence(timeout: 15), app.debugDescription)
         app.tabBars.buttons["Reports"].tap()
         XCTAssertTrue(app.staticTexts["Estimated pay"].waitForExistence(timeout: 15))
         let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = "English report"; attachment.lifetime = .keepAlways; add(attachment)

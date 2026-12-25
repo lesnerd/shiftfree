@@ -86,14 +86,28 @@ import SwiftUI
     }
 }
 struct RootView: View {
+    @EnvironmentObject private var store: Store
+    @State private var tab = 0
     var body: some View {
-        TabView {
-            HomeView().tabItem { Label("Home", systemImage: "house.fill") }
-            ScheduleView().tabItem { Label("Schedule", systemImage: "calendar") }
-            JobsView().tabItem { Label("Jobs", systemImage: "briefcase") }
-            LeaveView().tabItem { Label("Leave", systemImage: "sun.max") }
-            ReportsView().tabItem { Label("Reports", systemImage: "chart.bar.xaxis") }
+        TabView(selection: $tab) {
+            HomeView().tag(0).tabItem { Label("Home", systemImage: "house.fill") }
+            ScheduleView().tag(1).tabItem { Label("Schedule", systemImage: "calendar") }
+            JobsView().tag(2).tabItem { Label("Jobs", systemImage: "briefcase") }
+            LeaveView().tag(3).tabItem { Label("Leave", systemImage: "sun.max") }
+            ReportsView().tag(4).tabItem { Label("Reports", systemImage: "chart.bar.xaxis") }
         }.tint(.teal)
+        .sheet(item: $store.rotationRequest) { request in
+            RotationView(request: request, job: store.archive.jobs.first)
+        }
+        .onOpenURL { url in
+            guard url.scheme == "shiftfree" else { return }
+            guard let pattern = RotationPattern(invitation: url.absoluteString) else {
+                store.error = String(localized: "Invalid rotation link")
+                return
+            }
+            store.rotationRequest = RotationRequest(shared: pattern)
+        }
+        .onChange(of: store.scheduleFocus) { if store.scheduleFocus != nil { tab = 1 } }
     }
 }
 struct ShiftRow: View {
@@ -104,6 +118,9 @@ struct ShiftRow: View {
             RoundedRectangle(cornerRadius: 3).fill(store.archive.jobs.first(where: { $0.id == shift.jobID })?.color.tint ?? .teal).frame(width: 5)
             VStack(alignment: .leading, spacing: 5) {
                 Text(store.archive.jobs.first { $0.id == shift.jobID }?.name ?? "ShiftFree").font(.headline)
+                if let band = shift.band {
+                    Label(band.title, systemImage: band.symbol).font(.caption.bold()).foregroundStyle(band.color)
+                }
                 if let site = store.archive.workplace(for: shift) {
                     Label(site.displayName, systemImage: "mappin").font(.caption).foregroundStyle(.secondary)
                 }
@@ -129,7 +146,8 @@ struct ScheduleView: View {
     @State private var editing: Shift?
     @State private var addingShift: Shift?
     @State private var roster = false
-    @State private var rotations = false
+    @State private var undo = false
+    @State private var bulk = false
     @State private var managingTemplates = false
     @State private var all = false
     @State private var clockJobID: UUID?
@@ -155,6 +173,9 @@ struct ScheduleView: View {
         NavigationStack {
             List {
                 Section {
+                    if !store.undoBatch.isEmpty {
+                        Button("Undo added shifts", systemImage: "arrow.uturn.backward") { undo = true }
+                    }
                     CalendarGrid(selected: $day, span: $span, shifts: store.archive.shifts, leave: store.archive.leave, jobs: store.archive.jobs)
                     Toggle("All shifts", isOn: $all)
                 }
@@ -169,8 +190,9 @@ struct ScheduleView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Menu {
-                            Button("Rotation") { rotations = true }
+                            Button("Rotation") { store.rotationRequest = RotationRequest(date: day) }
                             Button("Import roster") { roster = true }
+                            Button("Edit multiple days") { bulk = true }.disabled(store.archive.jobs.isEmpty)
                             Menu("Add from template") {
                                 ForEach(store.archive.templates) { template in
                                     Button(template.name) {
@@ -183,14 +205,28 @@ struct ScheduleView: View {
                             Divider()
                             Button("Copy week to next week") { _ = store.save(shifts: store.archive.copies(of: weekShifts, movedByDays: 7)) }.disabled(weekShifts.isEmpty)
                             Button("Delete this week’s shifts", role: .destructive) { confirmDeleteWeek = true }.disabled(weekShifts.isEmpty)
-                        } label: { Image(systemName: "ellipsis.circle") }.disabled(store.archive.jobs.isEmpty)
+                        } label: { Image(systemName: "ellipsis.circle") }.accessibilityLabel("Schedule options")
                     }
                     ToolbarItem(placement: .topBarTrailing) { Button { addingShift = Shift(jobID: store.archive.jobs[0].id, start: day, end: day.addingTimeInterval(8 * 3600)) } label: { Label("Add shift", systemImage: "plus") }.disabled(store.archive.jobs.isEmpty) }
                 }
                 .sheet(item: $addingShift) { ShiftEditor(initial: $0) }
                 .sheet(item: $editing) { ShiftEditor(initial: $0) }
+                .sheet(isPresented: $bulk) { BatchEditor() }
                 .sheet(isPresented: $roster) { RosterView() }
-                .sheet(isPresented: $rotations) { RotationView() }
+                .onChange(of: store.scheduleFocus, initial: true) {
+                    if let date = store.scheduleFocus {
+                        day = date
+                        span = .month
+                        query = ""
+                        all = false
+                        store.scheduleFocus = nil
+                    }
+                }
+                .confirmationDialog("Undo added shifts", isPresented: $undo, titleVisibility: .visible) {
+                    Button("Undo added shifts", role: .destructive) { store.undoLastBatch() }
+                } message: {
+                    Text("Remove unchanged shifts from the last batch. Edited shifts, recorded hours and job settings are kept.")
+                }
                 .sheet(isPresented: $managingTemplates) { TemplateManager() }
                 .confirmationDialog("Discard timer?", isPresented: $confirmDiscardClock) {
                     Button("Discard timer", role: .destructive) { store.discardClock() }
@@ -250,11 +286,7 @@ struct ScheduleView: View {
             ForEach(shifts) { shift in Button { editing = shift } label: { ShiftRow(shift: shift).foregroundStyle(.primary) }.swipeActions {
                 Button("Delete", role: .destructive) { store.delete(shift) }
                 Button("Duplicate") {
-                    let job = store.archive.jobs.first { $0.id == shift.jobID }
-                    let zone = job.flatMap { TimeZone(identifier: $0.timeZone) } ?? .current
-                    var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-                    guard let start = calendar.date(byAdding: .day, value: 1, to: shift.start), let end = calendar.date(byAdding: .day, value: 1, to: shift.end) else { return }
-                    addingShift = Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes, workplaceID: shift.workplaceID)
+                    addingShift = store.archive.copies(of: [shift], movedByDays: 1).first
                 }.tint(.teal)
             } }
         } header: { Text(searching ? LocalizedStringKey("Search results") : span == .week && !all ? LocalizedStringKey("This week") : LocalizedStringKey("Shifts")) }
@@ -306,6 +338,12 @@ struct ShiftEditor: View {
                         LabeledContent("Actual minus scheduled (hours)", value: (shift.paidHours - plan.paidHours).formatted(.number.precision(.fractionLength(2))))
                     }
                     Text("Actual hours").font(.headline)
+                }
+                Picker("Shift type", selection: $shift.band) {
+                    Text("Automatic").tag(ShiftBand?.none)
+                    ForEach(ShiftBand.allCases.filter { $0 != .off }, id: \.self) { band in
+                        Label(band.title, systemImage: band.symbol).tag(Optional(band))
+                    }
                 }
                 DatePicker("Starts", selection: $shift.start)
                 DatePicker("Ends", selection: $shift.end)

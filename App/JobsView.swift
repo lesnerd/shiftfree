@@ -201,36 +201,3 @@ struct JobEditor: View {
         }
     }
 }
-struct RotationView: View {
-    @EnvironmentObject var store: Store
-    @Environment(\.dismiss) var dismiss
-    @State private var jobID: UUID?
-    @State private var start = Date()
-    @State private var end = Date().addingTimeInterval(8 * 3600)
-    @State private var pattern = "11110000"
-    @State private var days = 28
-    @State private var preview: [Shift] = []
-    var body: some View {
-        NavigationStack {
-            Form {
-                Picker("Job", selection: $jobID) { ForEach(store.archive.jobs) { Text($0.name).tag(Optional($0.id)) } }
-                DatePicker("Starts", selection: $start)
-                DatePicker("Ends", selection: $end)
-                TextField("Pattern", text: $pattern).keyboardType(.numberPad)
-                Text("1 = work, 0 = off. Example: 11110000.").font(.caption)
-                Stepper(value: $days, in: 1...366) { LabeledContent("Days", value: days.formatted()) }
-                Button("Preview rotation") {
-                    guard let job = store.archive.jobs.first(where: { $0.id == jobID }), !pattern.isEmpty, pattern.allSatisfy({ $0 == "1" || $0 == "0" }) else { store.error = String(localized: "Use only 1 and 0 for the pattern."); return }
-                    preview = Rotation.generate(template: Shift(jobID: job.id, start: start, end: end), pattern: pattern.map { $0 == "1" }, days: days, timeZone: TimeZone(identifier: job.timeZone)!)
-                }
-                Section("Review") { ForEach(preview) { ShiftRow(shift: $0) } }
-            }.navigationTitle("Rotation")
-                .onAppear { jobID = store.archive.jobs.first?.id }
-                .onChange(of: pattern) { _, _ in preview = [] }.onChange(of: start) { _, _ in preview = [] }.onChange(of: end) { _, _ in preview = [] }.onChange(of: days) { _, _ in preview = [] }.onChange(of: jobID) { _, _ in preview = [] }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                    ToolbarItem(placement: .confirmationAction) { Button("Add shifts") { if store.save(shifts: preview) { dismiss() } }.disabled(preview.isEmpty) }
-                }
-        }
-    }
-}

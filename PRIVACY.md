@@ -1,6 +1,6 @@
 # ShiftFree Privacy Policy
 
-Effective 20 December 2026
+Effective 25 December 2026
 
 ShiftFree is a free shift calendar and gross-pay estimator for iOS. You can use its schedule, reports and backup features without creating an account.
 
@@ -17,6 +17,8 @@ You can enter a commute duration manually. Choosing **Estimate from current loca
 If you enable arrival or departure reminders, ShiftFree asks iOS to monitor a region around that workplace, including in the background. ShiftFree checks your schedule or running timer on your device and asks before starting or stopping the clock. It keeps the current reminder’s workplace and shift or timer identifiers locally to avoid duplicate reminders and support snoozing. It does not record your movements or include workplace coordinates in ads, notifications, calendar events, widgets, reports or assistant responses. You can disable reminders or remove the pin in Jobs and manage location access in iOS Settings.
 
 ## Sharing and online services
+
+When you choose **Share rotation**, the message contains the order of work and rest days, shift types, times and unpaid breaks. The link encodes those same details. Anyone who receives the message can read it or forward it. Job names, calendar dates, pay, workplace information, notes and individual changes are excluded. Opening a link shows a pattern for review. Saving a rotation keeps your chosen cycle start on your device and in your exported backup.
 
 The optional country tax planner downloads public tax tables from GitHub when opened or refreshed. GitHub receives ordinary network metadata such as your IP address. Your entered taxable income, tax credits, country selection and schedule are not sent. Planner inputs remain in memory on your device; only the public tax-table cache is saved. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 

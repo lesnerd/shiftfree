@@ -454,7 +454,6 @@ ENGLISH_FALLBACK_KEYS = [
     'Expected end',
     'Gross change from last month',
     'Gross estimate before tax, adjustments and clock rounding. Unpaid breaks pause earnings.',
-    'Home',
     'Keep timer running',
     'Leave for work',
     'Live Activity',
@@ -487,3 +486,89 @@ ENGLISH_FALLBACK_KEYS = [
     'Your shift is starting. Remember to clock in.',
     '—',
 ]
+
+rotation_keys = [
+    'Welcome to ShiftFree', 'Set up my rotation', 'Import my schedule', 'Track my hours',
+    'Estimate my paycheck', 'My job', 'Day shift', 'Evening shift', 'Night shift', 'Day off',
+    '24 hours', 'Custom cycle', 'Add cycle day', 'Start here', 'Start on cycle day',
+    'Shift times', 'Share rotation', 'Use a shared rotation', 'Shared rotation', 'Paste invitation',
+    'Load rotation', 'Today', 'Shift type', 'Undo added shifts', 'Edit multiple days',
+]
+rotation_labels = {
+    'es': 'Te damos la bienvenida a ShiftFree|Configurar mi rotación|Importar mi horario|Registrar mis horas|Estimar mi sueldo|Mi trabajo|Turno de día|Turno de tarde|Turno de noche|Día libre|24 horas|Ciclo personalizado|Añadir día al ciclo|Empezar aquí|Día inicial del ciclo|Horario de turnos|Compartir rotación|Usar rotación compartida|Rotación compartida|Pegar invitación|Cargar rotación|Hoy|Tipo de turno|Deshacer turnos añadidos|Editar varios días',
+    'fr': 'Bienvenue dans ShiftFree|Configurer ma rotation|Importer mon planning|Suivre mes heures|Estimer ma paie|Mon emploi|Poste de jour|Poste du soir|Poste de nuit|Repos|24 heures|Cycle personnalisé|Ajouter un jour au cycle|Commencer ici|Jour de départ du cycle|Horaires des postes|Partager la rotation|Utiliser une rotation partagée|Rotation partagée|Coller l’invitation|Charger la rotation|Aujourd’hui|Type de poste|Annuler les ajouts|Modifier plusieurs jours',
+    'de': 'Willkommen bei ShiftFree|Schichtfolge einrichten|Dienstplan importieren|Arbeitszeit erfassen|Lohn schätzen|Mein Job|Tagschicht|Spätschicht|Nachtschicht|Frei|24 Stunden|Eigener Zyklus|Zyklustag hinzufügen|Hier beginnen|Erster Zyklustag|Schichtzeiten|Schichtfolge teilen|Geteilte Schichtfolge nutzen|Geteilte Schichtfolge|Einladung einfügen|Schichtfolge laden|Heute|Schichtart|Hinzugefügte Schichten zurücknehmen|Mehrere Tage bearbeiten',
+    'it': 'Benvenuto in ShiftFree|Configura la rotazione|Importa i miei turni|Registra le mie ore|Stima la paga|Il mio lavoro|Turno diurno|Turno serale|Turno notturno|Riposo|24 ore|Ciclo personalizzato|Aggiungi giorno al ciclo|Inizia qui|Giorno di inizio ciclo|Orari dei turni|Condividi rotazione|Usa rotazione condivisa|Rotazione condivisa|Incolla invito|Carica rotazione|Oggi|Tipo di turno|Annulla turni aggiunti|Modifica più giorni',
+    'pt-BR': 'Boas-vindas ao ShiftFree|Configurar minha escala|Importar meus horários|Registrar minhas horas|Estimar meu pagamento|Meu trabalho|Turno diurno|Turno da tarde|Turno noturno|Folga|24 horas|Ciclo personalizado|Adicionar dia ao ciclo|Começar aqui|Dia inicial do ciclo|Horários dos turnos|Compartilhar escala|Usar escala compartilhada|Escala compartilhada|Colar convite|Carregar escala|Hoje|Tipo de turno|Desfazer turnos adicionados|Editar vários dias',
+    'ru': 'Добро пожаловать в ShiftFree|Настроить цикл смен|Импортировать график|Учитывать часы|Рассчитать зарплату|Моя работа|Дневная смена|Вечерняя смена|Ночная смена|Выходной|24 часа|Свой цикл|Добавить день цикла|Начать здесь|Начальный день цикла|Время смен|Поделиться циклом|Открыть полученный цикл|Полученный цикл|Вставить приглашение|Загрузить цикл|Сегодня|Тип смены|Отменить добавление смен|Изменить несколько дней',
+    'uk': 'Вітаємо в ShiftFree|Налаштувати цикл змін|Імпортувати графік|Обліковувати години|Оцінити зарплату|Моя робота|Денна зміна|Вечірня зміна|Нічна зміна|Вихідний|24 години|Власний цикл|Додати день циклу|Почати тут|Початковий день циклу|Час змін|Поділитися циклом|Використати отриманий цикл|Отриманий цикл|Вставити запрошення|Завантажити цикл|Сьогодні|Тип зміни|Скасувати додавання змін|Змінити кілька днів',
+    'ar': 'مرحبًا بك في ShiftFree|إعداد دورة مناوباتي|استيراد جدولي|تسجيل ساعاتي|تقدير راتبي|عملي|مناوبة نهارية|مناوبة مسائية|مناوبة ليلية|يوم راحة|٢٤ ساعة|دورة مخصصة|إضافة يوم للدورة|ابدأ هنا|يوم البداية في الدورة|أوقات المناوبات|مشاركة الدورة|استخدام دورة مشتركة|دورة مشتركة|لصق الدعوة|تحميل الدورة|اليوم|نوع المناوبة|التراجع عن المناوبات المضافة|تعديل عدة أيام',
+    'he': 'ברוכים הבאים ל־ShiftFree|הגדרת סבב משמרות|ייבוא לוח העבודה|מעקב אחר שעות העבודה|הערכת השכר שלי|העבודה שלי|משמרת יום|משמרת ערב|משמרת לילה|יום חופשי|24 שעות|סבב מותאם אישית|הוספת יום לסבב|התחלה מכאן|יום ההתחלה בסבב|שעות המשמרות|שיתוף סבב|שימוש בסבב משותף|סבב משותף|הדבקת הזמנה|טעינת סבב|היום|סוג משמרת|ביטול הוספת המשמרות|עריכת כמה ימים',
+    'hi': 'ShiftFree में स्वागत है|मेरा शिफ्ट चक्र बनाएं|मेरी समय-सारणी आयात करें|मेरे घंटे दर्ज करें|वेतन का अनुमान लगाएं|मेरा काम|दिन की शिफ्ट|शाम की शिफ्ट|रात की शिफ्ट|छुट्टी|24 घंटे|अपना चक्र|चक्र में दिन जोड़ें|यहाँ से शुरू करें|चक्र का शुरुआती दिन|शिफ्ट का समय|चक्र साझा करें|साझा चक्र इस्तेमाल करें|साझा चक्र|निमंत्रण पेस्ट करें|चक्र लोड करें|आज|शिफ्ट का प्रकार|जोड़ी गई शिफ्ट हटाएं|कई दिन संपादित करें',
+    'zh-Hans': '欢迎使用 ShiftFree|设置轮班周期|导入我的排班|记录工时|估算工资|我的工作|白班|晚班|夜班|休息日|24 小时|自定义周期|添加周期日|从这里开始|起始周期日|班次时间|分享轮班周期|使用共享轮班周期|共享轮班周期|粘贴邀请|载入轮班周期|今天|班次类型|撤销添加的班次|编辑多天',
+    'zh-Hant': '歡迎使用 ShiftFree|設定輪班週期|匯入我的班表|記錄工時|估算薪資|我的工作|日班|晚班|夜班|休息日|24 小時|自訂週期|新增週期日|從這裡開始|起始週期日|班次時間|分享輪班週期|使用共享輪班週期|共享輪班週期|貼上邀請|載入輪班週期|今天|班次類型|復原新增的班次|編輯多天',
+    'ja': 'ShiftFree へようこそ|勤務サイクルを設定|勤務表を読み込む|勤務時間を記録|給与を試算|自分の仕事|日勤|夕勤|夜勤|休日|24時間|カスタムサイクル|サイクルに日を追加|ここから開始|サイクルの開始日|シフト時間|サイクルを共有|共有されたサイクルを使う|共有されたサイクル|招待を貼り付け|サイクルを読み込む|今日|シフトの種類|追加したシフトを取り消す|複数の日を編集',
+    'ko': 'ShiftFree에 오신 것을 환영합니다|교대 주기 설정|근무표 가져오기|근무 시간 기록|급여 예상하기|내 직장|주간 근무|저녁 근무|야간 근무|휴무|24시간|사용자 지정 주기|주기에 날짜 추가|여기서 시작|주기 시작일|근무 시간대|교대 주기 공유|공유된 주기 사용|공유된 주기|초대 붙여넣기|주기 불러오기|오늘|근무 유형|추가한 근무 취소|여러 날짜 편집',
+    'tr': 'ShiftFree’ye hoş geldiniz|Vardiya döngümü ayarla|Çizelgemi içe aktar|Saatlerimi kaydet|Maaşımı tahmin et|İşim|Gündüz vardiyası|Akşam vardiyası|Gece vardiyası|İzin günü|24 saat|Özel döngü|Döngüye gün ekle|Buradan başla|Döngü başlangıç günü|Vardiya saatleri|Döngüyü paylaş|Paylaşılan döngüyü kullan|Paylaşılan döngü|Daveti yapıştır|Döngüyü yükle|Bugün|Vardiya türü|Eklenen vardiyaları geri al|Birden fazla günü düzenle',
+    'id': 'Selamat datang di ShiftFree|Atur rotasi saya|Impor jadwal saya|Catat jam kerja|Perkirakan gaji saya|Pekerjaan saya|Sif siang|Sif sore|Sif malam|Hari libur|24 jam|Siklus khusus|Tambah hari siklus|Mulai di sini|Hari awal siklus|Waktu sif|Bagikan rotasi|Gunakan rotasi bersama|Rotasi bersama|Tempel undangan|Muat rotasi|Hari ini|Jenis sif|Urungkan sif tambahan|Edit beberapa hari',
+}
+keys.extend(rotation_keys)
+for lang in translations:
+    assert len(rotation_labels[lang].split('|')) == len(rotation_keys)
+    translations[lang] += '|' + rotation_labels[lang]
+
+ENGLISH_FALLBACK_KEYS.extend([
+    '+1',
+    'A local time may be unavailable during a clock change, or a break may be too long.',
+    'Automatic',
+    'Breaks must be shorter than shifts.',
+    'Change shift label',
+    'Change unpaid breaks',
+    'Check your shift times',
+    'Continues',
+    'Delete selected shifts',
+    'Enter your hourly rate and choose the shifts for this pay period. Review the estimate before saving.',
+    'Include a workday. Check that shifts don’t overlap and breaks are shorter than shifts.',
+    'Invalid rotation link',
+    'Leave the rate at zero to skip pay. You can change it and set overtime rules in Jobs.',
+    'No shifts to add',
+    'Only the cycle, times and unpaid breaks are shared. Each person chooses their own start date.',
+    'Optional',
+    'Open the link or paste this message in Rotation → Use a shared rotation.',
+    'Remove unchanged shifts from the last batch. Edited shifts, recorded hours and job settings are kept.',
+    'Saved rotation',
+    'Schedule options',
+    'Select dates when shifts start in the job’s time zone. Recorded hours are excluded.',
+    'Show dots',
+    'Show shift labels',
+    'Skipped for shifts or leave',
+    'Tap a day to change its shift or start the cycle there.',
+    'Totals cover new shifts only. Review overtime and deductions in Jobs.',
+    'Update selected shifts?',
+    'Your schedule changed. Go back and preview again.',
+])
+
+welcome_keys = ['Home', 'Start with your schedule or track time as you work.', 'Estimate paycheck',
+                '4 on, 4 off', '2 days, 2 nights, 4 off', '24 hours on, 48 off', '24 hours on, 96 off']
+welcome_labels = {
+    'es': 'Inicio|Empieza con tu horario o registra el tiempo mientras trabajas.|Estimar sueldo|4 de trabajo, 4 libres|2 días, 2 noches, 4 libres|24 h de trabajo, 48 libres|24 h de trabajo, 96 libres',
+    'fr': 'Accueil|Commencez par votre planning ou enregistrez vos heures de travail.|Estimer la paie|4 jours de travail, 4 de repos|2 jours, 2 nuits, 4 de repos|24 h de travail, 48 de repos|24 h de travail, 96 de repos',
+    'de': 'Start|Plane deine Schichten oder erfasse deine Arbeitszeit.|Lohn schätzen|4 Arbeitstage, 4 frei|2 Tag-, 2 Nachtschichten, 4 frei|24 Std. Dienst, 48 frei|24 Std. Dienst, 96 frei',
+    'it': 'Home|Inizia dai tuoi turni o registra il tempo mentre lavori.|Stima la paga|4 giorni di lavoro, 4 di riposo|2 giorni, 2 notti, 4 di riposo|24 ore di lavoro, 48 di riposo|24 ore di lavoro, 96 di riposo',
+    'pt-BR': 'Início|Comece pela escala ou registre o tempo enquanto trabalha.|Estimar pagamento|4 dias de trabalho, 4 de folga|2 dias, 2 noites, 4 de folga|24 h de trabalho, 48 de folga|24 h de trabalho, 96 de folga',
+    'ru': 'Главная|Начните с графика или отмечайте время работы.|Расчёт зарплаты|4 рабочих, 4 выходных|2 дня, 2 ночи, 4 выходных|24 ч работы, 48 отдыха|24 ч работы, 96 отдыха',
+    'uk': 'Головна|Почніть із графіка або відстежуйте час роботи.|Оцінити зарплату|4 робочих, 4 вихідних|2 дні, 2 ночі, 4 вихідних|24 год роботи, 48 відпочинку|24 год роботи, 96 відпочинку',
+    'ar': 'الرئيسية|ابدأ بجدولك أو سجّل ساعاتك أثناء العمل.|تقدير الراتب|٤ أيام عمل، ٤ أيام راحة|نهاران، ليلتان، ٤ أيام راحة|٢٤ ساعة عمل، ٤٨ راحة|٢٤ ساعة عمل، ٩٦ راحة',
+    'he': 'בית|אפשר להתחיל בסידור העבודה או לעקוב אחר השעות בזמן העבודה.|הערכת שכר|4 ימי עבודה, 4 ימי מנוחה|2 ימים, 2 לילות, 4 ימי מנוחה|24 שעות עבודה, 48 מנוחה|24 שעות עבודה, 96 מנוחה',
+    'hi': 'होम|अपनी समय-सारणी से शुरू करें या काम के दौरान समय दर्ज करें।|वेतन का अनुमान|4 दिन काम, 4 दिन छुट्टी|2 दिन, 2 रात, 4 दिन छुट्टी|24 घंटे काम, 48 घंटे छुट्टी|24 घंटे काम, 96 घंटे छुट्टी',
+    'zh-Hans': '首页|先安排班次，或在工作时记录工时。|估算工资|上四休四|两白两夜休四|工作 24 小时，休 48 小时|工作 24 小时，休 96 小时',
+    'zh-Hant': '首頁|先安排班表，或在工作時記錄工時。|估算薪資|上四休四|兩日兩夜休四|工作 24 小時，休 48 小時|工作 24 小時，休 96 小時',
+    'ja': 'ホーム|勤務表の作成や勤務時間の記録から始めましょう。|給与を試算|4勤4休|日勤2日・夜勤2日・4休|24時間勤務・48時間休み|24時間勤務・96時間休み',
+    'ko': '홈|근무표를 만들거나 일하면서 근무 시간을 기록하세요.|급여 예상|4일 근무, 4일 휴무|주간 2일, 야간 2일, 휴무 4일|24시간 근무, 48시간 휴무|24시간 근무, 96시간 휴무',
+    'tr': 'Ana sayfa|Çizelgenizle başlayın veya çalışırken süreyi kaydedin.|Maaş tahmini|4 gün çalışma, 4 gün izin|2 gündüz, 2 gece, 4 gün izin|24 saat çalışma, 48 saat izin|24 saat çalışma, 96 saat izin',
+    'id': 'Beranda|Mulai dengan jadwal atau catat waktu saat bekerja.|Perkiraan gaji|4 hari kerja, 4 hari libur|2 siang, 2 malam, 4 libur|24 jam kerja, 48 jam libur|24 jam kerja, 96 jam libur',
+}
+keys.extend(welcome_keys)
+for lang in translations:
+    assert len(welcome_labels[lang].split('|')) == len(welcome_keys)
+    translations[lang] += '|' + welcome_labels[lang]

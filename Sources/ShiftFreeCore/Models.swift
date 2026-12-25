@@ -96,11 +96,12 @@ public struct Job: Identifiable, Codable, Equatable, Sendable {
     public var leaveHoursPerDay: Double = 0
     public var paidLeaveKinds: [LeaveKind] = [.vacation, .sick]
     public var workplaces: [Workplace] = []
+    var rotation: RotationPattern?
     public var goal: IncomeGoal?
     public init(name: String, currency: String = "USD", timeZone: String = TimeZone.current.identifier) {
         self.name = name; self.currency = currency; self.timeZone = timeZone
     }
-    private enum CodingKeys: String, CodingKey { case id, name, currency, timeZone, color, rules, annualLeaveDays, payday, leaveHoursPerDay, paidLeaveKinds, goal, workplaces }
+    private enum CodingKeys: String, CodingKey { case id, name, currency, timeZone, color, rules, annualLeaveDays, payday, leaveHoursPerDay, paidLeaveKinds, goal, workplaces, rotation }
     private enum LegacyKeys: String, CodingKey { case workplace }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -114,6 +115,7 @@ public struct Job: Identifiable, Codable, Equatable, Sendable {
         payday = try values.decodeIfPresent(PaydaySchedule.self, forKey: .payday)
         leaveHoursPerDay = try values.decodeIfPresent(Double.self, forKey: .leaveHoursPerDay) ?? 0
         paidLeaveKinds = try values.decodeIfPresent([LeaveKind].self, forKey: .paidLeaveKinds) ?? [.vacation, .sick]
+        rotation = try values.decodeIfPresent(RotationPattern.self, forKey: .rotation)
         goal = try values.decodeIfPresent(IncomeGoal.self, forKey: .goal)
         if let sites = try values.decodeIfPresent([Workplace].self, forKey: .workplaces) {
             workplaces = sites
@@ -238,6 +240,7 @@ public struct Shift: Identifiable, Codable, Equatable, Sendable {
     public var workplaceID: UUID?
     public var reminderMinutes: Int?
     public var scheduled: ScheduledHours?
+    var band: ShiftBand?
     public var clocked = false
     /// Tips, bonuses or deductions in the job currency, added to that shift's gross estimate.
     public var adjustment: Decimal = 0
@@ -245,7 +248,7 @@ public struct Shift: Identifiable, Codable, Equatable, Sendable {
         self.workplaceID = workplaceID
         self.jobID = jobID; self.start = start; self.end = end; self.unpaidBreakMinutes = unpaidBreakMinutes; self.note = note; self.reminderMinutes = reminderMinutes; self.adjustment = adjustment
     }
-    private enum CodingKeys: String, CodingKey { case id, jobID, workplaceID, start, end, unpaidBreakMinutes, note, reminderMinutes, adjustment, scheduled, clocked }
+    private enum CodingKeys: String, CodingKey { case id, jobID, workplaceID, start, end, unpaidBreakMinutes, note, reminderMinutes, adjustment, scheduled, clocked, band }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = try values.decode(UUID.self, forKey: .id)
@@ -256,12 +259,13 @@ public struct Shift: Identifiable, Codable, Equatable, Sendable {
         unpaidBreakMinutes = try values.decode(Int.self, forKey: .unpaidBreakMinutes)
         note = try values.decode(String.self, forKey: .note)
         scheduled = try values.decodeIfPresent(ScheduledHours.self, forKey: .scheduled)
+        band = try values.decodeIfPresent(ShiftBand.self, forKey: .band)
         clocked = try values.decodeIfPresent(Bool.self, forKey: .clocked) ?? false
         reminderMinutes = try values.decodeIfPresent(Int.self, forKey: .reminderMinutes)
         adjustment = try values.decodeIfPresent(Decimal.self, forKey: .adjustment) ?? 0
     }
     public var paidHours: Double { max(0, end.timeIntervalSince(start) / 3600 - Double(unpaidBreakMinutes) / 60) }
-    public var isValid: Bool { (scheduled == nil || (clocked && scheduled?.valid == true)) && start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 && note.count <= 2000 && end > start && end.timeIntervalSince(start) <= 7 * 86400 && unpaidBreakMinutes >= 0 && Double(unpaidBreakMinutes) * 60 < end.timeIntervalSince(start) && (reminderMinutes == nil || (0...10080).contains(reminderMinutes!)) && adjustment >= -1_000_000 && adjustment <= 1_000_000 }
+    public var isValid: Bool { band != .off && (scheduled == nil || (clocked && scheduled?.valid == true)) && start.timeIntervalSince1970 >= -2208988800 && end.timeIntervalSince1970 <= 7258118400 && note.count <= 2000 && end > start && end.timeIntervalSince(start) <= 7 * 86400 && unpaidBreakMinutes >= 0 && Double(unpaidBreakMinutes) * 60 < end.timeIntervalSince(start) && (reminderMinutes == nil || (0...10080).contains(reminderMinutes!)) && adjustment >= -1_000_000 && adjustment <= 1_000_000 }
 }
 public enum TimeRounding {
     /// Rounds to the nearest multiple of `minutes` past the local hour, so half-hour time zones round on their own clock.
@@ -288,7 +292,8 @@ public struct ShiftTemplate: Identifiable, Codable, Equatable, Sendable {
         let offset = utc.dateComponents([.day], from: source, to: target).day ?? 0
         guard let start = calendar.date(byAdding: .day, value: offset, to: example.start),
               let end = calendar.date(byAdding: .day, value: offset, to: example.end) else { return nil }
-        let result = Shift(jobID: example.jobID, start: start, end: end, unpaidBreakMinutes: example.unpaidBreakMinutes, note: example.note, reminderMinutes: example.reminderMinutes, workplaceID: example.workplaceID)
+        var result = Shift(jobID: example.jobID, start: start, end: end, unpaidBreakMinutes: example.unpaidBreakMinutes, note: example.note, reminderMinutes: example.reminderMinutes, workplaceID: example.workplaceID)
+        result.band = example.band
         return result.isValid ? result : nil
     }
 }
@@ -394,6 +399,7 @@ public struct Archive: Codable, Equatable, Sendable {
         if let plan {
             guard try matchingPlan(at: date) == plan else { throw DataError.invalid }
             shift.id = plan.id
+            shift.band = plan.band
             shift.workplaceID = plan.workplaceID ?? clock?.workplaceID
             shift.note = plan.note
             shift.adjustment = plan.adjustment
@@ -412,7 +418,9 @@ public struct Archive: Codable, Equatable, Sendable {
             guard let zone = jobs.first(where: { $0.id == shift.jobID }).flatMap({ TimeZone(identifier: $0.timeZone) }) else { return nil }
             var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
             guard let start = calendar.date(byAdding: .day, value: days, to: shift.start), let end = calendar.date(byAdding: .day, value: days, to: shift.end) else { return nil }
-            return Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes, workplaceID: shift.workplaceID)
+            var copy = Shift(jobID: shift.jobID, start: start, end: end, unpaidBreakMinutes: shift.unpaidBreakMinutes, note: shift.note, reminderMinutes: shift.reminderMinutes, workplaceID: shift.workplaceID)
+            copy.band = shift.band
+            return copy
         }
     }
     /// Matches job names and notes, ignoring case and diacritics. Newest shifts first.
@@ -438,7 +446,7 @@ public struct Archive: Codable, Equatable, Sendable {
               workplaces.filter(\.monitored).count <= Workplace.monitoringLimit,
               jobs.count <= 1000, shifts.count <= 100_000, leave.count <= 100_000, templates.count <= 1000, payslips.count <= 10_000,
               Set(jobs.map(\.id)).count == jobs.count, Set(shifts.map(\.id)).count == shifts.count, Set(leave.map(\.id)).count == leave.count, Set(templates.map(\.id)).count == templates.count, Set(payslips.map(\.id)).count == payslips.count,
-              jobs.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 120 && $0.rules.isValid && $0.paySettingsValid && $0.annualLeaveDays.isFinite && (0...366).contains($0.annualLeaveDays) && ($0.payday?.isValid ?? true) && TimeZone(identifier: $0.timeZone) != nil && Locale.commonISOCurrencyCodes.contains($0.currency) }),
+              jobs.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 120 && ($0.rotation?.valid ?? true) && $0.rules.isValid && $0.paySettingsValid && $0.annualLeaveDays.isFinite && (0...366).contains($0.annualLeaveDays) && ($0.payday?.isValid ?? true) && TimeZone(identifier: $0.timeZone) != nil && Locale.commonISOCurrencyCodes.contains($0.currency) }),
               shifts.allSatisfy({ shift in shift.isValid && validSite(shift.workplaceID, for: shift.jobID) }),
               leave.allSatisfy({ entry in entry.isValid && jobs.contains(where: { $0.id == entry.jobID }) }),
               templates.allSatisfy({ template in template.isValid && validSite(template.example.workplaceID, for: template.example.jobID) }),

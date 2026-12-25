@@ -1,5 +1,12 @@
 # Verification
 
+## 1.6 scheduling checks · 25 December 2026
+
+- SwiftPM and the iOS simulator each passed 100 logic tests. New cases cover the six presets and custom cycles, 366-day generation, night shifts, clock changes, break validation, invitations, local cycle positions, conflicts, pay, backups, multi-date selection and undo after editing or clocking.
+- All 15 iPhone UI scenarios passed across the main run and focused runs on iOS 27.2. New flows exercise all four Home choices, importing a first text roster, editing a custom cycle, opening the share sheet, receiving a rotation URL, choosing a different cycle day, reviewing and saving, switching calendar styles, opening the multi-day editor, detecting conflicts and undoing a batch.
+- The iPad mini simulator passed both first-run and shared-rotation scenarios after dismissing the keyboard on preview. The unsigned Release device build succeeded with the app and widget at 1.6, 17 language directories each and the rotation URL scheme registered in the app. The generator and localization catalog reproduced their outputs. All 16 release/tooling tests and eight tax adapter tests passed.
+- Device checks remaining include sending invitations through third-party messaging apps, installing from the App Store link, pasting a full invitation after installation, and testing a signed archive. Simulators verified the sending and opening steps separately. Translation drafts and English fallback text still need language review.
+
 ## 1.5 workplace checks · 20 December 2026
 
 - SwiftPM and the iOS simulator each passed 90 unit tests. The workplace cases cover older backups, site assignment and removal, shift timing, duplicate and invalid pins, travel-time overrides, snooze expiry, breaks, late clock-ins and clock-out after the scheduled end.

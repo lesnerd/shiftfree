@@ -6,14 +6,19 @@ struct RosterView: View {
     @Environment(\.dismiss) var dismiss
     @State private var photo: PhotosPickerItem?
     @State private var text = ""
+    @State private var starter = Job.starter()
     @State private var jobID: UUID?
     @State private var candidates: [RosterCandidate] = []
     @State private var busy = false
     var body: some View {
         NavigationStack {
             Form {
-                Section {
+                if store.archive.jobs.isEmpty {
+                    StarterJobFields(job: $starter)
+                } else {
                     Picker("Job", selection: $jobID) { ForEach(store.archive.jobs) { Text($0.name).tag(Optional($0.id)) } }
+                }
+                Section {
                     PhotosPicker(selection: $photo, matching: .images) { Label("Read roster photo", systemImage: "text.viewfinder") }.disabled(busy)
                     if busy { ProgressView() }
                     Text("On-device recognition. Review and select each row before importing.").font(.caption)
@@ -34,7 +39,7 @@ struct RosterView: View {
                     }
                 }.environment(\.timeZone, TimeZone(identifier: store.archive.jobs.first { $0.id == jobID }?.timeZone ?? "") ?? .current)
             }.navigationTitle("Import roster")
-                .onAppear { jobID = store.archive.jobs.first?.id }
+                .onAppear { jobID = store.archive.jobs.first?.id ?? starter.id }
                 .onChange(of: jobID) { _, _ in candidates = [] }
                 .onChange(of: text) { _, _ in candidates = [] }
                 .onChange(of: photo) { _, item in Task { await recognize(item) } }
@@ -43,7 +48,13 @@ struct RosterView: View {
                     ToolbarItem(placement: .confirmationAction) { Button("Add selected") {
                         guard let jobID else { return }
                         let shifts = candidates.filter(\.selected).compactMap { row -> Shift? in guard let start = row.start, let end = row.end else { return nil }; return Shift(jobID: jobID, start: start, end: end) }
-                        if store.save(shifts: shifts) { dismiss() }
+                        var archive = store.archive
+                        if archive.jobs.isEmpty { archive.jobs.append(starter) }
+                        archive.shifts += shifts
+                        if store.commit(archive) {
+                            store.scheduleFocus = shifts.first?.start
+                            dismiss()
+                        }
                     }.disabled(!candidates.contains(where: \.selected)) }
                 }
         }

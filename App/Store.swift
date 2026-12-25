@@ -7,6 +7,28 @@ import UniformTypeIdentifiers
     @Published private(set) var archive = Archive()
     @Published private(set) var liveEarnings: LiveEarnings?
 
+    @Published var rotationRequest: RotationRequest?
+    @Published var scheduleFocus: Date?
+    @Published private(set) var undoBatch: [Shift] = []
+
+    func apply(_ batch: ScheduleBatch, job: Job, expected: Archive) -> Bool {
+        guard expected == archive, let first = batch.additions.first else { return false }
+        var value = archive
+        value.updateJob(job)
+        value.shifts += batch.additions
+        guard commit(value) else { return false }
+        undoBatch = batch.additions
+        scheduleFocus = first.start
+        return true
+    }
+
+    func undoLastBatch() {
+        guard !undoBatch.isEmpty else { return }
+        var value = archive
+        value.undoAdditions(undoBatch)
+        if commit(value) { undoBatch = [] }
+    }
+
     func prepareLiveEarnings() async {
         liveEarnings = nil
         guard let clock = archive.clock, let job = archive.jobs.first(where: { $0.id == clock.jobID }) else { return }
@@ -77,6 +99,7 @@ import UniformTypeIdentifiers
                 try previous.write(to: url.deletingLastPathComponent().appendingPathComponent("previous.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             }
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            if recovering { undoBatch = [] }
             archive = value; readOnly = false
             arrivals.reconcile()
             publishWidget()

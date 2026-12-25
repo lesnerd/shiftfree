@@ -1,7 +1,7 @@
-Save multiple workplaces for a job and choose where each shift takes place.
+Plan up to a year of shifts with six ready-made rotations, including DuPont, Panama, alternating days and nights, and 24-hour schedules. Customize the cycle, choose where to start and review your hours and estimated pay before adding shifts.
 
-Turn on optional reminders to clock in when you arrive for a scheduled shift and clock out when you leave. Choose the distance, timing and snooze interval. You always confirm before the timer changes.
+Share a rotation with coworkers. They can open the link or paste your invitation and pick their own start date. Your job name, work locations, dates, pay and notes stay private.
 
-See when to leave for work using your usual travel time or a one-time Apple Maps estimate. Add extra time for parking or getting ready.
+See shift types and overnight work on the calendar, switch back to compact dots, or update labels and unpaid breaks on several days at once.
 
-Forgot to clock in? You can now enter your actual start time from Home while your shift is underway.
+New to ShiftFree? Start with a rotation, import your roster, clock in or estimate your paycheck. You can set up your schedule without entering an hourly rate.

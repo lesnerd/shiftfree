@@ -6,6 +6,8 @@ struct HomeView: View {
     @State private var selected: UUID?
     @State private var settings = false
     @State private var recovery: StartRecovery?
+    @State private var roster = false
+    @State private var starting = false
     @State private var adding: Job?
     @State private var editingEnd = false
     @State private var target = Date()
@@ -73,6 +75,8 @@ struct HomeView: View {
             }
             .sheet(isPresented: $settings) { SettingsView() }
             .sheet(item: $recovery) { StartRecoveryView(request: $0) }
+            .sheet(isPresented: $roster) { RosterView() }
+            .sheet(isPresented: $starting) { StartTrackingView() }
             .sheet(item: $adding) { JobEditor(job: $0) }
         }
     }
@@ -120,13 +124,54 @@ struct HomeView: View {
                 }.buttonStyle(.borderedProminent).tint(.mint).foregroundStyle(.black).controlSize(.large).buttonBorderShape(.capsule)
             }.shiftPanel()
         } else {
-            VStack(alignment: .leading, spacing: 22) {
-                Image(systemName: "clock.badge.checkmark").font(.system(size: 46)).foregroundStyle(.mint)
-                Text("Your shift at a glance").font(.largeTitle.bold())
-                Text("Add a job and hourly rate to see live earnings, breaks and time left in your shift.")
-                Button("Add job", systemImage: "plus") { adding = Job(name: "", currency: Locale.current.currency?.identifier ?? "USD") }
-                    .buttonStyle(.borderedProminent).tint(.mint).foregroundStyle(.black).controlSize(.large).buttonBorderShape(.capsule)
-            }.shiftPanel()
+            VStack(alignment: .leading, spacing: 10) {
+                Image(systemName: "calendar.badge.clock").font(.largeTitle).foregroundStyle(.mint)
+                Text("Welcome to ShiftFree").font(.title.bold())
+                Text("Start with your schedule or track time as you work.").foregroundStyle(.white.opacity(0.86))
+            }.frame(maxWidth: .infinity, alignment: .leading).shiftPanel()
+            VStack(spacing: 10) {
+                choice("Set up my rotation", "repeat", .teal) { store.rotationRequest = RotationRequest() }
+                choice("Import my schedule", "text.viewfinder", .blue) { roster = true }
+                choice("Track my hours", "timer", .orange) { starting = true }
+                choice("Estimate my paycheck", "banknote", .indigo) { store.rotationRequest = RotationRequest(paycheck: true) }
+            }
+            Button("Add job", systemImage: "plus") { adding = Job.starter() }
+                .buttonStyle(.bordered).controlSize(.large)
+        }
+    }
+
+    func choice(_ title: LocalizedStringKey, _ icon: String, _ color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon).font(.title3).foregroundStyle(color)
+                    .frame(width: 42, height: 42).background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                Text(title).font(.headline).multilineTextAlignment(.leading)
+                Spacer()
+                Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(.secondary)
+            }.padding(12).background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+        }.buttonStyle(.plain)
+    }
+}
+
+private struct StartTrackingView: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @State private var job = Job.starter()
+    var body: some View {
+        NavigationStack {
+            Form {
+                StarterJobFields(job: $job)
+                Button("Clock in") {
+                    var archive = store.archive
+                    archive.jobs.append(job)
+                    do {
+                        try archive.clockIn(jobID: job.id, at: Date())
+                        if store.commit(archive) { dismiss() }
+                    } catch { store.error = error.localizedDescription }
+                }.disabled(job.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || job.name.count > 120 || !job.rules.isValid)
+            }
+            .navigationTitle("Track my hours")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
     }
 }

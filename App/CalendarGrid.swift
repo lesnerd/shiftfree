@@ -1,6 +1,7 @@
 import SwiftUI
 enum CalendarSpan: Hashable { case month, week, year }
 struct CalendarGrid: View {
+    @AppStorage("compactCalendar") private var compact = false
     @Binding var selected: Date
     @Binding var span: CalendarSpan
     let shifts: [Shift]
@@ -44,9 +45,16 @@ struct CalendarGrid: View {
             }
             if span != .year {
                 HStack(spacing: 14) {
-                    legend("Shifts", color: .teal)
+                    Button("Today") { selected = Date() }.buttonStyle(.borderless)
+                    Spacer()
+                    if compact { legend("Shifts", color: .teal) }
                     legend("Leave", color: .orange)
                     legend("Payday", color: .purple)
+                    Spacer()
+                    Button { compact.toggle() } label: {
+                        Image(systemName: compact ? "rectangle.grid.2x2" : "ellipsis")
+                            .font(.body).frame(minWidth: 32, minHeight: 32)
+                    }.buttonStyle(.borderless).accessibilityLabel(compact ? "Show shift labels" : "Show dots")
                 }.font(.caption).foregroundStyle(.secondary)
             }
         }.padding(.vertical, 8)
@@ -71,13 +79,19 @@ struct CalendarGrid: View {
     }
     func dayButton(_ date: Date, limitToMonth: Bool) -> some View {
         let dayShifts = shifts.filter { calendar.isDate($0.start, inSameDayAs: date) || ($0.start < date && $0.end > date) }
-        let colors = dayShifts.prefix(3).map { shift in jobs.first(where: { $0.id == shift.jobID })?.color ?? .teal }
+        let marks = dayShifts.sorted { $0.start > $1.start }.map { shift in
+            let job = jobs.first { $0.id == shift.jobID }
+            var local = calendar
+            local.timeZone = job.flatMap { TimeZone(identifier: $0.timeZone) } ?? calendar.timeZone
+            return CalendarMark(band: shift.band ?? .inferred(for: shift, calendar: local),
+                                color: job?.color ?? .teal, continuing: shift.start < date)
+        }
         let localDay = LocalDay(date, calendar: calendar)
         let onLeave = leave.contains { $0.start <= localDay && localDay <= $0.end }
         let payday = jobs.contains { $0.payday?.next(onOrAfter: localDay) == localDay }
         return Button { selected = date } label: {
-            CalendarDayCell(day: calendar.component(.day, from: date), shiftColors: colors, hasLeave: onLeave, isPayday: payday, isSelected: calendar.isDate(date, inSameDayAs: selected), isInMonth: !limitToMonth || calendar.isDate(date, equalTo: month, toGranularity: .month))
-        }.buttonStyle(.plain).accessibilityLabel(date.formatted(date: .complete, time: .omitted)).accessibilityValue(accessibilityValue(count: dayShifts.count, onLeave: onLeave, payday: payday))
+            CalendarDayCell(day: calendar.component(.day, from: date), marks: marks, compact: compact, today: calendar.isDateInToday(date), hasLeave: onLeave, isPayday: payday, isSelected: calendar.isDate(date, inSameDayAs: selected), isInMonth: !limitToMonth || calendar.isDate(date, equalTo: month, toGranularity: .month))
+        }.buttonStyle(.plain).accessibilityLabel(date.formatted(date: .complete, time: .omitted)).accessibilityValue(accessibilityValue(count: dayShifts.count, onLeave: onLeave, payday: payday) + " " + marks.map(\.description).joined(separator: ", "))
     }
     var yearGrid: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
@@ -112,25 +126,54 @@ struct CalendarGrid: View {
         return parts.joined(separator: ", ")
     }
 }
+private struct CalendarMark {
+    let band: ShiftBand
+    let color: JobColor
+    let continuing: Bool
+    var description: String { (continuing ? String(localized: "Continues") + " " : "") + band.title }
+}
+
 private struct CalendarDayCell: View {
     let day: Int
-    let shiftColors: [JobColor]
+    let marks: [CalendarMark]
+    let compact: Bool
+    let today: Bool
     let hasLeave: Bool
     let isPayday: Bool
     let isSelected: Bool
     let isInMonth: Bool
+
     var body: some View {
-        VStack(spacing: 3) {
-            Text(day, format: .number).font(.body.monospacedDigit())
-            HStack(spacing: 2) {
-                ForEach(Array(shiftColors.enumerated()), id: \.offset) { pair in
-                    Circle().fill(pair.element.tint).frame(width: 5, height: 5)
+        VStack(spacing: 2) {
+            Text(day, format: .number).font(.body.monospacedDigit()).fontWeight(today ? .bold : .regular)
+                .foregroundStyle(today ? Color.teal : isInMonth ? .primary : .secondary)
+            if !compact {
+                Group {
+                    if let first = marks.first {
+                        HStack(spacing: 2) {
+                            if marks.count == 1 {
+                                Image(systemName: first.continuing ? "arrow.turn.down.right" : first.band.symbol)
+                            }
+                            let code = first.band == .full ? "24" : first.band.rawValue
+                            Text(marks.count > 1 ? code + "+" + (marks.count - 1).formatted() : code)
+                        }
+                        .font(.caption2.bold()).minimumScaleFactor(0.6).lineLimit(1)
+                        .frame(maxWidth: .infinity, minHeight: 18)
+                        .foregroundStyle(.primary)
+                        .background(first.band.color.opacity(first.continuing ? 0.12 : 0.28), in: RoundedRectangle(cornerRadius: 5))
+                    } else { Color.clear.frame(height: 18) }
                 }
-                Circle().fill(hasLeave ? Color.orange : Color.clear).frame(width: 5, height: 5)
-                Circle().fill(isPayday ? Color.purple : Color.clear).frame(width: 5, height: 5)
             }
-        }.frame(maxWidth: .infinity, minHeight: 40)
-            .background(isSelected ? Color.teal.opacity(0.2) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
-            .foregroundStyle(isInMonth ? Color.primary : Color.secondary)
+            HStack(spacing: 2) {
+                ForEach(Array(marks.prefix(3).enumerated()), id: \.offset) { _, mark in
+                    Circle().fill(mark.color.tint).frame(width: 5, height: 5)
+                }
+                if hasLeave { Circle().fill(.orange).frame(width: 5, height: 5) }
+                if isPayday { Circle().fill(.purple).frame(width: 5, height: 5) }
+            }.frame(height: 5)
+        }.padding(.horizontal, 2).padding(.vertical, 3)
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(isSelected ? Color.teal.opacity(0.13) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(isSelected ? Color.teal : .clear, lineWidth: 1.5))
     }
 }

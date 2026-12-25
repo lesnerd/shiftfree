@@ -17,6 +17,8 @@
 
 ## Manual acceptance before shipping
 
+On two devices, send a mixed rotation with a break through Messages and a third-party chat app. Check that only the cycle, times and breaks are present. Try both opening the link and pasting the invitation after installing. Verify that the recipient can choose a starting day, preview conflicts, cancel without changes, and apply once. Confirm that later edits on one device leave the other schedule unchanged.
+
 On a physical iPhone, save a workplace and schedule a shift starting in 30 minutes. Enable arrival reminders, allow notifications and precise Always location access, then cross into the region with the phone locked. Check that the alert hides the place and job name, that Cancel leaves the clock stopped and that re-entry does not prompt again for that shift. Repeat with the app open, with a timer running, outside the shift window, after moving or removing the pin, and after revoking permissions.
 
 Assign a shift to the second of two workplaces. Test arrival only at that site, then snooze and check that clocking in cancels the pending reminder. Leave during a break, return and leave again after ending the break. Confirm clock-out, check actual and scheduled hours and reopen a stale notification. Compare a one-time Apple Maps travel estimate against the manual duration, test unavailable routes and verify the leave alert uses the saved duration plus the buffer. Restore a backup and confirm region reminders stay off.

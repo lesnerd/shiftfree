@@ -216,4 +216,129 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["الوظائف"].waitForExistence(timeout: 15))
         let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = "Arabic schedule"; attachment.lifetime = .keepAlways; add(attachment)
     }
+
+    private func freshApp() -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ShiftFreeUITesting"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Set up my rotation"].waitForExistence(timeout: 15))
+        return app
+    }
+
+    private func capture(_ app: XCUIApplication, _ title: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = title
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testRotationSetup() {
+        let app = freshApp()
+        capture(app, "Welcome")
+        app.buttons["Set up my rotation"].tap()
+        let picker = app.buttons["choosePattern"].firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 10), app.debugDescription)
+        picker.tap()
+        app.buttons["2 days, 2 nights, 4 off"].tap()
+        capture(app, "Mixed rotation")
+        app.buttons["Preview rotation"].tap()
+        XCTAssertTrue(app.buttons["Add shifts"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["Share rotation"].exists)
+        capture(app, "Review")
+        app.buttons["Add shifts"].tap()
+        let undo = app.buttons["Undo added shifts"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 10), app.debugDescription)
+        capture(app, "Schedule")
+        app.buttons["Show dots"].tap()
+        XCTAssertTrue(app.buttons["Show shift labels"].waitForExistence(timeout: 5))
+        app.buttons["Show shift labels"].tap()
+        undo.tap()
+        let confirm = app.sheets.buttons["Undo added shifts"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
+    }
+
+    func testFirstRunChoices() {
+        let app = freshApp()
+        app.buttons["Import my schedule"].tap()
+        XCTAssertTrue(app.buttons["Read roster photo"].waitForExistence(timeout: 10))
+        app.buttons["Cancel"].tap()
+        app.buttons["Estimate my paycheck"].tap()
+        XCTAssertTrue(app.navigationBars["Estimate paycheck"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Preview rotation"].isEnabled)
+        let rate = app.textFields["Optional"]
+        rate.tap()
+        rate.typeText("25")
+        app.buttons["Preview rotation"].tap()
+        XCTAssertTrue(app.staticTexts["Estimated gross"].waitForExistence(timeout: 15), app.debugDescription)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let cancel = app.buttons["Cancel"]
+        XCTAssertTrue(cancel.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        app.buttons["Track my hours"].tap()
+        app.buttons["Clock in"].tap()
+        XCTAssertTrue(app.buttons["Clock out"].waitForExistence(timeout: 15))
+    }
+
+    func testSharedRotationAndBulkEdit() throws {
+        let app = freshApp()
+        app.open(try XCTUnwrap(URL(string: "shiftfree://rotation/1/DDNNOOOO/420-1140-0/1140-420-30")))
+        XCTAssertTrue(app.staticTexts["Shared rotation"].waitForExistence(timeout: 10), app.debugDescription)
+        app.buttons["cycle-2"].firstMatch.tap()
+        app.buttons["Start here"].tap()
+        app.buttons["Preview rotation"].tap()
+        XCTAssertTrue(app.buttons["Add shifts"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["11.50 h"].firstMatch.exists, app.debugDescription)
+        app.buttons["Add shifts"].tap()
+        XCTAssertTrue(app.buttons["Undo added shifts"].waitForExistence(timeout: 10))
+        app.buttons["Schedule options"].tap()
+        app.buttons["Edit multiple days"].tap()
+        XCTAssertTrue(app.navigationBars["Edit multiple days"].waitForExistence(timeout: 10))
+        capture(app, "Multiple days")
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        app.buttons["Cancel"].tap()
+        app.buttons["Schedule options"].tap()
+        app.buttons["Rotation"].tap()
+        app.buttons["Preview rotation"].tap()
+        XCTAssertTrue(app.staticTexts["Skipped for shifts or leave"].waitForExistence(timeout: 10))
+    }
+
+    func testImportFirstRoster() {
+        let app = freshApp()
+        app.buttons["Import my schedule"].tap()
+        let editor = app.textViews["Roster text"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.tap()
+        editor.typeText("2030-05-18 22:00-06:00")
+        let review = app.buttons["Review rows"]
+        if !review.isHittable { app.swipeUp() }
+        review.tap()
+        let include = app.switches["Include shift"].firstMatch
+        XCTAssertTrue(include.waitForExistence(timeout: 10))
+        if !include.isHittable { app.swipeUp() }
+        tapFormSwitch(include, expecting: "1")
+        app.buttons["Add selected"].tap()
+        XCTAssertTrue(app.buttons["Schedule options"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["May 2030"].exists, app.debugDescription)
+    }
+
+    func testCustomCycle() {
+        let app = freshApp()
+        app.buttons["Set up my rotation"].tap()
+        app.buttons["choosePattern"].tap()
+        app.buttons["Custom cycle"].tap()
+        app.buttons["cycle-1"].firstMatch.tap()
+        app.buttons["Day off"].tap()
+        app.buttons["Add cycle day"].tap()
+        app.buttons["Day off"].tap()
+        XCTAssertTrue(app.buttons["cycle-4"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Preview rotation"].tap()
+        XCTAssertTrue(app.buttons["Add shifts"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["8.00 h"].firstMatch.exists)
+        app.buttons["Share rotation"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 5) || app.buttons["Copy"].firstMatch.exists, app.debugDescription)
+    }
 }

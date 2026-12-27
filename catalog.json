@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T22:15:17Z",
+  "generatedAt": "2026-12-27T13:39:39Z",
   "tables": [
     {
       "id": "AT-Resident base tariff-2022",
@@ -51,7 +51,7 @@
       "exclusions": "Before employee, family and other tax credits. Excludes social insurance, special payments (13th/14th salary) and special income rules.",
       "sourceURL": "https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/steuertarif-steuerabsetzbetraege.html-0",
       "sourceSHA256": "e5ded9aeee6ec909337e662645beeffb8982170bea8d3cb25190c3932bb11e28",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "AT-Resident base tariff-2023",
@@ -102,7 +102,7 @@
       "exclusions": "Before employee, family and other tax credits. Excludes social insurance, special payments (13th/14th salary) and special income rules.",
       "sourceURL": "https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/steuertarif-steuerabsetzbetraege.html-0",
       "sourceSHA256": "e5ded9aeee6ec909337e662645beeffb8982170bea8d3cb25190c3932bb11e28",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "AT-Resident base tariff-2024",
@@ -153,7 +153,7 @@
       "exclusions": "Before employee, family and other tax credits. Excludes social insurance, special payments (13th/14th salary) and special income rules.",
       "sourceURL": "https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/steuertarif-steuerabsetzbetraege.html-0",
       "sourceSHA256": "e5ded9aeee6ec909337e662645beeffb8982170bea8d3cb25190c3932bb11e28",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "AT-Resident base tariff-2025",
@@ -204,7 +204,7 @@
       "exclusions": "Before employee, family and other tax credits. Excludes social insurance, special payments (13th/14th salary) and special income rules.",
       "sourceURL": "https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/steuertarif-steuerabsetzbetraege.html-0",
       "sourceSHA256": "e5ded9aeee6ec909337e662645beeffb8982170bea8d3cb25190c3932bb11e28",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "AT-Resident base tariff-2026",
@@ -255,7 +255,7 @@
       "exclusions": "Before employee, family and other tax credits. Excludes social insurance, special payments (13th/14th salary) and special income rules.",
       "sourceURL": "https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/steuertarif-steuerabsetzbetraege.html-0",
       "sourceSHA256": "e5ded9aeee6ec909337e662645beeffb8982170bea8d3cb25190c3932bb11e28",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "BE-Federal base tariff-2025",
@@ -293,8 +293,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Before the tax-free allowance reduction and other credits. Excludes municipal surcharges, social security and special income rules.",
       "sourceURL": "https://fin.belgium.be/en/private-individuals/tax-return/income/tax-rates",
-      "sourceSHA256": "0a55116144993bbd69bb7337faf4dc7446d878c6562fdd1b19226291bac47fd4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "184d1fa62a654e552d9fb91ecc6184b6830c21959eb514e38ca9bb6cc5891974",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "BE-Federal base tariff-2026",
@@ -332,8 +332,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Before the tax-free allowance reduction and other credits. Excludes municipal surcharges, social security and special income rules.",
       "sourceURL": "https://fin.belgium.be/en/private-individuals/tax-return/income/tax-rates",
-      "sourceSHA256": "0a55116144993bbd69bb7337faf4dc7446d878c6562fdd1b19226291bac47fd4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "184d1fa62a654e552d9fb91ecc6184b6830c21959eb514e38ca9bb6cc5891974",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "BR-Annual base table BEFORE reductions-2026",
@@ -376,7 +376,7 @@
       "exclusions": "Base bracket calculation only. The income-dependent annual tax reduction (including the zero-tax income range), minimum tax for high incomes, credits, INSS and special income rules are NOT calculated. This is not final tax due.",
       "sourceURL": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
       "sourceSHA256": "6e3398284c217b64d477d8b08adda3b0c65b62a2522c533797fb859b4f4c4005",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Alberta component-2026",
@@ -422,8 +422,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-British Columbia component-2026",
@@ -473,8 +473,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Federal component-2026",
@@ -516,8 +516,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Manitoba component-2026",
@@ -551,8 +551,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-New Brunswick component-2026",
@@ -590,8 +590,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Newfoundland and Labrador component-2026",
@@ -645,8 +645,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Northwest Territories component-2026",
@@ -684,8 +684,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Nova Scotia component-2026",
@@ -727,8 +727,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Nunavut component-2026",
@@ -766,8 +766,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Ontario component-2026",
@@ -809,8 +809,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Prince Edward Island component-2026",
@@ -856,8 +856,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Saskatchewan component-2026",
@@ -891,8 +891,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "CA-Yukon component-2026",
@@ -934,8 +934,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Selected component only: federal and provincial taxes must be considered together. Excludes basic personal credits, Quebec abatement, provincial surtaxes, health premiums, CPP/QPP, EI and other deductions.",
       "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
-      "sourceSHA256": "5cd3c95a829d04c594e168e2e9217e66094f5f62f9373a4685e274deab9e05bb",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "96921d363e91ebb452225218d319e614f571ffa93a3e37febae923c8854bd76c",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "FR-Base tariff — one tax share-2025",
@@ -977,8 +977,8 @@
       "incomeBasis": "Annual net taxable household income for ONE tax share only. This tool does not calculate family quotient or family tax benefits.",
       "exclusions": "Before the décote, credits and reductions. Excludes family-quotient caps, social contributions, high-income surcharges and special income rules. Use only for a one-share scenario.",
       "sourceURL": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1419",
-      "sourceSHA256": "b7be2588ccdadd968ce536689a64918fd698f9ad2e878653372279f4f95ef74a",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "2355970717fa2a28b4d2e9b4ffc2779a711c96149253bb585135aea171d14f75",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "GB-England, Wales, Northern Ireland-2023",
@@ -1012,8 +1012,8 @@
       "incomeBasis": "Annual non-savings taxable income AFTER the applicable Personal Allowance. The allowance can taper with income; determine it using the official source.",
       "exclusions": "Income tax only. Excludes National Insurance, student loans, savings/dividends and personal reliefs. The Personal Allowance and its income taper are NOT subtracted automatically.",
       "sourceURL": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
-      "sourceSHA256": "3422416a60f2292627ae6dbc415bdc1e4ee474017819c4279da40ef5a399ced4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "c2e6124c11e19b356e3be328bd5ce766e4ab767d2d6c0f53e5edc5f3cc144915",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "GB-England, Wales, Northern Ireland-2024",
@@ -1047,8 +1047,8 @@
       "incomeBasis": "Annual non-savings taxable income AFTER the applicable Personal Allowance. The allowance can taper with income; determine it using the official source.",
       "exclusions": "Income tax only. Excludes National Insurance, student loans, savings/dividends and personal reliefs. The Personal Allowance and its income taper are NOT subtracted automatically.",
       "sourceURL": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
-      "sourceSHA256": "3422416a60f2292627ae6dbc415bdc1e4ee474017819c4279da40ef5a399ced4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "c2e6124c11e19b356e3be328bd5ce766e4ab767d2d6c0f53e5edc5f3cc144915",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "GB-England, Wales, Northern Ireland-2025",
@@ -1082,8 +1082,8 @@
       "incomeBasis": "Annual non-savings taxable income AFTER the applicable Personal Allowance. The allowance can taper with income; determine it using the official source.",
       "exclusions": "Income tax only. Excludes National Insurance, student loans, savings/dividends and personal reliefs. The Personal Allowance and its income taper are NOT subtracted automatically.",
       "sourceURL": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
-      "sourceSHA256": "3422416a60f2292627ae6dbc415bdc1e4ee474017819c4279da40ef5a399ced4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "c2e6124c11e19b356e3be328bd5ce766e4ab767d2d6c0f53e5edc5f3cc144915",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "GB-England, Wales, Northern Ireland-2026",
@@ -1117,8 +1117,8 @@
       "incomeBasis": "Annual non-savings taxable income AFTER the applicable Personal Allowance. The allowance can taper with income; determine it using the official source.",
       "exclusions": "Income tax only. Excludes National Insurance, student loans, savings/dividends and personal reliefs. The Personal Allowance and its income taper are NOT subtracted automatically.",
       "sourceURL": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
-      "sourceSHA256": "3422416a60f2292627ae6dbc415bdc1e4ee474017819c4279da40ef5a399ced4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "c2e6124c11e19b356e3be328bd5ce766e4ab767d2d6c0f53e5edc5f3cc144915",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "GB-Scotland-2023",
@@ -1160,8 +1160,8 @@
       "incomeBasis": "Annual non-savings taxable income AFTER the applicable Personal Allowance. The allowance can taper with income; determine it using the official source.",
       "exclusions": "Income tax only. Excludes National Insurance, student loans, savings/dividends and personal reliefs. The Personal Allowance and its income taper are NOT subtracted automatically.",
       "sourceURL": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
-      "sourceSHA256": "3422416a60f2292627ae6dbc415bdc1e4ee474017819c4279da40ef5a399ced4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "c2e6124c11e19b356e3be328bd5ce766e4ab767d2d6c0f53e5edc5f3cc144915",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "GB-Scotland-2024",
@@ -1207,8 +1207,8 @@
       "incomeBasis": "Annual non-savings taxable income AFTER the applicable Personal Allowance. The allowance can taper with income; determine it using the official source.",
       "exclusions": "Income tax only. Excludes National Insurance, student loans, savings/dividends and personal reliefs. The Personal Allowance and its income taper are NOT subtracted automatically.",
       "sourceURL": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
-      "sourceSHA256": "3422416a60f2292627ae6dbc415bdc1e4ee474017819c4279da40ef5a399ced4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "c2e6124c11e19b356e3be328bd5ce766e4ab767d2d6c0f53e5edc5f3cc144915",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "GB-Scotland-2025",
@@ -1254,8 +1254,8 @@
       "incomeBasis": "Annual non-savings taxable income AFTER the applicable Personal Allowance. The allowance can taper with income; determine it using the official source.",
       "exclusions": "Income tax only. Excludes National Insurance, student loans, savings/dividends and personal reliefs. The Personal Allowance and its income taper are NOT subtracted automatically.",
       "sourceURL": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
-      "sourceSHA256": "3422416a60f2292627ae6dbc415bdc1e4ee474017819c4279da40ef5a399ced4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "c2e6124c11e19b356e3be328bd5ce766e4ab767d2d6c0f53e5edc5f3cc144915",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "GB-Scotland-2026",
@@ -1301,8 +1301,8 @@
       "incomeBasis": "Annual non-savings taxable income AFTER the applicable Personal Allowance. The allowance can taper with income; determine it using the official source.",
       "exclusions": "Income tax only. Excludes National Insurance, student loans, savings/dividends and personal reliefs. The Personal Allowance and its income taper are NOT subtracted automatically.",
       "sourceURL": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
-      "sourceSHA256": "3422416a60f2292627ae6dbc415bdc1e4ee474017819c4279da40ef5a399ced4",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "c2e6124c11e19b356e3be328bd5ce766e4ab767d2d6c0f53e5edc5f3cc144915",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "IL-Annual employment income incl. wage surtax-2026",
@@ -1353,7 +1353,7 @@
       "exclusions": "Annualized official monthly wage brackets, including the wage surtax. Before credit points and pension-related credits. Excludes National Insurance, health insurance, pension contributions and additional investment-income surtax.",
       "sourceURL": "https://www.gov.il/BlobFolder/reports/press-income-tax-brackets/he/SalaryDataDetails_tax_bracket_2026.pdf",
       "sourceSHA256": "c0b7a0babad6d37ced1da1d3f34d1b7f2f726e9a39c23086772152d80b902524",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "NZ-Resident income tax-2025",
@@ -1395,8 +1395,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Before independent-earner and other tax credits. Excludes ACC levy, KiwiSaver, student loans and secondary-job withholding.",
       "sourceURL": "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals",
-      "sourceSHA256": "527e64a41984c77a136b2b1335a643e3814318003cbc31a5d601494c244f556a",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "2fcb030e5dd6152107cd84d89931e72f18c642421cf8cd0f9987ef62350c5ab0",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "NZ-Resident income tax-2026",
@@ -1438,8 +1438,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Before independent-earner and other tax credits. Excludes ACC levy, KiwiSaver, student loans and secondary-job withholding.",
       "sourceURL": "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals",
-      "sourceSHA256": "527e64a41984c77a136b2b1335a643e3814318003cbc31a5d601494c244f556a",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "2fcb030e5dd6152107cd84d89931e72f18c642421cf8cd0f9987ef62350c5ab0",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "SG-Resident — assessment year 2027-2026",
@@ -1514,7 +1514,7 @@
       "exclusions": "Before personal tax rebates. Excludes CPF, non-resident taxation and special income rules.",
       "sourceURL": "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates",
       "sourceSHA256": "a498d9f7491b88fe874ed1575cd166c65d6c301f4d999e782ca1e398bff946d1",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "US-Federal — Head of household-2026",
@@ -1564,8 +1564,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Federal ordinary income tax only. Excludes state/local taxes, Social Security, Medicare, AMT, capital gains, credits and payroll withholding. Enter taxable income after deductions.",
       "sourceURL": "https://www.irs.gov/publications/p505",
-      "sourceSHA256": "72295a20b042b3410d6d9798bd95c219c25f60c7d8e41a9ea18050633227b8df",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "6b084fed416e30ebbb533adc49ae6bae9c17097f2cf623ff154633fe10baa8ec",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "US-Federal — Married jointly / surviving spouse-2026",
@@ -1615,8 +1615,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Federal ordinary income tax only. Excludes state/local taxes, Social Security, Medicare, AMT, capital gains, credits and payroll withholding. Enter taxable income after deductions.",
       "sourceURL": "https://www.irs.gov/publications/p505",
-      "sourceSHA256": "72295a20b042b3410d6d9798bd95c219c25f60c7d8e41a9ea18050633227b8df",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "6b084fed416e30ebbb533adc49ae6bae9c17097f2cf623ff154633fe10baa8ec",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "US-Federal — Married separately-2026",
@@ -1666,8 +1666,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Federal ordinary income tax only. Excludes state/local taxes, Social Security, Medicare, AMT, capital gains, credits and payroll withholding. Enter taxable income after deductions.",
       "sourceURL": "https://www.irs.gov/publications/p505",
-      "sourceSHA256": "72295a20b042b3410d6d9798bd95c219c25f60c7d8e41a9ea18050633227b8df",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "6b084fed416e30ebbb533adc49ae6bae9c17097f2cf623ff154633fe10baa8ec",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "US-Federal — Single-2026",
@@ -1717,8 +1717,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Federal ordinary income tax only. Excludes state/local taxes, Social Security, Medicare, AMT, capital gains, credits and payroll withholding. Enter taxable income after deductions.",
       "sourceURL": "https://www.irs.gov/publications/p505",
-      "sourceSHA256": "72295a20b042b3410d6d9798bd95c219c25f60c7d8e41a9ea18050633227b8df",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "6b084fed416e30ebbb533adc49ae6bae9c17097f2cf623ff154633fe10baa8ec",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     },
     {
       "id": "ZA-Resident — tax year 2027-2026",
@@ -1768,8 +1768,8 @@
       "incomeBasis": "Annual ordinary taxable income after allowable deductions; resident individuals only.",
       "exclusions": "Before the primary, age-related and medical tax rebates. Excludes UIF, other contributions and special income rules.",
       "sourceURL": "https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/",
-      "sourceSHA256": "5d6a59a07f96d0454fc6e678bc2c3275b0b60e4ec3373c3f5187c9925cb69fd9",
-      "verifiedAt": "2026-12-26T22:15:17Z"
+      "sourceSHA256": "09222638995e66b1ad00018c0ed243f2567063e338dffd882f57d41b1bc30973",
+      "verifiedAt": "2026-12-27T13:39:39Z"
     }
   ]
 }

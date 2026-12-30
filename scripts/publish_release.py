@@ -25,7 +25,7 @@ KEYWORDS = 'shift calendar,time clock,overtime,pay estimate,schedule,roster'
 COPYRIGHT = '2026 David Lesner'
 EDITABLE = {
     'PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED',
-    'METADATA_REJECTED', 'INVALID_BINARY',
+    'METADATA_REJECTED', 'INVALID_BINARY', 'READY_FOR_REVIEW',
 }
 
 
@@ -233,7 +233,7 @@ def ensure_version(client, app_id, marketing_version):
 
 def ensure_metadata(client, version, previous_versions, copied_localizations):
     state = version['attributes'].get('appStoreState')
-    if state not in EDITABLE and state not in {'READY_FOR_REVIEW'}:
+    if state not in EDITABLE:
         print(f'Version {version["attributes"].get("versionString")} is {state}; leaving its metadata unchanged')
         return
     if version['attributes'].get('releaseType') != 'AFTER_APPROVAL':
@@ -349,15 +349,50 @@ def require_screenshots(client, version):
             raise SystemExit(f'App Store version {version["attributes"].get("versionString")} has no screenshots for {locale}. Upload them in App Store Connect, then rerun the workflow.')
 
 
-def prepare_app_store(client, app_id, version, build, submit=False):
-    state = version['attributes'].get('appStoreState')
-    if state not in EDITABLE:
+def matching_review(client, app_id, version, states):
+    for review in client.get_all(f'apps/{app_id}/reviewSubmissions?limit=50'):
+        attrs = review['attributes']
+        if attrs.get('platform') != 'IOS' or attrs.get('state') not in states:
+            continue
+        items = client.get_all(f"reviewSubmissions/{review['id']}/items?include=appStoreVersion")
+        if any((item.get('relationships', {}).get('appStoreVersion', {}).get('data') or {}).get('id')
+               == version['id'] for item in items):
+            if len(items) != 1:
+                raise SystemExit('Review contains other items. Leaving it unchanged.')
+            return review['id']
+    return None
+
+
+def replace_review_if_requested(client, app_id, version, build, submit, expected):
+    attrs = version['attributes']
+    state = attrs['appStoreState']
+    print(f"App Store version {attrs['versionString']} is {state}", flush=True)
+    if state in EDITABLE:
+        return version
+    if not submit or not expected or state not in {'WAITING_FOR_REVIEW', 'IN_REVIEW'}:
         raise SystemExit(f'Cannot prepare a version in state {state}')
-    client.request('PATCH', f"appStoreVersions/{version['id']}/relationships/build", {
-        'data': {'type': 'builds', 'id': build['id']},
-    })
-    print(f'Attached build {build["attributes"].get("version")} to version {version["attributes"].get("versionString")}')
+    path = f"appStoreVersions/{version['id']}"
+    old = client.request('GET', path + '/build')['data']['attributes']['version']
+    if (expected != f"{attrs['versionString']}/{old}" or build['attributes'].get('processingState') != 'VALID'
+            or int(build['attributes']['version']) <= int(old)):
+        raise SystemExit('The current review does not match the requested replacement.')
+    review_id = matching_review(client, app_id, version, {state})
+    if not review_id:
+        raise SystemExit('No matching active review found.')
     require_screenshots(client, version)
+    client.request('PATCH', f'reviewSubmissions/{review_id}', {'data': {
+        'type': 'reviewSubmissions', 'id': review_id, 'attributes': {'canceled': True},
+    }})
+    print(f'Requested withdrawal of {expected} after validation of its replacement.', flush=True)
+    for _ in range(60):
+        time.sleep(10)
+        updated = client.request('GET', path)['data']
+        if updated['attributes']['appStoreState'] in EDITABLE:
+            return updated
+    raise SystemExit('Apple has not finished withdrawing the previous submission.')
+
+
+def create_review(client, app_id, version):
     submission = client.request('POST', 'reviewSubmissions', {'data': {
         'type': 'reviewSubmissions',
         'relationships': {'app': {'data': {'type': 'apps', 'id': app_id}}},
@@ -370,14 +405,36 @@ def prepare_app_store(client, app_id, version, build, submit=False):
             'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version['id']}},
         },
     }})
+    return submission_id
+
+
+def prepare_app_store(client, app_id, version, build, submit=False):
+    state = version['attributes'].get('appStoreState')
+    if state not in EDITABLE:
+        raise SystemExit(f'Cannot prepare a version in state {state}')
+    require_screenshots(client, version)
+    draft = matching_review(client, app_id, version, {'READY_FOR_REVIEW'})
+    if not draft and state == 'READY_FOR_REVIEW':
+        raise SystemExit('No matching single-version review draft found.')
+    path = f"appStoreVersions/{version['id']}"
+    client.request('PATCH', path + '/relationships/build', {
+        'data': {'type': 'builds', 'id': build['id']},
+    })
+    print(f'Attached build {build["attributes"].get("version")} to version {version["attributes"].get("versionString")}')
+    submission_id = draft or create_review(client, app_id, version)
     if not submit:
         print(f'Added version {version["attributes"]["versionString"]} to the review draft without submitting it.')
         print(f'https://appstoreconnect.apple.com/apps/{app_id}/distribution/ios/version/inflight')
         return
-    client.request('PATCH', f'reviewSubmissions/{submission_id}', {'data': {
+    if client.request('GET', path + '/build')['data']['id'] != build['id']:
+        raise SystemExit('Apple did not confirm the selected build. Review was not submitted.')
+    result = client.request('PATCH', f'reviewSubmissions/{submission_id}', {'data': {
         'type': 'reviewSubmissions', 'id': submission_id, 'attributes': {'submitted': True},
     }})
     print(f'Submitted version {version["attributes"].get("versionString")} for App Store review. It releases after Apple approves it.')
+    if not result.get('data'):
+        result = client.request('GET', f'reviewSubmissions/{submission_id}')
+    print('Apple review status:', result['data']['attributes']['state'])
 
 
 def main():
@@ -398,6 +455,8 @@ def main():
         publish_testflight(client, app_id, build)
     versions = client.get_all(f'apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20')
     version, copied = ensure_version(client, app_id, marketing_version)
+    version = replace_review_if_requested(client, app_id, version, build, submit,
+                                          os.environ.get('REPLACE_REVIEW', '').strip())
     ensure_privacy_url(client, app_id)
     ensure_metadata(client, version, versions, copied)
     prepare_app_store(client, app_id, version, build, submit)

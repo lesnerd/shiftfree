@@ -6,6 +6,7 @@ struct RosterView: View {
     @Environment(\.dismiss) var dismiss
     @State private var photo: PhotosPickerItem?
     @State private var text = ""
+    @FocusState private var editingRoster: Bool
     @State private var starter = Job.starter()
     @State private var jobID: UUID?
     @State private var candidates: [RosterCandidate] = []
@@ -22,9 +23,12 @@ struct RosterView: View {
                     PhotosPicker(selection: $photo, matching: .images) { Label("Read roster photo", systemImage: "text.viewfinder") }.disabled(busy)
                     if busy { ProgressView() }
                     Text("On-device recognition. Review and select each row before importing.").font(.caption)
-                    TextEditor(text: $text).frame(minHeight: 130).accessibilityLabel("Roster text")
+                    TextEditor(text: $text).focused($editingRoster).frame(minHeight: 130).accessibilityLabel("Roster text")
                     Text("Use YYYY-MM-DD HH:MM-HH:MM (24-hour time) in the job’s time zone.").font(.caption)
-                    Button("Review rows") { parse() }.disabled(text.isEmpty)
+                    Button("Review rows") {
+                        editingRoster = false
+                        parse()
+                    }.disabled(text.isEmpty)
                 }
                 Section("Review") {
                     ForEach($candidates) { $candidate in

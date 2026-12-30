@@ -8,6 +8,10 @@ on:
         type: boolean
         default: false
         required: false
+      replace_review:
+        description: 'Optional version/build to withdraw if already in review, only when submitting a newer build (e.g. 1.6/21)'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -206,6 +210,7 @@ jobs:
           ASC_KEY_PATH: ${{ runner.temp }}/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}.p8
           BUILD_NUMBER: ${{ github.run_number }}
           SUBMIT_FOR_REVIEW: ${{ inputs.submit && 'true' || 'false' }}
+          REPLACE_REVIEW: ${{ inputs.replace_review }}
         run: python3 scripts/publish_release.py
       - name: Remove signing material
         if: always()

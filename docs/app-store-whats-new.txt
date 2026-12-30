@@ -1,3 +1,5 @@
+Fixed a crash that could occur when opening Schedule or rotating your iPhone.
+
 Plan up to a year of shifts with six ready-made rotations, including DuPont, Panama, alternating days and nights, and 24-hour schedules. Customize the cycle, choose where to start and review your hours and estimated pay before adding shifts.
 
 Share a rotation with coworkers. They can open the link or paste your invitation and pick their own start date. Your job name, work locations, dates, pay and notes stay private.

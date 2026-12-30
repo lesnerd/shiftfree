@@ -238,6 +238,31 @@ final class SmokeTests: XCTestCase {
         add(attachment)
     }
 
+    // On iOS 26.5 the calendar could enter a recursive List layout loop
+    // when first presented or when the available height changed on rotation.
+    func testScheduleLayoutAcrossTabChangesAndRotation() {
+        let device = XCUIDevice.shared
+        device.orientation = .portrait
+        defer { device.orientation = .portrait }
+        let app = freshApp()
+        let schedule = app.tabBars.buttons["Schedule"]
+        let week = app.buttons["Week"]
+        schedule.tap()
+        XCTAssertTrue(week.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        device.orientation = .landscapeLeft
+        XCTAssertTrue(week.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        device.orientation = .portrait
+        XCTAssertTrue(week.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        app.tabBars.buttons["Home"].tap()
+        schedule.tap()
+        week.tap()
+        XCTAssertTrue(app.buttons["Next week"].waitForExistence(timeout: 5))
+        app.buttons["Year"].tap()
+        XCTAssertTrue(app.buttons["Next year"].waitForExistence(timeout: 5))
+        app.buttons["Month"].tap()
+        XCTAssertTrue(app.buttons["Next month"].waitForExistence(timeout: 5))
+    }
+
     func testRotationSetup() {
         let app = freshApp()
         capture(app, "Welcome")

@@ -33,6 +33,7 @@ class PublishReleaseTests(unittest.TestCase):
 
     def test_draft_stops_after_adding_review_item(self):
         client = Mock()
+        client.get_all.return_value = []
         client.request.return_value = {'data': {'id': 'draft'}}
         version = {'id': 'version', 'attributes': {'appStoreState': 'PREPARE_FOR_SUBMISSION', 'versionString': '1.3'}}
         build = {'id': 'build', 'attributes': {'version': '12'}}
@@ -44,12 +45,77 @@ class PublishReleaseTests(unittest.TestCase):
             ('POST', 'reviewSubmissionItems'),
         ])
 
+    def review(self, state='READY_FOR_REVIEW'):
+        client = Mock()
+        client.get_all.side_effect = [
+            [{'id': 'review', 'attributes': {'platform': 'IOS', 'state': state}}],
+            [{'relationships': {'appStoreVersion': {'data': {'id': 'version'}}}}],
+        ]
+        version = {'id': 'version', 'attributes': {'appStoreState': state, 'versionString': '1.6'}}
+        build = {'id': 'new', 'attributes': {'version': '22', 'processingState': 'VALID'}}
+        return client, version, build
+
+    @patch.object(publish, 'require_screenshots')
+    def test_existing_draft_uses_verified_build(self, _):
+        client, version, build = self.review()
+        client.request.side_effect = [{}, {'data': build}, {'data': {'attributes': {'state': 'WAITING_FOR_REVIEW'}}}]
+        publish.prepare_app_store(client, 'app', version, build, True)
+        self.assertEqual([call.args[:2] for call in client.request.call_args_list], [
+            ('PATCH', 'appStoreVersions/version/relationships/build'),
+            ('GET', 'appStoreVersions/version/build'),
+            ('PATCH', 'reviewSubmissions/review'),
+        ])
+        self.assertEqual(client.request.call_args.args[2]['data']['attributes'], {'submitted': True})
+
+    @patch.object(publish, 'require_screenshots')
+    def test_wrong_attached_build_is_never_submitted(self, _):
+        client, version, build = self.review()
+        client.request.side_effect = [{}, {'data': {'id': 'old'}}]
+        with self.assertRaises(SystemExit):
+            publish.prepare_app_store(client, 'app', version, build, True)
+        self.assertEqual(client.request.call_count, 2)
+
+    def test_withdrawal_requires_explicit_matching_build_and_valid_replacement(self):
+        for submit, expected, number, state in [(False, '1.6/21', '22', 'VALID'), (True, '', '22', 'VALID'),
+                                               (True, '1.6/20', '22', 'VALID'), (True, '1.6/21', '21', 'VALID'),
+                                               (True, '1.6/21', '22', 'INVALID')]:
+            client, version, build = self.review('WAITING_FOR_REVIEW')
+            build['attributes'].update(version=number, processingState=state)
+            client.request.return_value = {'data': {'attributes': {'version': '21'}}}
+            with self.assertRaises(SystemExit):
+                publish.replace_review_if_requested(client, 'app', version, build, submit, expected)
+            self.assertTrue(all(call.args[0] == 'GET' for call in client.request.call_args_list))
+
+    def test_mixed_review_is_untouched(self):
+        client, version, build = self.review('IN_REVIEW')
+        reviews, items = client.get_all.side_effect
+        client.get_all.side_effect = [reviews, items + [{'relationships': {}}]]
+        client.request.return_value = {'data': {'attributes': {'version': '21'}}}
+        with self.assertRaisesRegex(SystemExit, 'other items'):
+            publish.replace_review_if_requested(client, 'app', version, build, True, '1.6/21')
+        self.assertEqual(client.request.call_count, 1)
+
+    @patch.object(publish, 'require_screenshots')
+    @patch.object(publish.time, 'sleep')
+    def test_withdraw_matching_review_and_wait_for_editable_version(self, sleep, _):
+        client, version, build = self.review('WAITING_FOR_REVIEW')
+        editable = {'id': 'version', 'attributes': {'appStoreState': 'DEVELOPER_REJECTED'}}
+        client.request.side_effect = [{'data': {'attributes': {'version': '21'}}}, {},
+                                      {'data': version}, {'data': editable}]
+        result = publish.replace_review_if_requested(client, 'app', version, build, True, '1.6/21')
+        self.assertEqual(result, editable)
+        self.assertEqual(sleep.call_count, 2)
+        cancel = client.request.call_args_list[1].args
+        self.assertEqual(cancel[:2], ('PATCH', 'reviewSubmissions/review'))
+        self.assertEqual(cancel[2]['data']['attributes'], {'canceled': True})
+
     def test_no_distribution_without_explicit_opt_in(self):
         env = dict(ASC_KEY_ID='test', ASC_ISSUER_ID='test', ASC_KEY_PATH='test', BUILD_NUMBER='12')
         with patch.dict(os.environ, env, clear=True), patch.object(publish, 'Client') as client, \
                 patch.object(publish, 'wait_for_build'), patch.object(publish, 'ensure_encryption'), \
                 patch.object(publish, 'publish_testflight') as distribute, \
-                patch.object(publish, 'ensure_version', return_value=({}, [])), \
+                patch.object(publish, 'ensure_version', return_value=({'attributes': {
+                    'appStoreState': 'PREPARE_FOR_SUBMISSION', 'versionString': '1.6'}}, [])), \
                 patch.object(publish, 'ensure_privacy_url'), patch.object(publish, 'ensure_metadata'), \
                 patch.object(publish, 'prepare_app_store') as prepare:
             client.return_value.request.return_value = {'data': [{'id': 'app'}]}

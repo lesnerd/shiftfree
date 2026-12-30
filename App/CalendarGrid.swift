@@ -71,11 +71,29 @@ struct CalendarGrid: View {
     }
     var backLabel: LocalizedStringKey { span == .week ? "Previous week" : span == .year ? "Previous year" : "Previous month" }
     var forwardLabel: LocalizedStringKey { span == .week ? "Next week" : span == .year ? "Next year" : "Next month" }
-    func dayGrid(_ dates: [Date], limitToMonth: Bool) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 6) {
-            ForEach(0..<7, id: \.self) { index in Text(calendar.veryShortStandaloneWeekdaySymbols[(calendar.firstWeekday - 1 + index) % 7]).font(.caption).foregroundStyle(.secondary) }
-            ForEach(dates, id: \.self) { date in dayButton(date, limitToMonth: limitToMonth) }
+    // This calendar is a single self-sizing List row. A lazy grid can alternate
+    // between estimated and measured heights during tab transitions on iOS 26.
+    // Measure all rows together (at most 42 dates), including a partial final row.
+    private func dateRows<Cell: View>(_ dates: [Date], columns: Int, @ViewBuilder cell: @escaping (Date) -> Cell) -> some View {
+        ForEach(Array(stride(from: 0, to: dates.count, by: columns)), id: \.self) { start in
+            GridRow {
+                ForEach(dates[start...].prefix(columns), id: \.self) { date in
+                    cell(date).frame(minWidth: 0, maxWidth: .infinity)
+                }
+            }
         }
+    }
+    func dayGrid(_ dates: [Date], limitToMonth: Bool) -> some View {
+        Grid(horizontalSpacing: 2, verticalSpacing: 6) {
+            GridRow {
+                ForEach(0..<7, id: \.self) { index in
+                    Text(calendar.veryShortStandaloneWeekdaySymbols[(calendar.firstWeekday - 1 + index) % 7])
+                        .font(.caption).foregroundStyle(.secondary)
+                        .frame(minWidth: 0, maxWidth: .infinity)
+                }
+            }
+            dateRows(dates, columns: 7) { date in dayButton(date, limitToMonth: limitToMonth) }
+        }.fixedSize(horizontal: false, vertical: true)
     }
     func dayButton(_ date: Date, limitToMonth: Bool) -> some View {
         let dayShifts = shifts.filter { calendar.isDate($0.start, inSameDayAs: date) || ($0.start < date && $0.end > date) }
@@ -94,8 +112,8 @@ struct CalendarGrid: View {
         }.buttonStyle(.plain).accessibilityLabel(date.formatted(date: .complete, time: .omitted)).accessibilityValue(accessibilityValue(count: dayShifts.count, onLeave: onLeave, payday: payday) + " " + marks.map(\.description).joined(separator: ", "))
     }
     var yearGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-            ForEach(yearMonths, id: \.self) { monthStart in
+        Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+            dateRows(yearMonths, columns: 3) { monthStart in
                 let interval = calendar.dateInterval(of: .month, for: monthStart)
                 let hasShift = interval.map { range in shifts.contains { $0.start < range.end && $0.end > range.start } } ?? false
                 Button {
@@ -110,7 +128,7 @@ struct CalendarGrid: View {
                         .background(calendar.isDate(monthStart, equalTo: selected, toGranularity: .month) ? Color.teal.opacity(0.2) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
                 }.buttonStyle(.plain).accessibilityLabel(monthStart.formatted(.dateTime.month(.wide).year().locale(locale)))
             }
-        }
+        }.fixedSize(horizontal: false, vertical: true)
     }
     func legend(_ title: LocalizedStringKey, color: Color) -> some View {
         HStack(spacing: 4) { Circle().fill(color).frame(width: 6, height: 6); Text(title) }

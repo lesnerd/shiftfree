@@ -55,6 +55,17 @@ class PublishReleaseTests(unittest.TestCase):
         build = {'id': 'new', 'attributes': {'version': '22', 'processingState': 'VALID'}}
         return client, version, build
 
+    def test_draft_platform_is_optional_but_version_must_match(self):
+        for platform, target, expected in [(None, 'version', 'review'), (None, 'other', None),
+                                           ('MAC_OS', 'version', None)]:
+            with self.subTest(platform=platform, target=target):
+                client, version, _ = self.review()
+                reviews, items = client.get_all.side_effect
+                reviews[0]['attributes']['platform'] = platform
+                items[0]['relationships']['appStoreVersion']['data']['id'] = target
+                client.get_all.side_effect = [reviews, items]
+                self.assertEqual(publish.matching_review(client, 'app', version, {'READY_FOR_REVIEW'}), expected)
+
     @patch.object(publish, 'require_screenshots')
     def test_existing_draft_uses_verified_build(self, _):
         client, version, build = self.review()
@@ -108,6 +119,20 @@ class PublishReleaseTests(unittest.TestCase):
         cancel = client.request.call_args_list[1].args
         self.assertEqual(cancel[:2], ('PATCH', 'reviewSubmissions/review'))
         self.assertEqual(cancel[2]['data']['attributes'], {'canceled': True})
+
+    def test_resume_only_replaces_an_older_or_equal_build_on_an_editable_version(self):
+        client, version, _ = self.review()
+        for number in ('21', '22', '23'):
+            client.request.return_value = {'data': {'attributes': {'version': number}}}
+            if number == '23':
+                with self.assertRaisesRegex(SystemExit, 'newer build'):
+                    publish.resume_version(client, [version], '1.6', '22')
+            else:
+                self.assertEqual(publish.resume_version(client, [version], '1.6', '22'), version)
+        version['attributes']['appStoreState'] = 'WAITING_FOR_REVIEW'
+        for versions in ([], [version]):
+            with self.assertRaisesRegex(SystemExit, 'editable'):
+                publish.resume_version(client, versions, '1.6', '22')
 
     def test_no_distribution_without_explicit_opt_in(self):
         env = dict(ASC_KEY_ID='test', ASC_ISSUER_ID='test', ASC_KEY_PATH='test', BUILD_NUMBER='12')

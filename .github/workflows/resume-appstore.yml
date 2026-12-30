@@ -1,0 +1,65 @@
+name: Resume App Store submission
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Failed Deploy to TestFlight run ID whose verified upload to submit to Apple for automatic release'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: shiftfree-testflight
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify original run and unchanged app source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          api="repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+          run=$(gh api "$api")
+          jq -e '.path == ".github/workflows/deploy-appstore.yml" and
+            .head_branch == "main" and .event == "workflow_dispatch" and .conclusion == "failure"' <<<"$run"
+          gh api "$api/jobs" | jq -e '
+            any(.jobs[]; .name == "Test before deployment" and .conclusion == "success") and
+            any(.jobs[]; .name == "Upload iOS build to TestFlight" and
+              any(.steps[]; .name == "Verify signed archive and exported IPA" and .conclusion == "success") and
+              any(.steps[]; .name == "Upload to App Store Connect" and .conclusion == "success") and
+              any(.steps[]; .name == "Prepare App Store version and optionally submit" and .conclusion == "failure"))'
+          sha=$(jq -r .head_sha <<<"$run")
+          git merge-base --is-ancestor "$sha" HEAD
+          git diff --exit-code --stat "$sha" HEAD -- App Widget Resources Sources ShiftFree.xcodeproj Package.swift
+          echo "BUILD_NUMBER=$(jq -r .run_number <<<"$run")" >> "$GITHUB_ENV"
+      - name: Check release scripts
+        run: python3 -m unittest discover -s scripts/tests -p 'test_publish_release.py'
+      - name: Submit previously uploaded build to App Review
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          SUBMIT_FOR_REVIEW: 'true'
+          RESUME_APP_STORE: 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          export ASC_KEY_PATH="$RUNNER_TEMP/review.p8"
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          printf '%s' "$ASC_KEY_BASE64" | base64 --decode > "$ASC_KEY_PATH"
+          python3 -u scripts/publish_release.py

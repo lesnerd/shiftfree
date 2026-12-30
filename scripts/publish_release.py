@@ -352,9 +352,12 @@ def require_screenshots(client, version):
 def matching_review(client, app_id, version, states):
     for review in client.get_all(f'apps/{app_id}/reviewSubmissions?limit=50'):
         attrs = review['attributes']
-        if attrs.get('platform') != 'IOS' or attrs.get('state') not in states:
+        # Apple permits drafts without a platform. The exact version ID below
+        # belongs to the iOS version selected by ensure_version.
+        if attrs.get('platform') not in (None, 'IOS') or attrs.get('state') not in states:
             continue
         items = client.get_all(f"reviewSubmissions/{review['id']}/items?include=appStoreVersion")
+        print(f"Review {attrs['state']} ({attrs.get('platform') or 'unspecified platform'}), {len(items)} items")
         if any((item.get('relationships', {}).get('appStoreVersion', {}).get('data') or {}).get('id')
                == version['id'] for item in items):
             if len(items) != 1:
@@ -437,6 +440,16 @@ def prepare_app_store(client, app_id, version, build, submit=False):
     print('Apple review status:', result['data']['attributes']['state'])
 
 
+def resume_version(client, versions, marketing_version, build_number):
+    version = next((v for v in versions if v['attributes']['versionString'] == marketing_version), None)
+    if not version or version['attributes']['appStoreState'] not in EDITABLE:
+        raise SystemExit('Resume requires an existing editable App Store version.')
+    current = client.request('GET', f"appStoreVersions/{version['id']}/build").get('data')
+    if current and int(current['attributes']['version']) > int(build_number):
+        raise SystemExit('A newer build is already attached.')
+    return version
+
+
 def main():
     key_id = os.environ['ASC_KEY_ID']
     issuer = os.environ['ASC_ISSUER_ID']
@@ -451,10 +464,14 @@ def main():
     app_id = apps['data'][0]['id']
     build = wait_for_build(client, app_id, build_number, marketing_version)
     ensure_encryption(client, build)
-    if submit:
+    resume = os.environ.get('RESUME_APP_STORE') == 'true'
+    if submit and not resume:
         publish_testflight(client, app_id, build)
     versions = client.get_all(f'apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20')
-    version, copied = ensure_version(client, app_id, marketing_version)
+    if resume:
+        version, copied = resume_version(client, versions, marketing_version, build_number), []
+    else:
+        version, copied = ensure_version(client, app_id, marketing_version)
     version = replace_review_if_requested(client, app_id, version, build, submit,
                                           os.environ.get('REPLACE_REVIEW', '').strip())
     ensure_privacy_url(client, app_id)

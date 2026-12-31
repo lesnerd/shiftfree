@@ -9,16 +9,16 @@
 <body>
 <header><img src="icon.png" alt=""><h1>Privacy policy</h1></header>
 <nav><a href="./">Support</a><a href="privacy.html">Privacy policy</a></nav>
-<p>Effective 20 December 2026. This policy covers the ShiftFree app for iPhone and iPad, published by David Lesner.</p>
+<p>Effective 31 December 2026. This policy covers the ShiftFree app for iPhone and iPad, published by David Lesner.</p>
 
 <h2>Summary</h2>
-<p>ShiftFree stores your schedule, pay rates, notes and leave records on your device. There is no ShiftFree account or developer-operated cloud sync. You can choose to share some of this information through exports, Apple Calendar sync, Siri and Shortcuts, or a paired assistant, as described below. The app shows ads from Google AdMob, and Google processes some device and usage information to deliver them, as described below.</p>
+<p>ShiftFree stores your schedule, pay rates, notes and leave records on your device. There is no ShiftFree account or developer-operated cloud sync. You can choose to share some of this information through exports, folder sync, Apple Calendar sync, Siri and Shortcuts, or a paired assistant, as described below. The app shows ads from Google AdMob, and Google processes some device and usage information to deliver them, as described below.</p>
 
 <h2>Information stored on your device</h2>
 <ul>
 <li><strong>Schedule and pay data</strong>: jobs, shifts, pay rules, tips and adjustments, leave and payday settings, templates and time-clock sessions. These are stored in the app’s local storage with iOS file protection.</li>
 <li><strong>Roster photos</strong>: when you choose a photo, text is recognized on your device with Apple’s Vision framework. The photo and recognized text are not uploaded.</li>
-<li><strong>Widget</strong>: a minimal snapshot of your next shift (without rates or notes) is shared with the ShiftFree widget on your device.</li>
+<li><strong>Widget</strong>: job names, colors, time zones, currencies, shift labels and recent and upcoming shift times are available to the widgets on your device. Pay rates and notes are excluded.</li>
 <li><strong>Reminders</strong>: shift reminders are scheduled as local notifications and do not include pay details.</li>
 </ul>
 <p>Your device’s iCloud or computer backup may include this data according to your iOS settings. Backups, CSV, PDF and calendar files you export are sent only where you choose to share them. Exported JSON backups are not separately encrypted.</p>
@@ -27,7 +27,12 @@
 <p>Siri and Shortcuts can retrieve job names and shift times after local device authentication. You can also authenticate to start a live assistant session on your local Wi-Fi network. A client with the current session code and network access can read job names, identifiers, time zones, shift times, unpaid breaks and clock status. The session does not share pay, notes or leave. Each change requires approval on your device. Leaving the session screen or putting ShiftFree in the background ends live access.</p>
 <p>The paired computer keeps the session code until it is replaced or removed. If you use a chat client or bot, it can share schedule results with its provider, which may retain them after the session ends. Only pair with clients and computers you trust.</p>
 
-<h2>Optional Apple Calendar sync</h2>
+<h2>Optional iCloud Drive sync and image sharing</h2>
+<p>When you connect a folder in Files, ShiftFree writes ShiftFree-sync.json and checks for changes after edits and while active. This file includes jobs, pay rules, payslips, shifts, notes, holidays, leave, templates and workplace locations. Active timers and arrival and departure switches stay local. The file has no separate app password. Use a private iCloud Drive folder. Anyone with access can read or change it. Disconnecting stops updates on that device and leaves the file in place. To remove it, disconnect all devices and delete it in Files.</p>
+<p>A shared monthly image includes the shifts in the preview, with optional times and job names. It excludes notes, pay, leave and workplace locations.</p>
+
+<h2>Optional Apple Calendar access</h2>
+<p>If you choose to import holidays, ShiftFree requests full calendar access to show all-day events from the calendar and year you select. Only dates and event names you add become part of your job’s pay rules.</p>
 <p>If you enable Apple Calendar sync, ShiftFree requests full calendar access so it can find, update and remove its own shift events in a dedicated calendar. Those events contain job names, scheduled times and shift identifiers. Your calendar provider may sync them to other devices. Turning off sync leaves existing events in Calendar.</p>
 
 <h2>Optional workplace locations</h2>

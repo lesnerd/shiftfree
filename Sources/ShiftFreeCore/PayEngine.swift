@@ -27,6 +27,7 @@ public enum PayEngine {
         cal.firstWeekday = job.rules.weekStartsOn; cal.minimumDaysInFirstWeek = 1
         var daily: [Date: Double] = [:], weekly: [Date: Double] = [:], monthly: [Date: Double] = [:]
         let rules = job.rules
+        let holidays = Dictionary(uniqueKeysWithValues: rules.holidays.map { ($0.date, $0.multiplier) })
         return shifts.filter { $0.jobID == job.id && $0.isValid }.sorted { $0.start < $1.start }.map { shift in
             var line = PayLine(id: shift.id)
             if interval?.contains(shift.start) ?? true, shift.start != interval?.end {
@@ -63,9 +64,12 @@ public enum PayEngine {
                     let night = rules.nightStart > rules.nightEnd ? hour >= rules.nightStart || hour < rules.nightEnd : hour >= rules.nightStart && hour < rules.nightEnd
                     let weekday = cal.component(.weekday, from: cursor)
                     let premium = (rules.weekendDays.contains(weekday) ? rules.weekendPremium : 0) + (night ? rules.nightPremium : 0)
-                    let rate = rules.rate(on: LocalDay(day, calendar: cal))
+                    let local = LocalDay(day, calendar: cal)
+                    let rate = rules.rate(on: local)
+                    // Holiday pay is a floor for each tier. Never compound multipliers.
+                    let holiday = holidays[local] ?? 1
                     line.regularHours += regular; line.overtimeHours += overtime; line.doubleTimeHours += doubleTime
-                    line.gross += Decimal(regular) * rate + Decimal(overtime) * rate * rules.overtimeMultiplier + Decimal(doubleTime) * rate * rules.doubleTimeMultiplier + Decimal(hours) * premium
+                    line.gross += Decimal(regular) * rate * holiday + Decimal(overtime) * rate * max(holiday, rules.overtimeMultiplier) + Decimal(doubleTime) * rate * max(holiday, rules.doubleTimeMultiplier) + Decimal(hours) * premium
                 }
                 onSegment?(shift.id, end, line.gross)
                 cursor = end

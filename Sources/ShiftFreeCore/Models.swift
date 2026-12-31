@@ -40,6 +40,7 @@ public struct PayRules: Codable, Equatable, Sendable {
     public var overtimeMultiplier: Decimal = 1.5
     public var doubleTimeThreshold: Double? = nil
     public var doubleTimeMultiplier: Decimal = 2
+    var holidays: [Holiday] = []
     public var weekendPremium: Decimal = 0
     public var weekendDays: [Int] = [1, 7]
     public var nightPremium: Decimal = 0
@@ -53,7 +54,7 @@ public struct PayRules: Codable, Equatable, Sendable {
     public var deductions: [Deduction] = []
     public static let roundingChoices = [0, 1, 5, 6, 10, 15, 30]
     public init() {}
-    private enum CodingKeys: String, CodingKey { case hourlyRate, dailyThreshold, weeklyThreshold, monthlyThreshold, overtimeMultiplier, doubleTimeThreshold, doubleTimeMultiplier, weekendPremium, weekendDays, nightPremium, nightStart, nightEnd, weekStartsOn, roundingMinutes, taxPercent, rateChanges, deductions }
+    private enum CodingKeys: String, CodingKey { case holidays, hourlyRate, dailyThreshold, weeklyThreshold, monthlyThreshold, overtimeMultiplier, doubleTimeThreshold, doubleTimeMultiplier, weekendPremium, weekendDays, nightPremium, nightStart, nightEnd, weekStartsOn, roundingMinutes, taxPercent, rateChanges, deductions }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         hourlyRate = try values.decode(Decimal.self, forKey: .hourlyRate)
@@ -63,6 +64,7 @@ public struct PayRules: Codable, Equatable, Sendable {
         overtimeMultiplier = try values.decode(Decimal.self, forKey: .overtimeMultiplier)
         doubleTimeThreshold = try values.decodeIfPresent(Double.self, forKey: .doubleTimeThreshold)
         doubleTimeMultiplier = try values.decodeIfPresent(Decimal.self, forKey: .doubleTimeMultiplier) ?? 2
+        holidays = try values.decodeIfPresent([Holiday].self, forKey: .holidays) ?? []
         weekendPremium = try values.decode(Decimal.self, forKey: .weekendPremium)
         weekendDays = try values.decodeIfPresent([Int].self, forKey: .weekendDays) ?? [1, 7]
         nightPremium = try values.decode(Decimal.self, forKey: .nightPremium)
@@ -79,7 +81,7 @@ public struct PayRules: Codable, Equatable, Sendable {
         rateChanges.filter { $0.effective <= day }.max { $0.effective < $1.effective }?.hourlyRate ?? hourlyRate
     }
     public var isValid: Bool {
-        Self.roundingChoices.contains(roundingMinutes) && taxPercent >= 0 && taxPercent < 100 && weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && (monthlyThreshold.map { $0.isFinite && $0 > 0 && $0 <= 744 } ?? true) && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && (doubleTimeThreshold.map { $0.isFinite && $0 > dailyThreshold && $0 <= 168 && doubleTimeMultiplier >= overtimeMultiplier } ?? true) && doubleTimeMultiplier >= 1 && doubleTimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn) && rateChanges.count <= 100 && Set(rateChanges.map(\.effective)).count == rateChanges.count && rateChanges.allSatisfy { $0.effective.date != nil && $0.hourlyRate >= 0 && $0.hourlyRate <= 1_000_000 } && deductions.count <= 20 && Set(deductions.map(\.id)).count == deductions.count && deductions.allSatisfy { !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 60 && $0.percent >= 0 && $0.percent <= 100 } && deductions.filter(\.preTax).reduce(Decimal.zero) { $0 + $1.percent } < 100
+        Holiday.valid(holidays) && Self.roundingChoices.contains(roundingMinutes) && taxPercent >= 0 && taxPercent < 100 && weekendDays.allSatisfy { (1...7).contains($0) } && Set(weekendDays).count == weekendDays.count && hourlyRate >= 0 && hourlyRate <= 1_000_000 && dailyThreshold > 0 && dailyThreshold <= 168 && weeklyThreshold > 0 && weeklyThreshold <= 168 && (monthlyThreshold.map { $0.isFinite && $0 > 0 && $0 <= 744 } ?? true) && overtimeMultiplier >= 1 && overtimeMultiplier <= 10 && (doubleTimeThreshold.map { $0.isFinite && $0 > dailyThreshold && $0 <= 168 && doubleTimeMultiplier >= overtimeMultiplier } ?? true) && doubleTimeMultiplier >= 1 && doubleTimeMultiplier <= 10 && weekendPremium >= 0 && nightPremium >= 0 && (0...23).contains(nightStart) && (0...23).contains(nightEnd) && (1...7).contains(weekStartsOn) && rateChanges.count <= 100 && Set(rateChanges.map(\.effective)).count == rateChanges.count && rateChanges.allSatisfy { $0.effective.date != nil && $0.hourlyRate >= 0 && $0.hourlyRate <= 1_000_000 } && deductions.count <= 20 && Set(deductions.map(\.id)).count == deductions.count && deductions.allSatisfy { !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 60 && $0.percent >= 0 && $0.percent <= 100 } && deductions.filter(\.preTax).reduce(Decimal.zero) { $0 + $1.percent } < 100
     }
 }
 public enum JobColor: String, CaseIterable, Codable, Sendable { case teal, blue, orange, purple, pink, green, gray }
@@ -460,12 +462,17 @@ public struct Archive: Codable, Equatable, Sendable {
         }
         return self
     }
-    /// Names and upcoming times only. Rates, goals, notes, adjustments, and payslips stay out of the widget snapshot.
+    /// Names, colors, labels and current month / upcoming times only. Rates, goals, notes, adjustments, and payslips stay out of the widget snapshot.
     public func widgetSnapshot(now: Date = Date()) -> Archive {
         var snapshot = self
         snapshot.jobs = jobs.map { Job(name: $0.name, currency: $0.currency, timeZone: $0.timeZone) }
         for index in snapshot.jobs.indices { snapshot.jobs[index].id = jobs[index].id; snapshot.jobs[index].color = jobs[index].color }
-        snapshot.shifts = shifts.filter { $0.end > now }.map { Shift(jobID: $0.jobID, start: $0.start, end: $0.end) }
+        let from = Calendar.current.date(byAdding: .day, value: -38, to: now) ?? now
+        snapshot.shifts = shifts.filter { $0.end > from }.map {
+            var copy = Shift(jobID: $0.jobID, start: $0.start, end: $0.end)
+            copy.band = $0.band
+            return copy
+        }
         snapshot.leave = []
         snapshot.templates = []
         snapshot.clock = nil

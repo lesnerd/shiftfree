@@ -40,6 +40,13 @@ import SwiftUI
                 .defaultAppStorage(preferences)
                 #endif
                 .task { store.publishWidget(); await store.refreshIntegrations(); await store.refreshReminders() }
+                .task(id: phase) {
+                    guard phase == .active else { return }
+                    while !Task.isCancelled {
+                        store.drive.request(store)
+                        try? await Task.sleep(for: .seconds(60))
+                    }
+                }
                 .task(id: store.archive) { await store.prepareLiveEarnings() }
                 .onChange(of: store.archive) { ads.scheduleChanged() }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
@@ -145,6 +152,7 @@ struct ScheduleView: View {
     @State private var span = CalendarSpan.month
     @State private var editing: Shift?
     @State private var addingShift: Shift?
+    @State private var sharingMonth = false
     @State private var roster = false
     @State private var undo = false
     @State private var bulk = false
@@ -179,6 +187,7 @@ struct ScheduleView: View {
                     CalendarGrid(selected: $day, span: $span, shifts: store.archive.shifts, leave: store.archive.leave, jobs: store.archive.jobs)
                     Toggle("All shifts", isOn: $all)
                 }
+                RestWarnings()
                 shiftsSection
                 clockSection
                 workingSection
@@ -191,6 +200,7 @@ struct ScheduleView: View {
                     ToolbarItem(placement: .topBarLeading) {
                         Menu {
                             Button("Rotation") { store.rotationRequest = RotationRequest(date: day) }
+                            Button("Share month as image", systemImage: "photo") { sharingMonth = true }
                             Button("Import roster") { roster = true }
                             Button("Edit multiple days") { bulk = true }.disabled(store.archive.jobs.isEmpty)
                             Menu("Add from template") {
@@ -212,6 +222,7 @@ struct ScheduleView: View {
                 .sheet(item: $addingShift) { ShiftEditor(initial: $0) }
                 .sheet(item: $editing) { ShiftEditor(initial: $0) }
                 .sheet(isPresented: $bulk) { BatchEditor() }
+                .sheet(isPresented: $sharingMonth) { MonthShare(date: day) }
                 .sheet(isPresented: $roster) { RosterView() }
                 .onChange(of: store.scheduleFocus, initial: true) {
                     if let date = store.scheduleFocus {
@@ -357,6 +368,7 @@ struct ShiftEditor: View {
                 }
                 Text("Use a negative amount for deductions. It is added to estimated pay for this shift.").font(.caption).foregroundStyle(.secondary)
                 if let job = store.archive.jobs.first(where: { $0.id == shift.jobID }), shift.isValid {
+                    RestWarnings(candidate: shift)
                     let editing = store.archive.shifts.contains { $0.id == shift.id }
                     let delta = PayEngine.marginal(job: job, shifts: store.archive.shifts, candidate: shift, replacing: editing ? shift.id : nil)
                     if editing {

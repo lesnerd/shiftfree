@@ -1,9 +1,9 @@
-Fixed a crash that could occur when opening Schedule or rotating your iPhone.
+Import a roster screenshot with date columns or separate start and end times. Check the employee, dates and hours before adding shifts.
 
-Plan up to a year of shifts with six ready-made rotations, including DuPont, Panama, alternating days and nights, and 24-hour schedules. Customize the cycle, choose where to start and review your hours and estimated pay before adding shifts.
+See your week or month on the Home Screen with two new widgets. Share a month as an image with your choice of job, times, labels and background.
 
-Share a rotation with coworkers. They can open the link or paste your invitation and pick their own start date. Your job name, work locations, dates, pay and notes stay private.
+Set a minimum rest period to spot short gaps between shifts across all your jobs.
 
-See shift types and overnight work on the calendar, switch back to compact dots, or update labels and unpaid breaks on several days at once.
+Add public holidays from a calendar or enter dates yourself. Choose a pay multiplier for each date.
 
-New to ShiftFree? Start with a rotation, import your roster, clock in or estimate your paycheck. You can set up your schedule without entering an hourly rate.
+Keep your schedule and pay records in sync by choosing the same private iCloud Drive folder on your devices. Active timers and location alerts stay on each device.

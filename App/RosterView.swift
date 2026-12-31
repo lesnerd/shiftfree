@@ -10,6 +10,9 @@ struct RosterView: View {
     @State private var starter = Job.starter()
     @State private var jobID: UUID?
     @State private var candidates: [RosterCandidate] = []
+    @State private var words: [RosterWord] = []
+    @State private var reference = Date()
+    @State private var monthFirst = false
     @State private var busy = false
     var body: some View {
         NavigationStack {
@@ -23,6 +26,15 @@ struct RosterView: View {
                     PhotosPicker(selection: $photo, matching: .images) { Label("Read roster photo", systemImage: "text.viewfinder") }.disabled(busy)
                     if busy { ProgressView() }
                     Text("On-device recognition. Review and select each row before importing.").font(.caption)
+                    if !words.isEmpty {
+                        Picker("Numeric dates", selection: $monthFirst) {
+                            Text("Day / Month").tag(false)
+                            Text("Month / Day").tag(true)
+                        }
+                        DatePicker("Month and year for partial dates", selection: $reference, displayedComponents: .date)
+                        Button("Rebuild rows from photo") { rebuild() }
+                        Text("Check the date order and employee name. Rebuilding replaces edited text.").font(.caption)
+                    }
                     TextEditor(text: $text).focused($editingRoster).frame(minHeight: 130).accessibilityLabel("Roster text")
                     Text("Use YYYY-MM-DD HH:MM-HH:MM (24-hour time) in the job’s time zone.").font(.caption)
                     Button("Review rows") {
@@ -64,17 +76,22 @@ struct RosterView: View {
         }
     }
     func parse() { candidates = RosterParser.parse(text, timeZone: TimeZone(identifier: store.archive.jobs.first { $0.id == jobID }?.timeZone ?? "") ?? .current) }
+    func rebuild() {
+        text = RosterTable.lines(words, reference: LocalDay(reference), monthFirst: monthFirst).joined(separator: "\n")
+        candidates = []
+    }
     func recognize(_ item: PhotosPickerItem?) async {
         guard let item else { return }; busy = true
         defer { busy = false }
         do {
             guard let data = try await item.loadTransferable(type: Data.self) else { throw DataError.invalid }
             let recognized = try await Task.detached(priority: .userInitiated) {
-                let request = VNRecognizeTextRequest(); request.recognitionLevel = .accurate; request.automaticallyDetectsLanguage = true
-                try VNImageRequestHandler(data: data).perform([request])
-                return request.results?.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n") ?? ""
+                try RosterRecognition.words(in: data)
             }.value
-            text = recognized; candidates = []
+            words = recognized
+            monthFirst = Locale.current.region?.identifier == "US"
+            rebuild()
+            if text.isEmpty { store.error = String(localized: "No readable shifts. Try a clearer photo or enter the rows manually.") }
         } catch { store.error = error.localizedDescription }
     }
 }

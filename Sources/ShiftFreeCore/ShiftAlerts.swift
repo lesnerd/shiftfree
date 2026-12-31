@@ -17,13 +17,15 @@ struct ClockAttributes: ActivityAttributes {
 #endif
 
 struct ShiftAlert {
-    enum Kind: String { case wake, leave, begin, finish, reminder }
+    enum Kind: String { case rest, wake, leave, begin, finish, reminder }
     let shiftID: UUID
     let date: Date
     let kind: Kind
 
-    static func upcoming(in archive: Archive, now: Date, wake: Int?, leave: Int?, begin: Bool, finish: Bool) -> [Self] {
+    static func upcoming(in archive: Archive, now: Date, wake: Int?, leave: Int?, begin: Bool, finish: Bool, restHours: Int = 0) -> [Self] {
         var alerts: [Self] = []
+        let warnings = RestGap.warnings(archive.shifts, hours: restHours)
+        let shortRest = Set(warnings.map(\.previous.id))
         let jobs = Dictionary(uniqueKeysWithValues: archive.jobs.map { ($0.id, $0) })
         for shift in archive.shifts where !shift.clocked && shift.end > now {
             var times = Set<Date>()
@@ -40,6 +42,7 @@ struct ShiftAlert {
                 if begin { add(.begin, shift.start) }
                 if let minutes = shift.reminderMinutes { add(.reminder, shift.start.addingTimeInterval(-60 * Double(minutes))) }
             }
+            if shortRest.contains(shift.id) { add(.rest, shift.end.addingTimeInterval(-1800)) }
             if finish { add(.finish, shift.end) }
         }
         return Array(alerts.sorted { $0.date < $1.date }.prefix(60))

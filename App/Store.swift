@@ -46,6 +46,7 @@ import UniformTypeIdentifiers
     @Published var readOnly = false
     static let group = "group.app.shiftfree.shared"
     private let url: URL
+    let drive = DriveSync()
     let shiftCalendar = ShiftCalendar()
     nonisolated static let archiveURL: URL = {
         let fm = FileManager.default
@@ -90,7 +91,7 @@ import UniformTypeIdentifiers
             #endif
         } catch { self.error = error.localizedDescription; readOnly = true }
     }
-    @discardableResult func commit(_ value: Archive, recovering: Bool = false) -> Bool {
+    @discardableResult func commit(_ value: Archive, recovering: Bool = false, syncing: Bool = false) -> Bool {
         guard !readOnly || recovering else { error = String(localized: "Storage is unavailable. Export your backup before recovery."); return false }
         do {
             let data = try value.encoded()
@@ -101,6 +102,7 @@ import UniformTypeIdentifiers
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             if recovering { undoBatch = [] }
             archive = value; readOnly = false
+            if !syncing { drive.request(self) }
             arrivals.reconcile()
             publishWidget()
             Task { await refreshIntegrations(); await refreshReminders() }
@@ -209,11 +211,13 @@ import UniformTypeIdentifiers
         let alerts = ShiftAlert.upcoming(in: archive, now: Date(),
             wake: defaults.object(forKey: "wakeLead") as? Int,
             leave: defaults.object(forKey: "leaveLead") as? Int,
-            begin: defaults.bool(forKey: "beginAlert"), finish: defaults.bool(forKey: "finishAlert"))
+            begin: defaults.bool(forKey: "beginAlert"), finish: defaults.bool(forKey: "finishAlert"),
+            restHours: defaults.integer(forKey: "restHours"))
         for alert in alerts {
             let content = UNMutableNotificationContent()
             content.title = "ShiftFree"
             switch alert.kind {
+            case .rest: content.body = String(localized: "Short rest before your next shift. Check your schedule.")
             case .wake: content.body = String(localized: "Time to wake up for your shift.")
             case .leave: content.body = String(localized: "Time to leave for work.")
             case .begin: content.body = String(localized: "Your shift is starting. Remember to clock in.")

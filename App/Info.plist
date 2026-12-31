@@ -35,7 +35,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.6</string>
+	<string>1.7</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -54,7 +54,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>ShiftFree needs access to find, update and remove its own shift events in a dedicated calendar.</string>
+	<string>ShiftFree uses calendar access to import all-day holidays you select or sync shifts in a dedicated calendar.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Authenticate to start a live assistant session.</string>
 	<key>NSLocalNetworkUsageDescription</key>

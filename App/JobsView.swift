@@ -1,17 +1,4 @@
 import SwiftUI
-extension JobColor {
-    var tint: Color {
-        switch self {
-        case .teal: return .teal
-        case .blue: return .blue
-        case .orange: return .orange
-        case .purple: return .purple
-        case .pink: return .pink
-        case .green: return .green
-        case .gray: return .gray
-        }
-    }
-}
 struct JobsView: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var ads: Ads
@@ -96,6 +83,13 @@ struct JobEditor: View {
                         decimal("Double-time multiplier", value: $job.rules.doubleTimeMultiplier)
                     }
                     Picker("Week starts", selection: $job.rules.weekStartsOn) { ForEach(1...7, id: \.self) { Text(Calendar.current.weekdaySymbols[$0 - 1]).tag($0) } }
+                }
+                Section {
+                    NavigationLink {
+                        HolidayEditor(holidays: $job.rules.holidays)
+                    } label: {
+                        LabeledContent("Holiday pay", value: job.rules.holidays.count.formatted())
+                    }
                 }
                 Section("Weekend days") {
                     ForEach(1...7, id: \.self) { day in

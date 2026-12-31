@@ -9,11 +9,11 @@
 
 ## Functional follow-up
 
-- Automatic cloud sync and collaborative calendars need a conflict/identity model, CloudKit capabilities and multi-device testing. Files/iCloud Drive backup/restore works without these.
-- OCR is text recognition plus conservative line parsing. General tables, employee-name column assignment, handwriting and arbitrary date conventions require additional recognition and review design.
-- Pay is an estimate engine, not legal payroll software. Exact break timing, holidays, country payroll withholding, leave accruals, and jurisdiction presets are absent. Hourly raises, percentage deductions, optional paid leave, and a flat tax percentage are estimates only. A raise keeps earlier shifts on the earlier rate; other job edits recalculate history. Weekend days are configurable (default Saturday/Sunday).
+- Verify automatic folder sync on two signed-in devices, including offline edits, conflict resolution, deletion, reactivation and disabled location alerts on the receiving device. Collaborative calendars remain out of scope.
+- OCR supports numeric date columns and dated rows. Verify each employee and date before import. Handwriting and irregular layouts can require corrections.
+- Pay is an estimate engine, not legal payroll software. Exact break timing, automatic statutory holiday rules, country payroll withholding, leave accruals, and jurisdiction presets are absent. Hourly raises, percentage deductions, optional paid leave, and a flat tax percentage are estimates only. A raise keeps earlier shifts on the earlier rate; other job edits recalculate history. Weekend days are configurable (default Saturday/Sunday).
 - Native ad cards are not implemented; the SDK-backed adaptive banner and interstitial are. Revenue is unmeasured and no profitability claim is made.
-- Apple Watch, EventKit sync/overlays, public roster links, PDF calendar grids and automatic cloud backups are absent.
+- Apple Watch, EventKit overlays, public roster links and automatic cloud backups are absent.
 
 ## Manual acceptance before shipping
 

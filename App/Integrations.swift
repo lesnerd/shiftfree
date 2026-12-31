@@ -120,6 +120,7 @@ struct IntegrationSettings: View {
     @AppStorage("calendarEnabled") private var calendarEnabled = false
     @AppStorage("wakeLead") private var wake: Int?
     @AppStorage("leaveLead") private var leave: Int?
+    @AppStorage("restHours") private var restHours = 0
     @AppStorage("beginAlert") private var begin = false
     @AppStorage("finishAlert") private var finish = false
 
@@ -139,6 +140,16 @@ struct IntegrationSettings: View {
             Text("One-way sync for the next year. Job names and scheduled times go to a ShiftFree calendar in your default account. Changes here replace calendar edits. Turning sync off leaves existing events.").font(.caption)
         }
         Section("Smart shift alerts") {
+            Picker("Minimum rest", selection: $restHours) {
+                Text("Off").tag(0)
+                ForEach(1...24, id: \.self) { Text("\($0) h").tag($0) }
+            }.onChange(of: restHours) { _, hours in
+                Task {
+                    if hours > 0 { _ = await store.enableReminders() }
+                    await store.refreshReminders()
+                }
+            }
+            Text("Flags short breaks between shifts across all jobs in Schedule. With notifications enabled, alerts arrive 30 minutes before the earlier shift ends.").font(.caption)
             lead("Wake up", $wake)
             lead("Leave for work", $leave)
             Toggle("Clock-in reminder", isOn: authorized($begin, off: false))

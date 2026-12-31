@@ -1,6 +1,6 @@
 # ShiftFree Privacy Policy
 
-Effective 25 December 2026
+Effective 31 December 2026
 
 ShiftFree is a free shift calendar and gross-pay estimator for iOS. You can use its schedule, reports and backup features without creating an account.
 
@@ -22,13 +22,19 @@ When you choose **Share rotation**, the message contains the order of work and r
 
 The optional country tax planner downloads public tax tables from GitHub when opened or refreshed. GitHub receives ordinary network metadata such as your IP address. Your entered taxable income, tax credits, country selection and schedule are not sent. Planner inputs remain in memory on your device; only the public tax-table cache is saved. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
+When you connect a folder in Files, ShiftFree writes ShiftFree-sync.json and checks for changes after edits and while active. This file includes jobs, pay rules, payslips, shifts, notes, holidays, leave, templates and workplace locations. Active timers and arrival and departure switches stay local. The file has no separate app password. Use a private iCloud Drive folder. Anyone with access can read or change it. Disconnecting stops updates on that device and leaves the file in place. To remove it, disconnect all devices and delete it in Files.
+
+A shared monthly image includes the shifts in the preview, with optional times and job names. It excludes notes, pay, leave and workplace locations.
+
 If you choose to export a calendar, report or backup, iOS shares the resulting file with the destination you select. A JSON backup contains jobs, saved workplace locations and commute durations, shifts, notes and pay rules. Restoring a backup leaves arrival and departure reminders off until you enable them again. You control where that file goes. Files saved to iCloud Drive or included in your device backup are handled according to your Apple settings and Apple's privacy terms. ShiftFree does not operate its own cloud sync service.
 
 Siri and Shortcuts can retrieve job names and shift times after local device authentication. You can also authenticate to start a live assistant session over Wi-Fi. Anyone with the current session code and network access can read job names, identifiers, time zones, shift times, unpaid breaks and clock status. Pay, notes and leave are excluded. Each change requires approval on your device. Leaving the session screen or putting ShiftFree in the background ends access. The paired computer keeps the session code until replaced or removed. A chat client or bot can share results with its provider and may retain them after the session ends.
 
+If you choose to import holidays, ShiftFree requests full calendar access to show all-day events from the calendar and year you select. Only dates and event names you add become part of your job’s pay rules.
+
 If you enable Apple Calendar sync, ShiftFree requests full calendar access to find, update and remove its own events in a dedicated calendar. Events include job names, scheduled times and shift identifiers. Your default calendar provider may sync them to other devices. Turning sync off leaves existing events in Calendar.
 
-A Live Activity can display your work or break timer on the Lock Screen and Dynamic Island. It uses the job identifier and timing information, but does not receive estimated earnings, notes or pay rules. You can choose whether to show estimated earnings in the app under Home → Settings → Home. Local notifications contain general shift reminders. The home-screen widget receives upcoming job names and shift times through an Apple App Group; it does not receive pay rates or notes. ShiftFree stores an ad frequency record locally to limit how often full-screen ads can appear.
+A Live Activity can display your work or break timer on the Lock Screen and Dynamic Island. It uses the job identifier and timing information, but does not receive estimated earnings, notes or pay rules. You can choose whether to show estimated earnings in the app under Home → Settings → Home. Local notifications contain general shift reminders. Home Screen widgets receive job names, colors, time zones, currencies, shift labels and recent and upcoming times through an Apple App Group. They do not receive pay rates or notes. ShiftFree stores an ad frequency record locally to limit how often full-screen ads can appear.
 
 ## Advertising and consent
 

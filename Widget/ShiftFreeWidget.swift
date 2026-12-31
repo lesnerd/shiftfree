@@ -18,6 +18,8 @@ struct ShiftProvider: TimelineProvider {
 @main struct ShiftWidgets: WidgetBundle {
     var body: some Widget {
         ShiftFreeWidget()
+        WeekWidget()
+        MonthWidget()
         ClockWidget()
     }
 }
